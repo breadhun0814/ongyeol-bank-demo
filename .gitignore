@@ -1,0 +1,6 @@
+node_modules/
+dist/
+bank.sqlite*
+.env
+.env.*
+!.env.example
