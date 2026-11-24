@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-24T06:44:57.708891+00:00",
+  "validatedCommit": "4875c10bb5fbe5847b136af467b7ed2880d4eb2f",
+  "gitArchiveSHA256": "6287e915dde7c83d2f8002b1b75328ca1d9fe43443bc010df6be94d88c435046",
+  "integrity": {
+    "passed": true,
+    "commit": "4875c10bb5fbe5847b136af467b7ed2880d4eb2f",
+    "files": 238,
+    "gitBlobHashesMatched": true,
+    "runtimeExcluded": true,
+    "evaluationDatasetHashesPreserved": true,
+    "launcherHashesAndUTF8BOMPreserved": true,
+    "startsWithoutDistOrNodeModules": true
+  },
+  "checks": {
+    "python": {
+      "passed": 161,
+      "warnings": 1,
+      "exitCode": 0
+    },
+    "sourceHTMLChromeSmoke": {
+      "passedFlows": 11,
+      "exitCode": 0
+    },
+    "nodeDependencies": {
+      "frozen": true,
+      "offlineExistingStore": true,
+      "pnpm": "11.25.0",
+      "exitCode": 0
+    },
+    "typescriptAndViteBuild": {
+      "exitCode": 0
+    },
+    "actualLocalAIExtensions": {
+      "model": "qwen3:4b",
+      "existingOllama": true,
+      "exitCode": 0
+    }
+  },
+  "logs": [
+    "github-source-python.log",
+    "github-source-smoke.log",
+    "github-source-install.log",
+    "github-source-build.log",
+    "github-source-local-ai.log"
+  ],
+  "limitations": {
+    "samePhysicalPC": true,
+    "existingPythonEnvironmentChromeOllamaReused": true,
+    "otherPhysicalPCInstallationVerified": false,
+    "independentHumanReviewPerformed": false,
+    "all27GroupsRerunByThisCheck": false
+  },
+  "previous27GroupRecord": "check-all-results.json",
+  "followingCommitScope": "documentation and this evidence only; runtime unchanged"
+}

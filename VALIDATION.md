@@ -8,6 +8,8 @@
 
 이번 전달 준비에서는 서로 다른 한글·공백 DB 절대 경로와 기본 AI 캐시 키를 사용해 복사·복구를 확인했다. 기존 세션과 LangGraph 대기 승인을 이어 처리하고 중복 확정은 이체 1회만 반영했으며 원본 DB를 보존했다. `docs/validation/path-relocation-results.json`은 같은 PC의 별도 합성 환경 검사다. 다른 물리 PC의 신규 설치 결과로 해석하지 않는다.
 
+게시 직전 커밋 `4875c10bb5fbe5847b136af467b7ed2880d4eb2f`의 Git 추출본도 확인했다. 238개 파일의 Git blob 해시·평가 자료 해시·시작 스크립트 해시/BOM이 일치했고 런타임 데이터는 없었다. dist와 node_modules가 없는 상태에서 원본 UI의 11개 시연, 기존 새 Python 가상환경의 161개 검사, 별도 frozen/offline Node 설치와 TypeScript/Vite 빌드, 실제 Qwen3 확장 UI를 통과했다. 해당 기록을 담는 다음 커밋은 문서·증거만 추가한다. `docs/validation/github-source-results.json`과 연결 로그를 따른다. 이 추가 검사는 27개 묶음을 다시 모두 실행한 것이 아니며, 기존 PC의 Python 환경·Chrome·Ollama·Node 패키지 저장소를 재사용했다. 별도 물리 PC 설치나 독립 사람 평가를 뜻하지 않는다.
+
 ## 최종 통합 검사
 
 `node scripts/check-all.cjs --local-ai`에서 **Python 161건과 27개 검사 묶음**이 통과했다. 결과는 `test-results/check-all-results.json`, 개별 로그는 `test-results/check-*.log`다. 전달본은 `docs/validation/`에 사본과 실제 로그 위치를 포함한다. 선택한 소스·설정·데이터 파일의 SHA256 지문을 검사 시작 시 기록하며 전달 시 현재 파일과 대조한다.
