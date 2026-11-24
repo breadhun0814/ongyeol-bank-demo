@@ -1,0 +1,25 @@
+{
+  "type": "local-ai-powershell-launcher-preflight",
+  "checkedAt": "2026-11-24T06:17:31.498542+00:00",
+  "passed": true,
+  "modelDownloadRequested": false,
+  "actualModelInference": false,
+  "scriptSha256": "aa12200c7b2209d575b8c413b5a3c6bfbeeb0c6bc17f99480ea1e328b54fdfa9",
+  "otherPCVerified": false,
+  "status": {
+    "mode": "local",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17",
+    "workflow": "LangGraph · SQLite",
+    "retrieval": "Qdrant local · hybrid",
+    "training": "파인튜닝 미실행"
+  },
+  "ownedServerStopped": true
+}

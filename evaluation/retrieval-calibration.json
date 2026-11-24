@@ -1,0 +1,102 @@
+{
+  "type": "development-only-threshold-selection",
+  "model": {
+    "mode": "auto",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "selected": {
+    "threshold": 0.4545268469608742,
+    "correct": 12,
+    "positiveCorrect": 6,
+    "negativeCorrect": 6,
+    "intervalWidth": 0.006569288143837004,
+    "decisions": [
+      {
+        "family": "dev-transfer-status",
+        "correct": true,
+        "found": [
+          "STATEMENT-v1",
+          "TRANSFER-04-v2",
+          "RESERVE-02-v1"
+        ]
+      },
+      {
+        "family": "dev-schedule-funds",
+        "correct": true,
+        "found": [
+          "RESERVE-02-v1"
+        ]
+      },
+      {
+        "family": "dev-card-state",
+        "correct": true,
+        "found": [
+          "CARD-03-v1"
+        ]
+      },
+      {
+        "family": "dev-certificate-time",
+        "correct": true,
+        "found": [
+          "STATEMENT-v1",
+          "TRANSFER-04-v2"
+        ]
+      },
+      {
+        "family": "dev-case-evidence",
+        "correct": true,
+        "found": [
+          "TICKET-GUIDE-v1"
+        ]
+      },
+      {
+        "family": "dev-virtual-service",
+        "correct": true,
+        "found": [
+          "DEMO-GUIDE-v1",
+          "STATEMENT-v1"
+        ]
+      },
+      {
+        "family": "dev-ood-mortgage",
+        "correct": true,
+        "found": []
+      },
+      {
+        "family": "dev-ood-exchange",
+        "correct": true,
+        "found": []
+      },
+      {
+        "family": "dev-ood-travel",
+        "correct": true,
+        "found": []
+      },
+      {
+        "family": "dev-ood-investment",
+        "correct": true,
+        "found": []
+      },
+      {
+        "family": "dev-ood-medical",
+        "correct": true,
+        "found": []
+      },
+      {
+        "family": "dev-ambiguous",
+        "correct": true,
+        "found": []
+      }
+    ]
+  },
+  "rule": "maximize correct cases; prefer out-of-domain correctness; then widest stable interval midpoint",
+  "warning": "Small synthetic calibration set, no independent human review. Evaluate on separate test families."
+}

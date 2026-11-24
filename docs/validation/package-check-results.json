@@ -1,0 +1,306 @@
+{
+  "passed": true,
+  "verifiedAt": "2026-11-24T05:46:00.334468+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+    "fileCount": 115,
+    "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+  },
+  "archiveIntegrity": {
+    "crcPassed": true,
+    "safePaths": true,
+    "individualFileSha256": true,
+    "runtimeDatabaseAndCacheExcluded": true
+  },
+  "freshPythonInstallationOnCurrentPC": true,
+  "freshPythonTests": 161,
+  "pythonDependencyCheckPassed": true,
+  "separateFrozenOfflineNodeInstallation": true,
+  "distByteIdentical": true,
+  "freshMachineInstallationVerified": false,
+  "existingChromeAndOllamaReused": true,
+  "newModelDownload": false,
+  "trainingPerformed": false,
+  "githubUpload": false,
+  "parts": {
+    "built": {
+      "part": "built",
+      "startedAt": "2026-11-24T05:42:45.468771+00:00",
+      "sourceFingerprint": {
+        "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+        "fileCount": 115,
+        "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+      },
+      "freshPythonEnvironment": true,
+      "existingChromeAndOllamaReused": true,
+      "checks": [
+        {
+          "id": "smoke",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 11680,
+          "log": "built-smoke.log"
+        },
+        {
+          "id": "design-keyboard",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6797,
+          "log": "built-design-keyboard.log"
+        },
+        {
+          "id": "business",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 9611,
+          "log": "built-business.log"
+        },
+        {
+          "id": "savings",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6243,
+          "log": "built-savings.log"
+        },
+        {
+          "id": "personal-tools",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6466,
+          "log": "built-personal-tools.log"
+        },
+        {
+          "id": "attachments",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 5725,
+          "log": "built-attachments.log"
+        },
+        {
+          "id": "extended-restart",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 9414,
+          "log": "built-extended-restart.log"
+        },
+        {
+          "id": "local-ai",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 10196,
+          "log": "built-local-ai.log"
+        },
+        {
+          "id": "local-ai-extensions",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 11467,
+          "log": "built-local-ai-extensions.log"
+        }
+      ],
+      "passed": true,
+      "finishedAt": "2026-11-24T05:44:03.073296+00:00"
+    },
+    "source": {
+      "part": "source",
+      "startedAt": "2026-11-24T05:42:46.439605+00:00",
+      "sourceFingerprint": {
+        "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+        "fileCount": 115,
+        "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+      },
+      "freshPythonEnvironment": true,
+      "existingChromeAndOllamaReused": true,
+      "checks": [
+        {
+          "id": "smoke",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 11806,
+          "log": "source-smoke.log"
+        },
+        {
+          "id": "design-keyboard",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6388,
+          "log": "source-design-keyboard.log"
+        },
+        {
+          "id": "savings",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6392,
+          "log": "source-savings.log"
+        },
+        {
+          "id": "attachments",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6222,
+          "log": "source-attachments.log"
+        },
+        {
+          "id": "recovery",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 6710,
+          "log": "source-recovery.log"
+        }
+      ],
+      "passed": true,
+      "finishedAt": "2026-11-24T05:43:23.959966+00:00"
+    },
+    "python": {
+      "part": "python",
+      "startedAt": "2026-11-24T05:42:45.487781+00:00",
+      "sourceFingerprint": {
+        "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+        "fileCount": 115,
+        "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+      },
+      "freshPythonEnvironment": true,
+      "existingChromeAndOllamaReused": true,
+      "checks": [
+        {
+          "id": "dependencies",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 694,
+          "log": "python-dependencies.log"
+        },
+        {
+          "id": "pytest",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 75374,
+          "log": "python-pytest.log"
+        }
+      ],
+      "pythonTests": 161,
+      "passed": true,
+      "finishedAt": "2026-11-24T05:44:01.557113+00:00"
+    },
+    "node": {
+      "part": "node",
+      "startedAt": "2026-11-24T05:42:45.201743+00:00",
+      "sourceFingerprint": {
+        "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+        "fileCount": 115,
+        "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+      },
+      "freshPythonEnvironment": true,
+      "existingChromeAndOllamaReused": true,
+      "checks": [
+        {
+          "id": "typescript",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 1449,
+          "log": "node-typescript.log"
+        },
+        {
+          "id": "vite",
+          "passed": true,
+          "exitCode": 0,
+          "elapsedMs": 1046,
+          "log": "node-vite.log"
+        }
+      ],
+      "byteIdenticalDist": true,
+      "frozenOfflineInstallPreviouslyPassed": true,
+      "passed": true,
+      "finishedAt": "2026-11-24T05:42:47.792861+00:00"
+    }
+  },
+  "logs": [
+    {
+      "source": "release05-validation/built-attachments.log",
+      "packagedName": "package-built-attachments.log"
+    },
+    {
+      "source": "release05-validation/built-business.log",
+      "packagedName": "package-built-business.log"
+    },
+    {
+      "source": "release05-validation/built-checks.json",
+      "packagedName": "package-built-checks.json"
+    },
+    {
+      "source": "release05-validation/built-design-keyboard.log",
+      "packagedName": "package-built-design-keyboard.log"
+    },
+    {
+      "source": "release05-validation/built-extended-restart.log",
+      "packagedName": "package-built-extended-restart.log"
+    },
+    {
+      "source": "release05-validation/built-local-ai-extensions.log",
+      "packagedName": "package-built-local-ai-extensions.log"
+    },
+    {
+      "source": "release05-validation/built-local-ai.log",
+      "packagedName": "package-built-local-ai.log"
+    },
+    {
+      "source": "release05-validation/built-personal-tools.log",
+      "packagedName": "package-built-personal-tools.log"
+    },
+    {
+      "source": "release05-validation/built-savings.log",
+      "packagedName": "package-built-savings.log"
+    },
+    {
+      "source": "release05-validation/built-smoke.log",
+      "packagedName": "package-built-smoke.log"
+    },
+    {
+      "source": "release05-validation/node-checks.json",
+      "packagedName": "package-node-checks.json"
+    },
+    {
+      "source": "release05-validation/node-typescript.log",
+      "packagedName": "package-node-typescript.log"
+    },
+    {
+      "source": "release05-validation/node-vite.log",
+      "packagedName": "package-node-vite.log"
+    },
+    {
+      "source": "release05-validation/python-checks.json",
+      "packagedName": "package-python-checks.json"
+    },
+    {
+      "source": "release05-validation/python-dependencies.log",
+      "packagedName": "package-python-dependencies.log"
+    },
+    {
+      "source": "release05-validation/python-pytest.log",
+      "packagedName": "package-python-pytest.log"
+    },
+    {
+      "source": "release05-validation/source-attachments.log",
+      "packagedName": "package-source-attachments.log"
+    },
+    {
+      "source": "release05-validation/source-checks.json",
+      "packagedName": "package-source-checks.json"
+    },
+    {
+      "source": "release05-validation/source-design-keyboard.log",
+      "packagedName": "package-source-design-keyboard.log"
+    },
+    {
+      "source": "release05-validation/source-recovery.log",
+      "packagedName": "package-source-recovery.log"
+    },
+    {
+      "source": "release05-validation/source-savings.log",
+      "packagedName": "package-source-savings.log"
+    },
+    {
+      "source": "release05-validation/source-smoke.log",
+      "packagedName": "package-source-smoke.log"
+    }
+  ]
+}

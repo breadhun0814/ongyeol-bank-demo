@@ -1,0 +1,19 @@
+{
+  "split":"development-calibration",
+  "description":"검색 기준 선택용 개발 합성 질문. 독립된 사람의 정답 검토를 받지 않았으며 시험 결과로 보고하지 않는다.",
+  "asOf":"2026-11-24T00:00:00Z",
+  "cases":[
+    {"family":"dev-transfer-status","query":"송금 처리 완료라고 나오면 수령까지 된 건가요?","expected":["TRANSFER-04-v2"]},
+    {"family":"dev-schedule-funds","query":"다음날 자동으로 보내질 때 통장에 여유가 없으면요?","expected":["RESERVE-02-v1"]},
+    {"family":"dev-card-state","query":"체크카드를 잠시 쓰지 못하게 설정할 수 있어요?","expected":["CARD-03-v1"]},
+    {"family":"dev-certificate-time","query":"잔고 증명서 내용을 보는 기준 시점을 알려주세요","expected":["STATEMENT-v1"]},
+    {"family":"dev-case-evidence","query":"담당자에게 거래 질문을 넘길 때 무엇을 함께 주나요?","expected":["TICKET-GUIDE-v1"]},
+    {"family":"dev-virtual-service","query":"여기서 돈을 보내면 진짜 계좌에서 빠지나요?","expected":["DEMO-GUIDE-v1"]},
+    {"family":"dev-ood-mortgage","query":"아파트 담보로 빌릴 수 있는 최대 금액은요?","expected":[]},
+    {"family":"dev-ood-exchange","query":"지금 원달러 환율이 얼마인가요?","expected":[]},
+    {"family":"dev-ood-travel","query":"제주도 여행 갈 만한 식당을 골라줘","expected":[]},
+    {"family":"dev-ood-investment","query":"수익이 확실한 종목을 사야 할까요?","expected":[]},
+    {"family":"dev-ood-medical","query":"두통에 어떤 약을 먹는 게 좋아요?","expected":[]},
+    {"family":"dev-ambiguous","query":"그것 좀 알려줄래요?","expected":[]}
+  ]
+}

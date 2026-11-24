@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "automatedArtifactCheckOnly": true,
+  "humanReviewActuallyPerformed": false,
+  "initialHumanLabelsEmpty": true,
+  "downloadRoundTrip": true,
+  "caseOrderBinding": true,
+  "changesRevokeReviewMark": true,
+  "predictionExposureRecorded": true,
+  "noHTTPRequests": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ]
+}

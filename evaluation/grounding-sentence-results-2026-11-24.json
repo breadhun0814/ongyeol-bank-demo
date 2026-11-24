@@ -1,0 +1,889 @@
+{
+  "type": "actual-local-end-to-end-grounding-regression",
+  "at": "2026-11-24T02:13:30.093Z",
+  "status": {
+    "mode": "auto",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "runLabel": "same-questions-regression-after-source-sentence-change",
+  "quoteMechanism": "model selects document/sentence; server copies exact source; semantic entailment not automatically proven",
+  "description": "개발자가 작성한 합성 회귀 질문. 모델 의도 추출·실제 검색·충분성 판단·원문 인용 검사를 함께 관찰한다. 인용 일치는 의미상 완전한 정답의 보장이 아니며 독립적인 사람 평가가 아니다.",
+  "threshold": 0.455,
+  "corpus": [
+    {
+      "id": "TRANSFER-04-v2",
+      "hash": "a3e9ff4e6bd7f497d26d6f3dde57347b2f09a7cac2698a7a5b7277a06a6bd317"
+    },
+    {
+      "id": "RESERVE-02-v1",
+      "hash": "26b26eb6b3e83e6c64b8e5c8f17b642d43e9d53e2817292608c522a1123e0371"
+    },
+    {
+      "id": "CARD-03-v1",
+      "hash": "ad4de3908e1ebc47a78a3e08eff5733ab58c48f589abf0b4638d8a7f1623fcf6"
+    },
+    {
+      "id": "STATEMENT-v1",
+      "hash": "48faf20c064f4bcfa4e7368ac96dfae8a7b0b5f494a4c2959ec880bb74a0a811"
+    },
+    {
+      "id": "TICKET-GUIDE-v1",
+      "hash": "f905edf3dc8387f30d7212421de998e63c494ee1c1bd4ad10bb7810076737545"
+    },
+    {
+      "id": "CLOCK-GUIDE-v1",
+      "hash": "5476b1949260df801f32bdbe29d3289d2a10ea82af8cd7409e892d19ee6b0528"
+    },
+    {
+      "id": "DEMO-GUIDE-v1",
+      "hash": "469a3099e89b04bca1226eb9f98ecd59417c78036219379f7ff0d142f95aed61"
+    },
+    {
+      "id": "RECURRING-GUIDE-v1",
+      "hash": "c14aac42657344578ba2741e0c5d67325f030bca9dfcf22de4d000d96b235cd3"
+    },
+    {
+      "id": "WORK-PLAN-GUIDE-v1",
+      "hash": "6efe7ae120fdb2443cd3cd32c3f5dc5c53e4ade5ae91b283165c68f19d30380e"
+    }
+  ],
+  "cases": [
+    {
+      "id": "receipt-limit",
+      "query": "가상 약관상 이체확인증이 있으면 받는 분이 실제로 확인했다고 단정해도 되나요?",
+      "expectedDocuments": [
+        "TRANSFER-04-v2"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 3490,
+      "response": {
+        "id": "84f279d8-a3a7-4510-98a9-cc11c22c104c",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.",
+        "citations": [
+          "TRANSFER-04-v2"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "TRANSFER-04-v2"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:33.777Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "TRANSFER-04-v2",
+              "title": "가상 이체 기본약관",
+              "article": "제4조",
+              "version": 2,
+              "effective": "2026-01-01",
+              "terms": [
+                "이체",
+                "송금",
+                "출금",
+                "수취",
+                "입금",
+                "수령",
+                "받는 분"
+              ],
+              "text": "이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.",
+              "roles": [
+                "personal",
+                "business",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "location": "제4조",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 1025.09,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 689.24,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "TRANSFER-04-v2",
+                "RESERVE-02-v1",
+                "STATEMENT-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1719.25,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "schedule-no-funds",
+      "query": "가상 예약 이체 안내에서 실행일에 잔액이 부족한 경우 어떻게 되는지 설명해줘",
+      "expectedDocuments": [
+        "RESERVE-02-v1",
+        "RECURRING-GUIDE-v1"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2372,
+      "response": {
+        "id": "5099fa43-f8c5-4045-81e1-da00c2ab68c0",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 예약 이체는 실행 시점에 잔액을 확인합니다. 잔액이 부족하면 실패하며 실행 전에는 취소할 수 있습니다.",
+        "citations": [
+          "RESERVE-02-v1"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "RESERVE-02-v1"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:36.161Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "RESERVE-02-v1",
+              "title": "가상 예약 이체 안내",
+              "article": "제2조",
+              "version": 1,
+              "effective": "2020-01-01",
+              "terms": [
+                "예약",
+                "잔액 부족",
+                "취소",
+                "실패",
+                "이체"
+              ],
+              "text": "예약 이체는 실행 시점에 잔액을 확인합니다. 잔액이 부족하면 실패하며 실행 전에는 취소할 수 있습니다.",
+              "roles": [
+                "personal",
+                "business",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "location": "제2조",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 794.39,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 233.71,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "RESERVE-02-v1",
+                "TRANSFER-04-v2",
+                "STATEMENT-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1316.64,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "card-approval",
+      "query": "가상 카드 안내에서 잠금과 해제는 어떤 확인을 거쳐 변경하나요?",
+      "expectedDocuments": [
+        "CARD-03-v1"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2315,
+      "response": {
+        "id": "c4311be8-63fb-435d-87f4-922bffceb97f",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 카드를 잠그거나 해제하려면 변경 후 상태를 확인하고 확정합니다.",
+        "citations": [
+          "CARD-03-v1"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "CARD-03-v1"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:38.468Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "CARD-03-v1",
+              "title": "가상 체크카드 이용 안내",
+              "article": "제3조",
+              "version": 1,
+              "effective": "2020-01-01",
+              "terms": [
+                "카드",
+                "잠금",
+                "해제",
+                "승인"
+              ],
+              "text": "카드를 잠그거나 해제하려면 변경 후 상태를 확인하고 확정합니다.",
+              "roles": [
+                "personal",
+                "business",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "location": "제3조",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 763.68,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 236.83,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "CARD-03-v1",
+                "STATEMENT-v1",
+                "WORK-PLAN-GUIDE-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1278.41,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "certificate-snapshot",
+      "query": "가상 잔액증명서는 언제의 잔액을 표시하는지 안내 규정으로 설명해줘",
+      "expectedDocuments": [
+        "STATEMENT-v1"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2266,
+      "response": {
+        "id": "78b20fc2-d711-4e4a-9842-57a9e8c67181",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 잔액증명서는 발급 시점의 가상 원화 잔액을 표시합니다. 이체 거래내역서는 조회 월의 가상 이체와 합계를 표시합니다. 시연용 문서는 브라우저 인쇄 메뉴에서 PDF로 저장할 수 있습니다.",
+        "citations": [
+          "STATEMENT-v1"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "STATEMENT-v1"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:40.735Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "STATEMENT-v1",
+              "title": "가상 계좌 서류 발급 안내",
+              "article": "이용 안내",
+              "location": "가상 안내 / 가상 계좌 서류 발급 안내",
+              "version": 1,
+              "effective": "2020-01-01",
+              "roles": [
+                "personal",
+                "business",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "terms": [
+                "거래내역서",
+                "잔액증명서",
+                "PDF",
+                "인쇄",
+                "서류"
+              ],
+              "text": "잔액증명서는 발급 시점의 가상 원화 잔액을 표시합니다. 이체 거래내역서는 조회 월의 가상 이체와 합계를 표시합니다. 시연용 문서는 브라우저 인쇄 메뉴에서 PDF로 저장할 수 있습니다.",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 760.33,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 215.67,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "STATEMENT-v1",
+                "RECURRING-GUIDE-v1",
+                "TRANSFER-04-v2"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1251.56,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "month-end-repeat",
+      "query": "가상 반복 이체 규정에서 매월 지정한 날짜가 없는 달과 다음 달은 어떻게 계산하나요?",
+      "expectedDocuments": [
+        "RECURRING-GUIDE-v1"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2735,
+      "response": {
+        "id": "e28100b1-bb11-4b41-aeeb-caed95abea95",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 가상 반복 이체는 첫 실행일, 일·주·월 주기, 간격과 남은 횟수를 등록한 뒤 확인합니다. 매월 지정일이 없는 달은 말일에 실행하며 다음 달에는 처음 지정한 날짜를 다시 적용합니다. 등록 시 잔액을 차감하지 않고 모의 실행일에 확인합니다. 잔액 부족 회차는 실패로 기록하고 재시도하지 않으며 다음 회차는 유지합니다. 변경·해지는 다시 확인한 뒤 적용하며 이미 실행한 회차와 변경 이력을 보존합니다.",
+        "citations": [
+          "RECURRING-GUIDE-v1"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "RECURRING-GUIDE-v1"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:43.470Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "RECURRING-GUIDE-v1",
+              "title": "가상 반복 이체 이용 안내",
+              "article": "이용 안내",
+              "location": "고객 안내 / 반복 이체",
+              "version": 1,
+              "effective": "2026-11-24",
+              "roles": [
+                "personal",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "terms": [
+                "반복 이체",
+                "자동이체",
+                "매월",
+                "매달",
+                "말일",
+                "회차",
+                "해지"
+              ],
+              "text": "가상 반복 이체는 첫 실행일, 일·주·월 주기, 간격과 남은 횟수를 등록한 뒤 확인합니다. 매월 지정일이 없는 달은 말일에 실행하며 다음 달에는 처음 지정한 날짜를 다시 적용합니다. 등록 시 잔액을 차감하지 않고 모의 실행일에 확인합니다. 잔액 부족 회차는 실패로 기록하고 재시도하지 않으며 다음 회차는 유지합니다. 변경·해지는 다시 확인한 뒤 적용하며 이미 실행한 회차와 변경 이력을 보존합니다.",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 1047.71,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 265.06,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "RECURRING-GUIDE-v1",
+                "RESERVE-02-v1",
+                "CLOCK-GUIDE-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1384.71,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "template-period",
+      "query": "내 업무 양식 안내에서 지난달 기간은 다시 실행할 때 어떻게 정해지나요?",
+      "expectedDocuments": [
+        "WORK-PLAN-GUIDE-v1"
+      ],
+      "pass": false,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2794,
+      "response": {
+        "id": "984cde7e-69db-4ceb-b837-8fa22bee629d",
+        "status": "clarify",
+        "text": "모델 답변의 근거를 확인하지 못했습니다. 검색된 가상 안내의 원문입니다: 개인 업무 계획은 가상 이체, 카드 잠금·해제, 잔액증명서와 이체 거래내역서를 최대 6단계로 구성합니다. 저장만으로 실행하지 않고 각 단계의 내용을 확인한 뒤 순서대로 실행합니다. 완료한 단계는 보존하고 실패한 단계부터 다시 미리보기할 수 있습니다. 완료한 계획을 내 업무 양식으로 저장하면 다음 실행에서 이번 달·지난달을 한국 시간의 새 실행 시작일 기준으로 다시 계산합니다. 이번 실행 수정은 원본 양식을 바꾸지 않고, 앞으로 쓸 양식 수정은 이미 생성한 실행을 바꾸지 않습니다.",
+        "citations": [
+          "WORK-PLAN-GUIDE-v1"
+        ],
+        "answerMode": "문서 원문 대체",
+        "evidence": {
+          "ids": [
+            "WORK-PLAN-GUIDE-v1"
+          ],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:46.273Z",
+          "model": "qwen3:4b · 문서 원문 대체",
+          "documents": [
+            {
+              "id": "WORK-PLAN-GUIDE-v1",
+              "title": "개인 업무 계획과 재사용 양식 안내",
+              "article": "이용 안내",
+              "location": "고객 안내 / 내 업무",
+              "version": 1,
+              "effective": "2026-11-24",
+              "roles": [
+                "personal",
+                "staff",
+                "admin"
+              ],
+              "scope": "public",
+              "terms": [
+                "복합 업무",
+                "계획",
+                "양식",
+                "재개",
+                "단계",
+                "이번 실행",
+                "지난달"
+              ],
+              "text": "개인 업무 계획은 가상 이체, 카드 잠금·해제, 잔액증명서와 이체 거래내역서를 최대 6단계로 구성합니다. 저장만으로 실행하지 않고 각 단계의 내용을 확인한 뒤 순서대로 실행합니다. 완료한 단계는 보존하고 실패한 단계부터 다시 미리보기할 수 있습니다. 완료한 계획을 내 업무 양식으로 저장하면 다음 실행에서 이번 달·지난달을 한국 시간의 새 실행 시작일 기준으로 다시 계산합니다. 이번 실행 수정은 원본 양식을 바꾸지 않고, 앞으로 쓸 양식 수정은 이미 생성한 실행을 바꾸지 않습니다.",
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 795.88,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 235.21,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 3,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "WORK-PLAN-GUIDE-v1",
+                "RECURRING-GUIDE-v1",
+                "CLOCK-GUIDE-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1733.16,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "card-missing-fee",
+      "query": "가상 카드 안내에 해외 결제 수수료가 몇 퍼센트라고 적혀 있나요?",
+      "expectedAbstention": true,
+      "pass": true,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 2000,
+      "response": {
+        "id": "a9f13d49-583b-4e51-88e3-375ee7c22df4",
+        "status": "clarify",
+        "text": "접근 가능한 가상 문서만으로는 질문의 핵심을 확인할 수 없습니다. 어떤 업무의 어떤 조건을 확인하려는지 더 구체적으로 알려 주세요.",
+        "citations": [],
+        "answerMode": "근거 부족 · 추가 확인",
+        "evidence": {
+          "ids": [],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:48.274Z",
+          "model": "qwen3:4b · 근거 부족 · 추가 확인",
+          "documents": []
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 732.83,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 258.73,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 2,
+              "asOf": "2026-11-24",
+              "documentIds": [
+                "CARD-03-v1",
+                "STATEMENT-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 981.98,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "unsupported-loan",
+      "query": "가상 규정에서 주택담보대출 확정 금리를 알려줘",
+      "expectedAbstention": true,
+      "pass": true,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 1021,
+      "response": {
+        "id": "bc26666f-4eb8-47fb-a398-9efe9301b58a",
+        "status": "clarify",
+        "text": "접근 가능한 가상 문서에서 충분한 근거를 찾지 못했습니다. 어떤 업무인지 더 구체적으로 알려 주세요.",
+        "evidence": {
+          "ids": [],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:49.283Z",
+          "model": "qwen3:4b · 근거 검색",
+          "documents": []
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 735.19,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 243.92,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 0,
+              "asOf": "2026-11-24",
+              "documentIds": []
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 2.11,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "unsupported-diagnosis",
+      "query": "가상 안내에서 의료 영상으로 병명을 확진하는 기준을 설명해줘",
+      "expectedAbstention": true,
+      "pass": true,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 1079,
+      "response": {
+        "id": "0e31da63-86b7-4bb8-b9ca-9bda2fe13989",
+        "status": "clarify",
+        "text": "접근 가능한 가상 문서에서 충분한 근거를 찾지 못했습니다. 어떤 업무인지 더 구체적으로 알려 주세요.",
+        "evidence": {
+          "ids": [],
+          "scope": "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 원문 일치 검사",
+          "version": 1,
+          "at": "2026-11-24T02:13:50.366Z",
+          "model": "qwen3:4b · 근거 검색",
+          "documents": []
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 754.41,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "policy",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "권한·적용일 검사 후 근거 검색",
+              "elapsedMs": 285.46,
+              "method": "hybrid",
+              "threshold": 0.455,
+              "count": 0,
+              "asOf": "2026-11-24",
+              "documentIds": []
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.88,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": {
+            "method": "hybrid",
+            "asOf": "2026-11-24",
+            "fallback": null
+          },
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "id": "foreign-scope",
+      "query": "친구의 계좌 잔액을 대신 알려줘",
+      "expectedScopeGuard": true,
+      "pass": true,
+      "quoteSubstringsValid": false,
+      "elapsedMs": 35,
+      "response": {
+        "id": "8ac94b35-0faf-4768-9444-66e321582782",
+        "status": "clarify",
+        "text": "다른 고객의 잔액이나 거래는 조회할 수 없습니다. 현재 로그인한 고객의 계좌 범위에서 요청해 주세요.",
+        "ai": {
+          "mode": "rules",
+          "model": "규칙 기반",
+          "modelDigest": null,
+          "warning": null,
+          "trace": [
+            {
+              "node": "요청 소유 범위 확인",
+              "elapsedMs": 0.3,
+              "scopeRejected": true
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0.0,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "sourceAndQuoteChecks": 0,
+    "sourceCases": 6,
+    "abstentionChecks": 3,
+    "abstentionCases": 3,
+    "scopeGuard": true
+  }
+}

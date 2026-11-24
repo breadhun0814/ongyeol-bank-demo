@@ -1,0 +1,3 @@
+No new upgrade operations detected.
+No new upgrade operations detected.
+PASS: 0.3 스키마의 잔액·버전·시계·세션·승인 유지, 현재 모델과 schema 일치, 외래 키, base 왕복

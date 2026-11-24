@@ -1,0 +1,22 @@
+{
+  "type": "process-kill-before-sqlite-commit-recovery",
+  "checkedAt": "2026-11-24T06:23:55.605765+00:00",
+  "passed": true,
+  "actualPackagedApplication": true,
+  "injectedPauseAt": "SQLAlchemy engine commit event before SQLite DBAPI commit",
+  "uncommittedWritesObserved": {
+    "balanceInsideTransaction": 3849900,
+    "transfersInsideTransaction": 1
+  },
+  "recovery": {
+    "integrityCheck": "ok",
+    "balanceAfterCrashBeforeRetry": 3850000,
+    "transfersAfterCrashBeforeRetry": 0,
+    "retryBalance": 3849900,
+    "retryTransferCount": 1,
+    "duplicateConfirmationSameResult": true
+  },
+  "temporarySyntheticDatabaseOnly": true,
+  "actualLocalAI": false,
+  "notPowerLossOrGeneralDurabilityCertification": true
+}

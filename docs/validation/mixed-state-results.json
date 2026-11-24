@@ -1,0 +1,1227 @@
+{
+  "type": "seeded-mixed-state-regression",
+  "seed": 20261124,
+  "startedAt": "2026-11-24T06:00:29.964287+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+    "fileCount": 115,
+    "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+  },
+  "modelsUsed": false,
+  "attempts": 240,
+  "confirmations": 87,
+  "rejected": 39,
+  "duplicateConfirmationsChecked": 38,
+  "cashInvariantChecks": 482,
+  "assetInvariantChecks": 482,
+  "projectionMatches": 52,
+  "operations": [
+    {
+      "step": 0,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 1,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 2,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 3,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 4,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 5,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 6,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 7,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 8,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 9,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 10,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 11,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 12,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 13,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 14,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 15,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 16,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 17,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 18,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 19,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 20,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 21,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 22,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 23,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 24,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 25,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 26,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 27,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 28,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 29,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 30,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 31,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 32,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 33,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 34,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 35,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 36,
+      "owner": 1,
+      "kind": "recurring"
+    },
+    {
+      "step": 37,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 38,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 39,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 40,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 41,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 42,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 43,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 44,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 45,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 46,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 47,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 48,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 49,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 50,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 51,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 52,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 53,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 54,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 55,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 56,
+      "owner": 1,
+      "kind": "recurring"
+    },
+    {
+      "step": 57,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 58,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 59,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 60,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 61,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 62,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 63,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 64,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 65,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 66,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 67,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 68,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 69,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 70,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 71,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 72,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 73,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 74,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 75,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 76,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 77,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 78,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 79,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 80,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 81,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 82,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 83,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 84,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 85,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 86,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 87,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 88,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 89,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 90,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 91,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 92,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 93,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 94,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 95,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 96,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 97,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 98,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 99,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 100,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 101,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 102,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 103,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 104,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 105,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 106,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 107,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 108,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 109,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 110,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 111,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 112,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 113,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 114,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 115,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 116,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 117,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 118,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 119,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 120,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 121,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 122,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 123,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 124,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 125,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 126,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 127,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 128,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 129,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 130,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 131,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 132,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 133,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 134,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 135,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 136,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 137,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 138,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 139,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 140,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 141,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 142,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 143,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 144,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 145,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 146,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 147,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 148,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 149,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 150,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 151,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 152,
+      "owner": 2,
+      "kind": "savings-close"
+    },
+    {
+      "step": 153,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 154,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 155,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 156,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 157,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 158,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 159,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 160,
+      "owner": 2,
+      "kind": "limit"
+    },
+    {
+      "step": 161,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 162,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 163,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 164,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 165,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 166,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 167,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 168,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 169,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 170,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 171,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 172,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 173,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 174,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 175,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 176,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 177,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 178,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 179,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 180,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 181,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 182,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 183,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 184,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 185,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 186,
+      "owner": 1,
+      "kind": "pending"
+    },
+    {
+      "step": 187,
+      "owner": 1,
+      "kind": "limit"
+    },
+    {
+      "step": 188,
+      "owner": 1,
+      "kind": "preferences"
+    },
+    {
+      "step": 189,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 190,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 191,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 192,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 193,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 194,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 195,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 196,
+      "owner": 1,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 197,
+      "owner": 1,
+      "kind": "recurring"
+    },
+    {
+      "step": 198,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 199,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 200,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 201,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 202,
+      "owner": 2,
+      "kind": "pending"
+    },
+    {
+      "step": 203,
+      "owner": 1,
+      "kind": "schedule"
+    },
+    {
+      "step": 204,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 205,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 206,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 207,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 208,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 209,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 210,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 211,
+      "owner": 1,
+      "kind": "savings-open"
+    },
+    {
+      "step": 212,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 213,
+      "owner": 1,
+      "kind": "recurring"
+    },
+    {
+      "step": 214,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 215,
+      "owner": 2,
+      "kind": "recurring"
+    },
+    {
+      "step": 216,
+      "owner": 1,
+      "kind": "transfer"
+    },
+    {
+      "step": 217,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 218,
+      "owner": 1,
+      "kind": "recurring"
+    },
+    {
+      "step": 219,
+      "owner": 1,
+      "kind": "annotation"
+    },
+    {
+      "step": 220,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 221,
+      "owner": 1,
+      "kind": "savings-close"
+    },
+    {
+      "step": 222,
+      "owner": 2,
+      "kind": "card-payment"
+    },
+    {
+      "step": 223,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 224,
+      "owner": 2,
+      "kind": "clock"
+    },
+    {
+      "step": 225,
+      "owner": 2,
+      "kind": "card-cancel"
+    },
+    {
+      "step": 226,
+      "owner": 2,
+      "kind": "transfer"
+    },
+    {
+      "step": 227,
+      "owner": 1,
+      "kind": "clock"
+    },
+    {
+      "step": 228,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 229,
+      "owner": 1,
+      "kind": "card-lock"
+    },
+    {
+      "step": 230,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 231,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 232,
+      "owner": 2,
+      "kind": "schedule"
+    },
+    {
+      "step": 233,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 234,
+      "owner": 1,
+      "kind": "card-payment"
+    },
+    {
+      "step": 235,
+      "owner": 2,
+      "kind": "preferences"
+    },
+    {
+      "step": 236,
+      "owner": 2,
+      "kind": "annotation"
+    },
+    {
+      "step": 237,
+      "owner": 2,
+      "kind": "card-lock"
+    },
+    {
+      "step": 238,
+      "owner": 2,
+      "kind": "savings-open"
+    },
+    {
+      "step": 239,
+      "owner": 2,
+      "kind": "savings-open"
+    }
+  ],
+  "finalBalances": [
+    2270082,
+    1616908
+  ],
+  "passed": true,
+  "finishedAt": "2026-11-24T06:00:39.833388+00:00",
+  "identifierGeneration": "Runtime UUIDs; seed fixes choices, not identifiers or exact final balances."
+}

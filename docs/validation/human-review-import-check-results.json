@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "actualPackagedForm": true,
+  "syntheticQAOnly": true,
+  "humanReviewPerformed": false,
+  "htmlLikeImportedFieldsRemainLiteral": true,
+  "invalidImportsPreservePreviousDraft": true,
+  "rejectedInputs": [
+    "dataset-hash",
+    "role",
+    "field-type",
+    "missing-required-label",
+    "malformed-json"
+  ],
+  "unreviewedLabelsRemainNull": true,
+  "noHTTPRequests": true,
+  "noDialogs": true
+}

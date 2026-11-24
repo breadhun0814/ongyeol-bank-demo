@@ -1,40 +1,27 @@
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.BANK_PLAYWRIGHT || 'playwright');
-const baseURL = process.env.BANK_URL || 'http://127.0.0.1:4173';
+const { chromium } = require(process.env.BANK_PLAYWRIGHT || '@playwright/test');
+const { startTestServer } = require('./scripts/test-server.cjs');
 
 async function main() {
-  const browser = await chromium.launch({executablePath:process.env.BANK_CHROME,headless:true});
+  const server=await startTestServer();
+  const baseURL=server.url;
+  let browser;
+  try {
+  browser = await chromium.launch({executablePath:process.env.BANK_CHROME,headless:true});
   try {
     const page = await browser.newPage({baseURL,viewport:{width:390,height:844}});
-    if (process.env.BANK_IN_PROCESS === '1') {
-      process.env.BANK_DB=':memory:';
-      const {handleRequest}=await import('./server.mjs');
-      await page.route(baseURL+'/**',async route=>{
-        const request=route.request();
-        const url=new URL(request.url());
-        const body=request.postData() || '';
-        const req={
-          url:url.pathname,method:request.method(),headers:await request.allHeaders(),
-          async *[Symbol.asyncIterator]() { if (body) yield body; },
-        };
-        let status, headers, output;
-        await handleRequest(req,{
-          writeHead(code, values) {status=code;headers=values;},
-          end(value) {output=value;},
-        });
-        await route.fulfill({status,headers,body:output});
-      });
-    }
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     const button = name => page.getByRole('button',{name,exact:true});
-    const visible = text => page.getByText(text,{exact:true}).waitFor();
+    const visible = text => page.getByText(text,{exact:true}).first().waitFor();
     async function click(name) { await button(name).click(); }
     async function role(name, heading) {
+      if (await page.getByRole('dialog').count()) await click('채팅 닫기');
       await page.locator('#role').selectOption(name);
       await page.getByRole('heading',{name:heading,exact:true}).waitFor();
     }
     async function chat(text) {
+      if (!await page.getByLabel('메시지',{exact:true}).count()) await click('AI 챗봇');
       await page.getByLabel('메시지',{exact:true}).fill(text);
       await click('보내기');
       await page.locator('#notice').waitFor({state:'hidden'});
@@ -76,10 +63,12 @@ async function main() {
     await chat('접수 문의');
     await visible('답변 대기 문의 1건 · 고객 문의 검토 화면에서 근거를 확인할 수 있습니다.');
     await visible('합성 통화 전사');
+    if (await page.getByRole('dialog').count()) await click('채팅 닫기');
     await page.getByLabel('고객 채팅에 보낼 답변').fill('가상 출금이 정상 처리되었습니다.');
     await click('답변 확정');
     await visible('답변 완료');
     await role('personal','나의 금융');
+    await click('AI 챗봇');
     await visible('가상 출금이 정상 처리되었습니다.');
     await visible('3,800,000원');
     console.log('PASS 1: 이체 → 확인증 → 문의 → 직원 검토 → 고객 답변');
@@ -89,9 +78,11 @@ async function main() {
     await role('admin','시연 데이터 관리');
     await chat('지연 거래 상태');
     await visible('모의 0일차 · 지연 월세 데이터 반영 대기');
+    if (await page.getByRole('dialog').count()) await click('채팅 닫기');
     await click('지연 월세 거래 반영');
     await visible('가상 월세 거래가 반영되었습니다.');
     await role('personal','나의 금융');
+    await click('AI 챗봇');
     const correction=page.locator('.correction');
     await correction.getByText('이전 답변',{exact:true}).click();
     await correction.getByText('조회 범위·근거 보기',{exact:true}).click();
@@ -112,6 +103,7 @@ async function main() {
     const unconfirmed=(await post('state',{},business)).body;
     assert.equal(unconfirmed.invoices[0].paid,0);
     assert.equal(unconfirmed.settlements.length,0);
+    if (await page.getByRole('dialog').count()) await click('채팅 닫기');
     await click('합성 사례로 규칙 시험');
     await visible('과거 반례');
     await click('이 규칙 승인');
@@ -122,6 +114,7 @@ async function main() {
     await visible('정산 완료');
     await visible('0원');
     assert.equal(await page.getByText('확정 완료',{exact:true}).count(),2);
+    if (await page.getByRole('dialog').count()) await click('채팅 닫기');
     await click('정산 보고서 보기');
     await visible('가상 정산 보고서');
     await visible('포함 입금');
@@ -157,16 +150,20 @@ async function main() {
     assert.deepEqual(updated.schedules.map(entry=>entry.status),['처리 완료','실패 · 잔액 부족','취소 완료']);
     assert.equal(updated.balance,3799800);
     await role('personal','나의 금융');
+    await click('AI 챗봇');
     assert.equal(await page.locator('#chat').getByText('미처리 중 40만 원 이상',{exact:true}).count(),0);
     await role('business','기업 입금 대조');
+    await click('AI 챗봇');
     await visible('미처리 입금 1건');
     await visible('정산을 확정했습니다. 확정 기록에서 보고서를 열 수 있습니다.');
     assert.equal(await button('채팅 정산 확정').count(),0);
     await page.reload();
     await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();
     await role('business','기업 입금 대조');
+    await click('AI 챗봇');
     await visible('미처리 입금 1건');
     await role('personal','나의 금융');
+    await click('AI 챗봇');
     await chat('홍길동에게 1,200원 이체해 줘');
     await visible('채팅 이체 미리보기');
     assert.equal((await post('state',{},personal)).body.balance,3799800);
@@ -198,6 +195,7 @@ async function main() {
     assert.equal(searchPolicies('이체 출금 수취','2025-12-31T15:00:00Z').matches[0].id,'TRANSFER-04-v2');
     for (const width of [320,1280]) {
       await page.setViewportSize({width,height:844});
+      if (await page.getByRole('dialog').count()) await click('채팅 닫기');
       await click('AI 챗봇');
       assert.equal(await page.getByLabel('메시지',{exact:true}).evaluate(input=>document.activeElement===input),true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
@@ -234,5 +232,6 @@ async function main() {
     console.log('PASS 10: 역할 전환 및 새로고침 후 대화 복구, 과거 확인 버튼 비표시');
     console.log('PASS 11: 잔액증명서, 월별 빈 거래내역, 전체 합계, 직원 계좌 서류 접근 거부');
   } finally { await browser.close(); }
+  } finally { await server.close(); }
 }
 main().catch(error=>{ console.error(error); process.exitCode=1; });

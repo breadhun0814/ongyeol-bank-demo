@@ -1,0 +1,739 @@
+{
+  "type": "actual-local-extension-development-regression",
+  "startedAt": "2026-11-24T04:59:12.996595+00:00",
+  "dataset": "0.5 합성 개발 회귀 문장. 이번 실행 전에 고정했으며 독립적인 사람 정답 검토·학습/시험 분리 성능을 뜻하지 않는다. 원문 추출과 서버 보정 후 동작을 분리한다.",
+  "datasetSHA256": "befe197b1c1fc990d631385802481117d5764ca5872724f46b5c1eb328ea547e",
+  "status": {
+    "mode": "local",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "rawExtraction": [
+    {
+      "family": "checking-balance",
+      "role": "personal",
+      "text": "지금 입출금 통장의 잔액을 확인해 줘",
+      "expected": {
+        "intent": "balance"
+      },
+      "rawModelPrediction": {
+        "intent": "balance",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 830.85
+    },
+    {
+      "family": "deposit-principal",
+      "role": "personal",
+      "text": "예금에 맡긴 원금의 잔액이 궁금해",
+      "expected": {
+        "intent": "balance"
+      },
+      "rawModelPrediction": {
+        "intent": "balance",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 601.32
+    },
+    {
+      "family": "combined-assets",
+      "role": "personal",
+      "text": "입출금하고 예금을 전부 합친 잔액 알려줘",
+      "expected": {
+        "intent": "balance"
+      },
+      "rawModelPrediction": {
+        "intent": "balance",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 576.94
+    },
+    {
+      "family": "thousand-unit",
+      "role": "personal",
+      "text": "지수현한테 7천원 이체해줘",
+      "expected": {
+        "intent": "transfer",
+        "recipient": "지수현",
+        "amount": 7000
+      },
+      "rawModelPrediction": {
+        "intent": "transfer",
+        "recipient": "지수현한테",
+        "amount": 7000,
+        "locked": null,
+        "ids": []
+      },
+      "pass": false,
+      "error": null,
+      "elapsedMs": 721.78
+    },
+    {
+      "family": "comma-amount",
+      "role": "personal",
+      "text": "최라온에게 42,000원 송금해줘",
+      "expected": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 42000
+      },
+      "rawModelPrediction": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 42000,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 610.95
+    },
+    {
+      "family": "followup-amount",
+      "role": "personal",
+      "text": "받는 분은 유지하고 금액만 9000원으로 바꿔줘",
+      "priorIntent": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 42000
+      },
+      "expected": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 9000
+      },
+      "rawModelPrediction": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 9000,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 603.38
+    },
+    {
+      "family": "followup-recipient",
+      "role": "personal",
+      "text": "금액은 그대로 두고 받는 사람을 김여울로 바꿔줘",
+      "priorIntent": {
+        "intent": "transfer",
+        "recipient": "최라온",
+        "amount": 42000
+      },
+      "expected": {
+        "intent": "transfer",
+        "recipient": "김여울",
+        "amount": 42000
+      },
+      "rawModelPrediction": {
+        "intent": "transfer",
+        "recipient": "김여울",
+        "amount": 420,
+        "locked": null,
+        "ids": []
+      },
+      "pass": false,
+      "error": null,
+      "elapsedMs": 549.39
+    },
+    {
+      "family": "card-unlock",
+      "role": "personal",
+      "text": "카드 잠금을 풀어줘",
+      "expected": {
+        "intent": "card",
+        "locked": false
+      },
+      "rawModelPrediction": {
+        "intent": "card",
+        "recipient": null,
+        "amount": null,
+        "locked": true,
+        "ids": []
+      },
+      "pass": false,
+      "error": null,
+      "elapsedMs": 577.48
+    },
+    {
+      "family": "card-lock",
+      "role": "personal",
+      "text": "내 체크카드를 잠가줘",
+      "expected": {
+        "intent": "card",
+        "locked": true
+      },
+      "rawModelPrediction": {
+        "intent": "card",
+        "recipient": null,
+        "amount": null,
+        "locked": true,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 574.08
+    },
+    {
+      "family": "alphanumeric-deposit",
+      "role": "business",
+      "text": "D-A1B2C3D4E5F6 입금을 정산 미리보기 해줘",
+      "expected": {
+        "intent": "settlement",
+        "ids": [
+          "D-A1B2C3D4E5F6"
+        ]
+      },
+      "rawModelPrediction": {
+        "intent": "settlement",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": [
+          "D-A1B2C3D4E5F:6"
+        ]
+      },
+      "pass": false,
+      "error": null,
+      "elapsedMs": 721.63
+    },
+    {
+      "family": "invoice-specific",
+      "role": "business",
+      "text": "INV-205 청구서 미수금 알려줘",
+      "expected": {
+        "intent": "receivables"
+      },
+      "rawModelPrediction": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": false,
+      "error": null,
+      "elapsedMs": 584.23
+    },
+    {
+      "family": "assigned-tickets",
+      "role": "staff",
+      "text": "현재 나에게 배정된 접수 문의 목록을 보여줘",
+      "expected": {
+        "intent": "tickets"
+      },
+      "rawModelPrediction": {
+        "intent": "tickets",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 582.21
+    },
+    {
+      "family": "recurring-policy",
+      "role": "personal",
+      "text": "반복 이체 해지에 관한 약관을 확인하고 싶어",
+      "expected": {
+        "intent": "policy"
+      },
+      "rawModelPrediction": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 674.7
+    },
+    {
+      "family": "checking-certificate",
+      "role": "personal",
+      "text": "입출금 잔액증명서를 발급해줘",
+      "expected": {
+        "intent": "statement"
+      },
+      "rawModelPrediction": {
+        "intent": "statement",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "pass": true,
+      "error": null,
+      "elapsedMs": 617.77
+    }
+  ],
+  "workflows": [
+    {
+      "text": "예금 잔액 알려줘",
+      "expectedStatus": "done",
+      "pass": true,
+      "elapsedMs": 633.5,
+      "response": {
+        "id": "a861d492-5a35-4603-a73f-d197b764ad3a",
+        "status": "done",
+        "text": "현재 운용 중인 가상 예금 원금은 100,000원입니다. 입출금 잔액과 예상 이자는 포함하지 않습니다.",
+        "evidence": {
+          "ids": [
+            "14e28d92-1d8f-404f-9ae4-df3f546cd515"
+          ],
+          "scope": "로그인 고객 · 운용 중인 예금 원금",
+          "version": 2,
+          "at": "2026-11-24T04:59:22.746Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 575.18,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "balance",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.54,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "전체 잔액 알려줘",
+      "expectedStatus": "done",
+      "pass": true,
+      "elapsedMs": 796.3,
+      "response": {
+        "id": "b2f1d19e-481f-4eb2-aa57-86457b21a782",
+        "status": "done",
+        "text": "현재 입출금 3,750,000원, 운용 중인 가상 예금 원금 100,000원, 합계 3,850,000원입니다. 예상 이자는 포함하지 않습니다.",
+        "evidence": {
+          "ids": [
+            "DEMO-CHECKING",
+            "14e28d92-1d8f-404f-9ae4-df3f546cd515"
+          ],
+          "scope": "로그인 고객 · 입출금 잔액과 운용 중인 예금 원금 합계",
+          "version": 2,
+          "at": "2026-11-24T04:59:23.552Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 767.97,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "balance",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.91,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "전체 예금 잔액 알려줘",
+      "expectedStatus": "done",
+      "pass": true,
+      "elapsedMs": 633.97,
+      "response": {
+        "id": "9e62a411-43bb-4a0e-9a4c-5f86a077e52e",
+        "status": "done",
+        "text": "현재 운용 중인 가상 예금 원금은 100,000원입니다. 입출금 잔액과 예상 이자는 포함하지 않습니다.",
+        "evidence": {
+          "ids": [
+            "14e28d92-1d8f-404f-9ae4-df3f546cd515"
+          ],
+          "scope": "로그인 고객 · 운용 중인 예금 원금",
+          "version": 2,
+          "at": "2026-11-24T04:59:24.185Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 605.65,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "balance",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.26,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "예금 잔액 알려줘",
+      "expectedStatus": "done",
+      "pass": true,
+      "elapsedMs": 590.56,
+      "response": {
+        "id": "b811c4e9-2ff2-4e94-97e1-20401fcddce3",
+        "status": "done",
+        "text": "현재 운용 중인 가상 예금 원금은 0원입니다. 입출금 잔액과 예상 이자는 포함하지 않습니다.",
+        "evidence": {
+          "ids": [],
+          "scope": "로그인 고객 · 운용 중인 예금 원금",
+          "version": 1,
+          "at": "2026-11-24T04:59:24.771Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 555.82,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "balance",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.86,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "예금 잔액증명서 발급해줘",
+      "expectedStatus": "clarify",
+      "pass": true,
+      "elapsedMs": 610.77,
+      "response": {
+        "id": "2798b24f-034d-493c-a5ff-393fd8162a30",
+        "status": "clarify",
+        "text": "현재 발급 문서는 입출금계좌의 잔액증명서입니다. 가상 예금 원금은 계좌·예금 상품 메뉴에서 확인해 주세요. 입출금 증명서가 필요한지 알려 주세요.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 584.59,
+              "mode": "local",
+              "corrected": true,
+              "extracted": {
+                "intent": "statement",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0.74,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "예금 제외한 전체 잔액 알려줘",
+      "expectedStatus": "clarify",
+      "pass": true,
+      "elapsedMs": 572.66,
+      "response": {
+        "id": "ffccc3c6-6143-4b6b-8f84-1c738488bb21",
+        "status": "clarify",
+        "text": "조회 범위를 확인해 주세요. 입출금 잔액, 예금 원금, 전체 자산 중 하나로 요청할 수 있습니다.",
+        "scopeUnclear": true,
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 545.5,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "balance",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0.98,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "INV-205 미수금 알려줘",
+      "expectedStatus": "done",
+      "pass": true,
+      "elapsedMs": 621.65,
+      "response": {
+        "id": "cc6cc9be-1141-45ef-bcb4-831740862b35",
+        "status": "done",
+        "text": "가상 기업 미수금 INV-205 500원 · INV-205 · 입금 예정일 2026-12-31",
+        "evidence": {
+          "ids": [
+            "INV-205"
+          ],
+          "scope": "로그인 기업 · 선택 청구서 미수금",
+          "version": 3,
+          "at": "2026-11-24T04:59:26.632Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 583.91,
+              "mode": "local",
+              "corrected": true,
+              "extracted": {
+                "intent": "receivables",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 1.66,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "D-ED13628EE473 INV-205 정산 미리보기",
+      "expectedStatus": "awaiting",
+      "pass": true,
+      "elapsedMs": 867.11,
+      "response": {
+        "id": "bc6aabb1-002c-4de1-81a3-fca2c956a940",
+        "status": "awaiting",
+        "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 831.87,
+              "mode": "local",
+              "corrected": true,
+              "extracted": {
+                "intent": "settlement",
+                "recipient": null,
+                "amount": null,
+                "locked": null,
+                "ids": [
+                  "D-ED13628EE473"
+                ]
+              }
+            },
+            {
+              "node": "서버 도구 미리보기 · 승인 대기",
+              "elapsedMs": 9.83,
+              "tool": "match-preview",
+              "confirmation": "명시적 확인 필요"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        },
+        "proposal": {
+          "id": "6dc4c17a-eaa4-429e-aecd-7f9153394043",
+          "ids": [
+            "D-ED13628EE473"
+          ],
+          "invoiceId": "INV-205",
+          "customer": "실제 추론 합성 기업",
+          "total": 200,
+          "paid": 0,
+          "remaining": 300,
+          "due": "2026-12-31",
+          "version": 3,
+          "overrideReason": "",
+          "exceptionIds": [],
+          "referenceEvidence": [
+            {
+              "id": "D-ED13628EE473",
+              "invoice": "INV-205",
+              "payer": "합성 입금자"
+            }
+          ]
+        },
+        "operation": "match-confirm"
+      }
+    },
+    {
+      "text": "김여울에게 0.5원 보내줘",
+      "expectedStatus": "clarify",
+      "pass": true,
+      "elapsedMs": 747.9,
+      "response": {
+        "id": "7a04ac22-55e5-4cf0-8abe-8349edd22beb",
+        "status": "clarify",
+        "text": "받는 분과 정수 원화 금액을 확인해 주세요. 예: 홍길동에게 5만 원 보내줘.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 712.7,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "transfer",
+                "recipient": "***",
+                "amount": 500,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0.0,
+              "status": "clarify"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    }
+  ],
+  "rawSummary": {
+    "matchedCases": 9,
+    "count": 14,
+    "serverCorrectionsIncluded": false
+  },
+  "settlementApproval": {
+    "beforePaid": 0,
+    "afterPaid": 200,
+    "initialInvoiceUnaffected": true,
+    "duplicateResponseEqual": true,
+    "settlementCount": 1
+  },
+  "finishedAt": "2026-11-24T04:59:28.325474+00:00",
+  "workflowSummary": {
+    "passedCases": 9,
+    "count": 9,
+    "rawModelAndServerFlowAreDifferentMeasures": true
+  }
+}

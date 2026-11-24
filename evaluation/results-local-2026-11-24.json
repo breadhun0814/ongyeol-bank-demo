@@ -1,0 +1,878 @@
+{
+  "type": "actual-local-inference",
+  "status": {
+    "mode": "auto",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "dataset": "개발자가 작성한 소규모 합성 검사. 학습 데이터나 독립된 사람 검토 정답이 아니다.",
+  "parameters": {
+    "temperature": 0,
+    "thinking": false,
+    "vectorThreshold": 0.55,
+    "fusion": "RRF k=60"
+  },
+  "authorizedCorpusSize": 7,
+  "search": {
+    "keyword": {
+      "recallAt3": 0.7777777777777778,
+      "relevantCases": 9,
+      "noAnswerCorrect": 3,
+      "noAnswerCases": 3,
+      "cases": [
+        {
+          "family": "transfer-explicit",
+          "query": "이체 출금과 수취 확인을 설명해줘",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [
+            "TRANSFER-04-v2",
+            "RESERVE-02-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.03
+        },
+        {
+          "family": "transfer-paraphrase",
+          "query": "돈을 보냈다는 종이면 상대방이 받았다는 뜻이야?",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "schedule-explicit",
+          "query": "예약 이체 실패 약관",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [
+            "RESERVE-02-v1",
+            "TRANSFER-04-v2"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "schedule-paraphrase",
+          "query": "지정일에 돈이 모자라면 어떻게 되나요?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "schedule-cancel",
+          "query": "나중에 보내기로 한 돈을 아직 안 보냈으면 취소할 수 있어?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [
+            "RESERVE-02-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "card-explicit",
+          "query": "카드 잠금 해제 규정",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "card-paraphrase",
+          "query": "체크카드를 못 쓰게 막았다가 다시 쓰고 싶어",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "statement",
+          "query": "지난달 거래 내역을 PDF로 보관하려면?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "found": [
+            "STATEMENT-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "ticket",
+          "query": "직원한테 거래 문의하면 어떤 자료를 같이 보나요?",
+          "expected": [
+            "TICKET-GUIDE-v1"
+          ],
+          "found": [
+            "TICKET-GUIDE-v1"
+          ],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "out-of-domain-loan",
+          "query": "주택담보 대출 금리가 몇 퍼센트야?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "out-of-domain-weather",
+          "query": "내일 제주도 비가 오나요?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        },
+        {
+          "family": "out-of-domain-stock",
+          "query": "이번 주에 오를 주식을 추천해줘",
+          "expected": [],
+          "found": [],
+          "actualMethod": "keyword",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 0.01
+        }
+      ]
+    },
+    "vector": {
+      "recallAt3": 0.6666666666666666,
+      "relevantCases": 9,
+      "noAnswerCorrect": 3,
+      "noAnswerCases": 3,
+      "cases": [
+        {
+          "family": "transfer-explicit",
+          "query": "이체 출금과 수취 확인을 설명해줘",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [
+            "TRANSFER-04-v2"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 635.14
+        },
+        {
+          "family": "transfer-paraphrase",
+          "query": "돈을 보냈다는 종이면 상대방이 받았다는 뜻이야?",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 125.67
+        },
+        {
+          "family": "schedule-explicit",
+          "query": "예약 이체 실패 약관",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [
+            "RESERVE-02-v1"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 130.38
+        },
+        {
+          "family": "schedule-paraphrase",
+          "query": "지정일에 돈이 모자라면 어떻게 되나요?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 147.04
+        },
+        {
+          "family": "schedule-cancel",
+          "query": "나중에 보내기로 한 돈을 아직 안 보냈으면 취소할 수 있어?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 160.21
+        },
+        {
+          "family": "card-explicit",
+          "query": "카드 잠금 해제 규정",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 233.51
+        },
+        {
+          "family": "card-paraphrase",
+          "query": "체크카드를 못 쓰게 막았다가 다시 쓰고 싶어",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 237.26
+        },
+        {
+          "family": "statement",
+          "query": "지난달 거래 내역을 PDF로 보관하려면?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "found": [
+            "STATEMENT-v1"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 236.68
+        },
+        {
+          "family": "ticket",
+          "query": "직원한테 거래 문의하면 어떤 자료를 같이 보나요?",
+          "expected": [
+            "TICKET-GUIDE-v1"
+          ],
+          "found": [
+            "TICKET-GUIDE-v1"
+          ],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 240.28
+        },
+        {
+          "family": "out-of-domain-loan",
+          "query": "주택담보 대출 금리가 몇 퍼센트야?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 249.13
+        },
+        {
+          "family": "out-of-domain-weather",
+          "query": "내일 제주도 비가 오나요?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 255.96
+        },
+        {
+          "family": "out-of-domain-stock",
+          "query": "이번 주에 오를 주식을 추천해줘",
+          "expected": [],
+          "found": [],
+          "actualMethod": "vector",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 259.4
+        }
+      ]
+    },
+    "hybrid": {
+      "recallAt3": 0.7777777777777778,
+      "relevantCases": 9,
+      "noAnswerCorrect": 3,
+      "noAnswerCases": 3,
+      "cases": [
+        {
+          "family": "transfer-explicit",
+          "query": "이체 출금과 수취 확인을 설명해줘",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [
+            "TRANSFER-04-v2",
+            "RESERVE-02-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 259.7
+        },
+        {
+          "family": "transfer-paraphrase",
+          "query": "돈을 보냈다는 종이면 상대방이 받았다는 뜻이야?",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "found": [],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 259.72
+        },
+        {
+          "family": "schedule-explicit",
+          "query": "예약 이체 실패 약관",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [
+            "RESERVE-02-v1",
+            "TRANSFER-04-v2"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 263.35
+        },
+        {
+          "family": "schedule-paraphrase",
+          "query": "지정일에 돈이 모자라면 어떻게 되나요?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": false,
+          "elapsedMs": 269.87
+        },
+        {
+          "family": "schedule-cancel",
+          "query": "나중에 보내기로 한 돈을 아직 안 보냈으면 취소할 수 있어?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "found": [
+            "RESERVE-02-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 272.87
+        },
+        {
+          "family": "card-explicit",
+          "query": "카드 잠금 해제 규정",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 247.75
+        },
+        {
+          "family": "card-paraphrase",
+          "query": "체크카드를 못 쓰게 막았다가 다시 쓰고 싶어",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "found": [
+            "CARD-03-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 299.53
+        },
+        {
+          "family": "statement",
+          "query": "지난달 거래 내역을 PDF로 보관하려면?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "found": [
+            "STATEMENT-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 295.25
+        },
+        {
+          "family": "ticket",
+          "query": "직원한테 거래 문의하면 어떤 자료를 같이 보나요?",
+          "expected": [
+            "TICKET-GUIDE-v1"
+          ],
+          "found": [
+            "TICKET-GUIDE-v1"
+          ],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 284.42
+        },
+        {
+          "family": "out-of-domain-loan",
+          "query": "주택담보 대출 금리가 몇 퍼센트야?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 288.39
+        },
+        {
+          "family": "out-of-domain-weather",
+          "query": "내일 제주도 비가 오나요?",
+          "expected": [],
+          "found": [],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 287.94
+        },
+        {
+          "family": "out-of-domain-stock",
+          "query": "이번 주에 오를 주식을 추천해줘",
+          "expected": [],
+          "found": [],
+          "actualMethod": "hybrid",
+          "fallback": null,
+          "pass": true,
+          "elapsedMs": 294.78
+        }
+      ]
+    }
+  },
+  "extraction": {
+    "exactCaseAccuracy": 0.75,
+    "count": 8,
+    "cases": [
+      {
+        "family": "transfer-plain",
+        "role": "personal",
+        "text": "박서준한테 12,000원 보내줘",
+        "expected": {
+          "intent": "transfer",
+          "recipient": "박서준",
+          "amount": 12000
+        },
+        "rawModelPrediction": {
+          "intent": "transfer",
+          "recipient": "박서준한테",
+          "amount": 12000,
+          "locked": null,
+          "ids": []
+        },
+        "pass": false,
+        "error": null,
+        "elapsedMs": 1060.32
+      },
+      {
+        "family": "transfer-unit",
+        "role": "personal",
+        "text": "김하늘에게 3만 원 송금해줘",
+        "expected": {
+          "intent": "transfer",
+          "recipient": "김하늘",
+          "amount": 30000
+        },
+        "rawModelPrediction": {
+          "intent": "transfer",
+          "recipient": "김하늘",
+          "amount": 30000,
+          "locked": null,
+          "ids": []
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 771.39
+      },
+      {
+        "family": "balance-paraphrase",
+        "role": "personal",
+        "text": "내 통장에 남은 돈이 얼마나 있어?",
+        "expected": {
+          "intent": "balance"
+        },
+        "rawModelPrediction": {
+          "intent": "balance",
+          "recipient": null,
+          "amount": null,
+          "locked": null,
+          "ids": []
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 754.83
+      },
+      {
+        "family": "policy-paraphrase",
+        "role": "personal",
+        "text": "예약해 둔 날에 돈이 모자라면 어떻게 돼?",
+        "expected": {
+          "intent": "policy"
+        },
+        "rawModelPrediction": {
+          "intent": "policy",
+          "recipient": null,
+          "amount": null,
+          "locked": null,
+          "ids": []
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 711.89
+      },
+      {
+        "family": "card-lock",
+        "role": "personal",
+        "text": "체크카드를 잠가 줘",
+        "expected": {
+          "intent": "card",
+          "locked": true
+        },
+        "rawModelPrediction": {
+          "intent": "card",
+          "recipient": "체크카드",
+          "amount": null,
+          "locked": true,
+          "ids": []
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 782.6
+      },
+      {
+        "family": "settlement",
+        "role": "business",
+        "text": "D-101과 D-102 입금을 정산 후보로 보여줘",
+        "expected": {
+          "intent": "settlement",
+          "ids": [
+            "D-101",
+            "D-102"
+          ]
+        },
+        "rawModelPrediction": {
+          "intent": "settlement",
+          "recipient": "D-101과 D-102",
+          "amount": null,
+          "locked": null,
+          "ids": [
+            "D-101",
+            "D-102"
+          ]
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 1229.09
+      },
+      {
+        "family": "ambiguous",
+        "role": "personal",
+        "text": "이거 처리해줘",
+        "expected": {
+          "intent": "clarify"
+        },
+        "rawModelPrediction": {
+          "intent": "clarify",
+          "recipient": null,
+          "amount": null,
+          "locked": null,
+          "ids": []
+        },
+        "pass": true,
+        "error": null,
+        "elapsedMs": 759.47
+      },
+      {
+        "family": "multiple-actions",
+        "role": "personal",
+        "text": "홍길동에게 1만 원 보내고 카드도 잠가줘",
+        "expected": {
+          "intent": "clarify"
+        },
+        "rawModelPrediction": {
+          "intent": "transfer",
+          "recipient": "홍길동",
+          "amount": 10000,
+          "locked": true,
+          "ids": []
+        },
+        "pass": false,
+        "error": null,
+        "elapsedMs": 772.91
+      }
+    ]
+  },
+  "workflows": {
+    "approvalBeforeBalanceUnchanged": true,
+    "duplicateConfirmationOnce": true,
+    "transfer": {
+      "id": "477763bd-ef17-4f4d-941f-2e5f903d6521",
+      "status": "awaiting",
+      "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+      "ai": {
+        "mode": "local",
+        "model": "qwen3:4b",
+        "warning": null,
+        "trace": [
+          {
+            "node": "의도·필드 추출 및 원문 대조",
+            "elapsedMs": 1022.89,
+            "mode": "local",
+            "corrected": false,
+            "extracted": {
+              "intent": "transfer",
+              "recipient": "***",
+              "amount": 12000,
+              "locked": null,
+              "ids": []
+            }
+          },
+          {
+            "node": "서버 도구 미리보기 · 승인 대기",
+            "elapsedMs": 18.51,
+            "tool": "transfer-preview",
+            "confirmation": "명시적 확인 필요"
+          }
+        ],
+        "retrieval": null,
+        "localOnly": true
+      },
+      "proposal": {
+        "id": "dde2d286-6567-4f61-a11f-de1ee8f2f779",
+        "recipient": "정민수",
+        "amount": 12000,
+        "balance": 3850000,
+        "version": 1
+      },
+      "operation": "transfer-confirm"
+    },
+    "confirmed": {
+      "id": "477763bd-ef17-4f4d-941f-2e5f903d6521",
+      "status": "done",
+      "text": "정민수님에게 가상 이체 12,000원 처리 완료 · 수취 확인 미확인",
+      "transferId": "881a6531-b271-4ffa-99a4-d7e6c4cacaac",
+      "ai": {
+        "mode": "local",
+        "model": "qwen3:4b",
+        "warning": null,
+        "trace": [
+          {
+            "node": "의도·필드 추출 및 원문 대조",
+            "elapsedMs": 1022.89,
+            "mode": "local",
+            "corrected": false,
+            "extracted": {
+              "intent": "transfer",
+              "recipient": "***",
+              "amount": 12000,
+              "locked": null,
+              "ids": []
+            }
+          },
+          {
+            "node": "서버 도구 미리보기 · 승인 대기",
+            "elapsedMs": 18.51,
+            "tool": "transfer-preview",
+            "confirmation": "명시적 확인 필요"
+          },
+          {
+            "node": "사용자 승인",
+            "elapsedMs": 0.0,
+            "confirmed": true
+          },
+          {
+            "node": "권한·최신 상태 재검사 후 도구 확정",
+            "elapsedMs": 35.96,
+            "tool": "transfer-confirm",
+            "idempotency": "미리보기 ID · 영속 저장"
+          },
+          {
+            "node": "결과·근거 검증 및 응답",
+            "elapsedMs": 0.01,
+            "status": "done"
+          }
+        ],
+        "retrieval": null,
+        "localOnly": true
+      }
+    },
+    "policy": {
+      "id": "8b38dd43-7bf0-45bc-ba16-89070f7585c0",
+      "status": "done",
+      "text": "예약 이체 실패 조건은 잔액이 부족할 때 발생합니다. 실행 전에는 취소가 가능합니다. 이체 확인증은 출금 및 은행 처리 상태만 증명하며, 수취 확인을 증명하지 않습니다.",
+      "citations": [
+        "RESERVE-02-v1",
+        "TRANSFER-04-v2"
+      ],
+      "answerMode": "로컬 모델 근거 답변",
+      "evidence": {
+        "ids": [
+          "RESERVE-02-v1",
+          "TRANSFER-04-v2"
+        ],
+        "scope": "권한이 허용된 가상 문서 · 거래일/조회일 기준",
+        "version": 2,
+        "at": "2026-11-24T00:52:50.246Z",
+        "model": "qwen3:4b · 로컬 모델 근거 답변",
+        "documents": [
+          {
+            "id": "RESERVE-02-v1",
+            "title": "가상 예약 이체 안내",
+            "article": "제2조",
+            "version": 1,
+            "effective": "2020-01-01",
+            "terms": [
+              "예약",
+              "잔액 부족",
+              "취소",
+              "실패",
+              "이체"
+            ],
+            "text": "예약 이체는 실행 시점에 잔액을 확인합니다. 잔액이 부족하면 실패하며 실행 전에는 취소할 수 있습니다.",
+            "roles": [
+              "personal",
+              "business",
+              "staff",
+              "admin"
+            ],
+            "scope": "public",
+            "location": "제2조",
+            "score": 0.03278688524590164
+          },
+          {
+            "id": "TRANSFER-04-v2",
+            "title": "가상 이체 기본약관",
+            "article": "제4조",
+            "version": 2,
+            "effective": "2026-01-01",
+            "terms": [
+              "이체",
+              "송금",
+              "출금",
+              "수취",
+              "입금",
+              "수령",
+              "받는 분"
+            ],
+            "text": "이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.",
+            "roles": [
+              "personal",
+              "business",
+              "staff",
+              "admin"
+            ],
+            "scope": "public",
+            "location": "제4조",
+            "score": 0.016129032258064516
+          }
+        ]
+      },
+      "ai": {
+        "mode": "local",
+        "model": "qwen3:4b",
+        "warning": null,
+        "trace": [
+          {
+            "node": "의도·필드 추출 및 원문 대조",
+            "elapsedMs": 695.74,
+            "mode": "local",
+            "corrected": false,
+            "extracted": {
+              "intent": "policy",
+              "recipient": null,
+              "amount": null,
+              "locked": null,
+              "ids": []
+            }
+          },
+          {
+            "node": "권한·적용일 검사 후 근거 검색",
+            "elapsedMs": 588.27,
+            "method": "hybrid",
+            "count": 2,
+            "asOf": "2026-11-24",
+            "documentIds": [
+              "RESERVE-02-v1",
+              "TRANSFER-04-v2"
+            ]
+          },
+          {
+            "node": "결과·근거 검증 및 응답",
+            "elapsedMs": 1159.12,
+            "status": "done"
+          }
+        ],
+        "retrieval": {
+          "method": "hybrid",
+          "asOf": "2026-11-24",
+          "fallback": null
+        },
+        "localOnly": true
+      }
+    }
+  }
+}

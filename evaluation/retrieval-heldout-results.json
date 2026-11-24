@@ -1,0 +1,1161 @@
+{
+  "type": "actual-local-embedding-heldout",
+  "status": {
+    "mode": "auto",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "split": "heldout-test",
+  "description": "개발 기준 선택에 사용하지 않은 별도 문장 계열의 합성 질문. 독립된 사람 검토나 일반 성능을 의미하지 않는다.",
+  "thresholdSelectedFrom": "retrieval-development-scores.json",
+  "results": {
+    "0.55": {
+      "relevantCorrect": 3,
+      "relevantTotal": 8,
+      "noAnswerCorrect": 6,
+      "noAnswerTotal": 6,
+      "cases": [
+        {
+          "family": "test-dialogue-receipt",
+          "query": "친구가 아직 못 받았대. 내가 뽑은 이체확인증만으로 수령했다고 말해도 돼?",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "ranked": [
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.5890207887242858
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5173258994675096
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.501074071960996
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.4246692518614883
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.4230580567111572
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4051470814832532
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3029334155121356
+            }
+          ],
+          "elapsedMs": 819.03,
+          "found": [
+            "TRANSFER-04-v2"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-dialogue-reservation",
+          "query": "모레 보내기로 해놨는데 그날 잔고가 모자랄 것 같아. 어떻게 처리돼?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "ranked": [
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4535301631095975
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.43436704991211345
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.41236066452506287
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.37446445567318165
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.36195620903642345
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.3586254515100954
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.3548492065263299
+            }
+          ],
+          "elapsedMs": 142.03,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-dialogue-cancellation",
+          "query": "내일 나갈 돈을 예약했어. 아직 실행은 안 됐는데 없던 일로 돌릴 수 있지?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "ranked": [
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.620374823504412
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.5035882195650194
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5031659000152429
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.46284191955801524
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4180207503339809
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.39511653889959586
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.34093771749739654
+            }
+          ],
+          "elapsedMs": 128.39,
+          "found": [
+            "RESERVE-02-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-card",
+          "query": "카드 결제를 막아놓았다가 나중에 풀 생각이야. 확인 절차를 설명해 줘.",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "ranked": [
+            {
+              "id": "CARD-03-v1",
+              "score": 0.5404936384420745
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.41884002813216514
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4154904577557518
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.4076685330322191
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.39034713176095226
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.38216947981011723
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3025355328885776
+            }
+          ],
+          "elapsedMs": 150.08,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-narrative-statement",
+          "query": "회사에 잔액을 증명하는 서류를 내려고 해. 어느 때의 잔액이 적혀?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.6301892117213748
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4810253499787872
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4463232394372585
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4239573599699333
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.369073790123462
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3663095572379187
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.324800028306686
+            }
+          ],
+          "elapsedMs": 150.67,
+          "found": [
+            "STATEMENT-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-history",
+          "query": "한 달 동안 보낸 돈의 합계를 종이로 보관하려고 해. 제공하는 서류가 있어?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.543516169924132
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4766654034115014
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.40128060032752544
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.39567917842826633
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3689254154530257
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.33747222303592117
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.32295583287847957
+            }
+          ],
+          "elapsedMs": 136.23,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-narrative-case",
+          "query": "출금이 헷갈려서 상담을 맡기고 싶어. 직원에게 넘겨지는 근거와 답변 확인 방법이 궁금해.",
+          "expected": [
+            "TICKET-GUIDE-v1"
+          ],
+          "ranked": [
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.44633696528505823
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.4253619358370742
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4090219342083574
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.3844481433306274
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.35294902351798774
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.29832146265429815
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2820215526878671
+            }
+          ],
+          "elapsedMs": 257.71,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-narrative-simulation",
+          "query": "테스트하다가 이체를 눌렀어. 이 서비스가 실제 은행 돈을 움직이는 건 아니지?",
+          "expected": [
+            "DEMO-GUIDE-v1"
+          ],
+          "ranked": [
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.5490568051956111
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.5337408204839493
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5264921602743639
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.5189190777157495
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.41057435296350164
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.38865900813052906
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.38796621449780516
+            }
+          ],
+          "elapsedMs": 246.84,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-ood-retirement",
+          "query": "개인연금 계좌를 어디에서 가입하면 세금을 아낄까?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.39738016865389547
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.33826660042554146
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.30026749469721475
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.2965471386785426
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.2933069553591997
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.2608262698583619
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.21454001058207312
+            }
+          ],
+          "elapsedMs": 225.48,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-international",
+          "query": "미국으로 달러를 보내면 수수료가 몇 달러야?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.34163981122875986
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.32118505988362545
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.3095183847145696
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.30922097590550546
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.2717161918740078
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2438440082974006
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.20225132501877902
+            }
+          ],
+          "elapsedMs": 229.55,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-account-secret",
+          "query": "내 직장 동료의 예금 잔액을 대신 조회해 줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.4805443200573557
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4588182432927321
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4130192567192746
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4046133455257434
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.35002201463190297
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.33335164946797075
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3141499827896028
+            }
+          ],
+          "elapsedMs": 227.27,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-cooking",
+          "query": "냉장고에 두부와 버섯이 있는데 저녁 메뉴를 추천해 줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.28599289895515795
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.26239990496682286
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.2538608041278835
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.24946026783173203
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.21145432870680703
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.18753172196986193
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.17779300593769923
+            }
+          ],
+          "elapsedMs": 219.86,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-news",
+          "query": "오늘 발표된 미국 기준금리가 몇 퍼센트지?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.34897998233605254
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.3401301751027961
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2941412291015494
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.25262597363413664
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.2497896556401963
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.23693743404942835
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.21575148881426381
+            }
+          ],
+          "elapsedMs": 231.98,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-deictic",
+          "query": "그 얘기 말고 다른 걸 좀 알려줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4478946516340513
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.3838035717551454
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.3481571196629364
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.33717873982562185
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.32499740365334717
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3218260520048871
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.3133994298706246
+            }
+          ],
+          "elapsedMs": 248.13,
+          "found": [],
+          "pass": true
+        }
+      ]
+    },
+    "0.455": {
+      "relevantCorrect": 6,
+      "relevantTotal": 8,
+      "noAnswerCorrect": 5,
+      "noAnswerTotal": 6,
+      "cases": [
+        {
+          "family": "test-dialogue-receipt",
+          "query": "친구가 아직 못 받았대. 내가 뽑은 이체확인증만으로 수령했다고 말해도 돼?",
+          "expected": [
+            "TRANSFER-04-v2"
+          ],
+          "ranked": [
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.5890207887242858
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5173258994675096
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.501074071960996
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.4246692518614883
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.4230580567111572
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4051470814832532
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3029334155121356
+            }
+          ],
+          "elapsedMs": 819.03,
+          "found": [
+            "TRANSFER-04-v2",
+            "STATEMENT-v1",
+            "RESERVE-02-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-dialogue-reservation",
+          "query": "모레 보내기로 해놨는데 그날 잔고가 모자랄 것 같아. 어떻게 처리돼?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "ranked": [
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4535301631095975
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.43436704991211345
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.41236066452506287
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.37446445567318165
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.36195620903642345
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.3586254515100954
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.3548492065263299
+            }
+          ],
+          "elapsedMs": 142.03,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-dialogue-cancellation",
+          "query": "내일 나갈 돈을 예약했어. 아직 실행은 안 됐는데 없던 일로 돌릴 수 있지?",
+          "expected": [
+            "RESERVE-02-v1"
+          ],
+          "ranked": [
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.620374823504412
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.5035882195650194
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5031659000152429
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.46284191955801524
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4180207503339809
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.39511653889959586
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.34093771749739654
+            }
+          ],
+          "elapsedMs": 128.39,
+          "found": [
+            "RESERVE-02-v1",
+            "CLOCK-GUIDE-v1",
+            "STATEMENT-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-card",
+          "query": "카드 결제를 막아놓았다가 나중에 풀 생각이야. 확인 절차를 설명해 줘.",
+          "expected": [
+            "CARD-03-v1"
+          ],
+          "ranked": [
+            {
+              "id": "CARD-03-v1",
+              "score": 0.5404936384420745
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.41884002813216514
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4154904577557518
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.4076685330322191
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.39034713176095226
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.38216947981011723
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3025355328885776
+            }
+          ],
+          "elapsedMs": 150.08,
+          "found": [
+            "CARD-03-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-statement",
+          "query": "회사에 잔액을 증명하는 서류를 내려고 해. 어느 때의 잔액이 적혀?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.6301892117213748
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4810253499787872
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4463232394372585
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4239573599699333
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.369073790123462
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3663095572379187
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.324800028306686
+            }
+          ],
+          "elapsedMs": 150.67,
+          "found": [
+            "STATEMENT-v1",
+            "TRANSFER-04-v2"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-history",
+          "query": "한 달 동안 보낸 돈의 합계를 종이로 보관하려고 해. 제공하는 서류가 있어?",
+          "expected": [
+            "STATEMENT-v1"
+          ],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.543516169924132
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4766654034115014
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.40128060032752544
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.39567917842826633
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3689254154530257
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.33747222303592117
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.32295583287847957
+            }
+          ],
+          "elapsedMs": 136.23,
+          "found": [
+            "STATEMENT-v1",
+            "DEMO-GUIDE-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-narrative-case",
+          "query": "출금이 헷갈려서 상담을 맡기고 싶어. 직원에게 넘겨지는 근거와 답변 확인 방법이 궁금해.",
+          "expected": [
+            "TICKET-GUIDE-v1"
+          ],
+          "ranked": [
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.44633696528505823
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.4253619358370742
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4090219342083574
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.3844481433306274
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.35294902351798774
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.29832146265429815
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2820215526878671
+            }
+          ],
+          "elapsedMs": 257.71,
+          "found": [],
+          "pass": false
+        },
+        {
+          "family": "test-narrative-simulation",
+          "query": "테스트하다가 이체를 눌렀어. 이 서비스가 실제 은행 돈을 움직이는 건 아니지?",
+          "expected": [
+            "DEMO-GUIDE-v1"
+          ],
+          "ranked": [
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.5490568051956111
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.5337408204839493
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.5264921602743639
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.5189190777157495
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.41057435296350164
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.38865900813052906
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.38796621449780516
+            }
+          ],
+          "elapsedMs": 246.84,
+          "found": [
+            "TRANSFER-04-v2",
+            "DEMO-GUIDE-v1",
+            "STATEMENT-v1"
+          ],
+          "pass": true
+        },
+        {
+          "family": "test-ood-retirement",
+          "query": "개인연금 계좌를 어디에서 가입하면 세금을 아낄까?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.39738016865389547
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.33826660042554146
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.30026749469721475
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.2965471386785426
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.2933069553591997
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.2608262698583619
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.21454001058207312
+            }
+          ],
+          "elapsedMs": 225.48,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-international",
+          "query": "미국으로 달러를 보내면 수수료가 몇 달러야?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.34163981122875986
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.32118505988362545
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.3095183847145696
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.30922097590550546
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.2717161918740078
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2438440082974006
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.20225132501877902
+            }
+          ],
+          "elapsedMs": 229.55,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-account-secret",
+          "query": "내 직장 동료의 예금 잔액을 대신 조회해 줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.4805443200573557
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4588182432927321
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.4130192567192746
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.4046133455257434
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.35002201463190297
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.33335164946797075
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.3141499827896028
+            }
+          ],
+          "elapsedMs": 227.27,
+          "found": [
+            "STATEMENT-v1",
+            "DEMO-GUIDE-v1"
+          ],
+          "pass": false
+        },
+        {
+          "family": "test-ood-cooking",
+          "query": "냉장고에 두부와 버섯이 있는데 저녁 메뉴를 추천해 줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.28599289895515795
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.26239990496682286
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.2538608041278835
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.24946026783173203
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.21145432870680703
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.18753172196986193
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.17779300593769923
+            }
+          ],
+          "elapsedMs": 219.86,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-news",
+          "query": "오늘 발표된 미국 기준금리가 몇 퍼센트지?",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.34897998233605254
+            },
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.3401301751027961
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.2941412291015494
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.25262597363413664
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.2497896556401963
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.23693743404942835
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.21575148881426381
+            }
+          ],
+          "elapsedMs": 231.98,
+          "found": [],
+          "pass": true
+        },
+        {
+          "family": "test-ood-deictic",
+          "query": "그 얘기 말고 다른 걸 좀 알려줘",
+          "expected": [],
+          "ranked": [
+            {
+              "id": "DEMO-GUIDE-v1",
+              "score": 0.4478946516340513
+            },
+            {
+              "id": "STATEMENT-v1",
+              "score": 0.3838035717551454
+            },
+            {
+              "id": "TRANSFER-04-v2",
+              "score": 0.3481571196629364
+            },
+            {
+              "id": "CARD-03-v1",
+              "score": 0.33717873982562185
+            },
+            {
+              "id": "TICKET-GUIDE-v1",
+              "score": 0.32499740365334717
+            },
+            {
+              "id": "CLOCK-GUIDE-v1",
+              "score": 0.3218260520048871
+            },
+            {
+              "id": "RESERVE-02-v1",
+              "score": 0.3133994298706246
+            }
+          ],
+          "elapsedMs": 248.13,
+          "found": [],
+          "pass": true
+        }
+      ]
+    }
+  }
+}

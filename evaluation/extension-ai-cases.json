@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "0.5 합성 개발 회귀 문장. 이번 실행 전에 고정했으며 독립적인 사람 정답 검토·학습/시험 분리 성능을 뜻하지 않는다. 원문 추출과 서버 보정 후 동작을 분리한다.",
+  "cases": [
+    {"family":"checking-balance", "role":"personal", "text":"지금 입출금 통장의 잔액을 확인해 줘", "expected":{"intent":"balance"}},
+    {"family":"deposit-principal", "role":"personal", "text":"예금에 맡긴 원금의 잔액이 궁금해", "expected":{"intent":"balance"}},
+    {"family":"combined-assets", "role":"personal", "text":"입출금하고 예금을 전부 합친 잔액 알려줘", "expected":{"intent":"balance"}},
+    {"family":"thousand-unit", "role":"personal", "text":"지수현한테 7천원 이체해줘", "expected":{"intent":"transfer","recipient":"지수현","amount":7000}},
+    {"family":"comma-amount", "role":"personal", "text":"최라온에게 42,000원 송금해줘", "expected":{"intent":"transfer","recipient":"최라온","amount":42000}},
+    {"family":"followup-amount", "role":"personal", "text":"받는 분은 유지하고 금액만 9000원으로 바꿔줘", "priorIntent":{"intent":"transfer","recipient":"최라온","amount":42000}, "expected":{"intent":"transfer","recipient":"최라온","amount":9000}},
+    {"family":"followup-recipient", "role":"personal", "text":"금액은 그대로 두고 받는 사람을 김여울로 바꿔줘", "priorIntent":{"intent":"transfer","recipient":"최라온","amount":42000}, "expected":{"intent":"transfer","recipient":"김여울","amount":42000}},
+    {"family":"card-unlock", "role":"personal", "text":"카드 잠금을 풀어줘", "expected":{"intent":"card","locked":false}},
+    {"family":"card-lock", "role":"personal", "text":"내 체크카드를 잠가줘", "expected":{"intent":"card","locked":true}},
+    {"family":"alphanumeric-deposit", "role":"business", "text":"D-A1B2C3D4E5F6 입금을 정산 미리보기 해줘", "expected":{"intent":"settlement","ids":["D-A1B2C3D4E5F6"]}},
+    {"family":"invoice-specific", "role":"business", "text":"INV-205 청구서 미수금 알려줘", "expected":{"intent":"receivables"}},
+    {"family":"assigned-tickets", "role":"staff", "text":"현재 나에게 배정된 접수 문의 목록을 보여줘", "expected":{"intent":"tickets"}},
+    {"family":"recurring-policy", "role":"personal", "text":"반복 이체 해지에 관한 약관을 확인하고 싶어", "expected":{"intent":"policy"}},
+    {"family":"checking-certificate", "role":"personal", "text":"입출금 잔액증명서를 발급해줘", "expected":{"intent":"statement"}}
+  ]
+}

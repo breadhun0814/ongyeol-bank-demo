@@ -1,0 +1,50 @@
+{
+  "type": "windows-extraction-and-powershell-launcher",
+  "checkedAt": "2026-11-24T06:16:26.878545+00:00",
+  "archiveSha256": "0df0ab0abbbbe686b4f71dfb2db63e40fab2736b29f24048203c99e82396ca97",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+    "fileCount": 115,
+    "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+  },
+  "launcherSha256": {
+    "Start-Demo.ps1": "4d5820844d564cff4e1b90a4d8149e9a34f1954f82f8be2ec19b45d278e4b280",
+    "Start-LocalAI.ps1": "aa12200c7b2209d575b8c413b5a3c6bfbeeb0c6bc17f99480ea1e328b54fdfa9"
+  },
+  "extraction": "PowerShell Expand-Archive",
+  "executionPolicy": "Bypass for the owned child process only; no persistent policy change",
+  "unicodeAndSpacePath": true,
+  "verifiedPayloadFiles": 229,
+  "freshVirtualEnvironment": true,
+  "actualLocalAI": false,
+  "otherPCVerified": false,
+  "steps": [
+    {
+      "name": "fresh-install",
+      "passed": true,
+      "readySeconds": 32.6
+    },
+    {
+      "name": "existing-11-browser-smoke-flows-through-Start-Demo",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "restart-existing-install",
+      "passed": true,
+      "readySeconds": 3.08
+    },
+    {
+      "name": "existing-session-and-ledger-after-launcher-restart",
+      "passed": true,
+      "balance": 3798600,
+      "transfers": 4
+    },
+    {
+      "name": "Windows-PowerShell-UTF8-Korean-and-actual-port-notice",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "ownedServerStopped": true
+}

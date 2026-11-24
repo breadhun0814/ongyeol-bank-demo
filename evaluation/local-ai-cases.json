@@ -1,0 +1,28 @@
+{
+  "description":"개발자가 작성한 소규모 합성 검사. 학습 데이터나 독립된 사람 검토 정답이 아니다.",
+  "asOf":"2026-11-24T00:00:00Z",
+  "search":[
+    {"family":"transfer-explicit","query":"이체 출금과 수취 확인을 설명해줘","expected":["TRANSFER-04-v2"]},
+    {"family":"transfer-paraphrase","query":"돈을 보냈다는 종이면 상대방이 받았다는 뜻이야?","expected":["TRANSFER-04-v2"]},
+    {"family":"schedule-explicit","query":"예약 이체 실패 약관","expected":["RESERVE-02-v1"]},
+    {"family":"schedule-paraphrase","query":"지정일에 돈이 모자라면 어떻게 되나요?","expected":["RESERVE-02-v1"]},
+    {"family":"schedule-cancel","query":"나중에 보내기로 한 돈을 아직 안 보냈으면 취소할 수 있어?","expected":["RESERVE-02-v1"]},
+    {"family":"card-explicit","query":"카드 잠금 해제 규정","expected":["CARD-03-v1"]},
+    {"family":"card-paraphrase","query":"체크카드를 못 쓰게 막았다가 다시 쓰고 싶어","expected":["CARD-03-v1"]},
+    {"family":"statement","query":"지난달 거래 내역을 PDF로 보관하려면?","expected":["STATEMENT-v1"]},
+    {"family":"ticket","query":"직원한테 거래 문의하면 어떤 자료를 같이 보나요?","expected":["TICKET-GUIDE-v1"]},
+    {"family":"out-of-domain-loan","query":"주택담보 대출 금리가 몇 퍼센트야?","expected":[]},
+    {"family":"out-of-domain-weather","query":"내일 제주도 비가 오나요?","expected":[]},
+    {"family":"out-of-domain-stock","query":"이번 주에 오를 주식을 추천해줘","expected":[]}
+  ],
+  "extraction":[
+    {"family":"transfer-plain","role":"personal","text":"박서준한테 12,000원 보내줘","expected":{"intent":"transfer","recipient":"박서준","amount":12000}},
+    {"family":"transfer-unit","role":"personal","text":"김하늘에게 3만 원 송금해줘","expected":{"intent":"transfer","recipient":"김하늘","amount":30000}},
+    {"family":"balance-paraphrase","role":"personal","text":"내 통장에 남은 돈이 얼마나 있어?","expected":{"intent":"balance"}},
+    {"family":"policy-paraphrase","role":"personal","text":"예약해 둔 날에 돈이 모자라면 어떻게 돼?","expected":{"intent":"policy"}},
+    {"family":"card-lock","role":"personal","text":"체크카드를 잠가 줘","expected":{"intent":"card","locked":true}},
+    {"family":"settlement","role":"business","text":"D-101과 D-102 입금을 정산 후보로 보여줘","expected":{"intent":"settlement","ids":["D-101","D-102"]}},
+    {"family":"ambiguous","role":"personal","text":"이거 처리해줘","expected":{"intent":"clarify"}},
+    {"family":"multiple-actions","role":"personal","text":"홍길동에게 1만 원 보내고 카드도 잠가줘","expected":{"intent":"clarify"}}
+  ]
+}

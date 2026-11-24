@@ -1,0 +1,450 @@
+{
+  "type": "actual-embedding-development-calibration",
+  "model": {
+    "mode": "auto",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.17"
+  },
+  "split": "development-calibration",
+  "records": [
+    {
+      "family": "dev-transfer-status",
+      "query": "송금 처리 완료라고 나오면 수령까지 된 건가요?",
+      "expected": [
+        "TRANSFER-04-v2"
+      ],
+      "ranked": [
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.5070013274536512
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.49734833564436215
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.4956998860703601
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.47137299344858596
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.4181513319370429
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.37334194786069697
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.35559943939399996
+        }
+      ]
+    },
+    {
+      "family": "dev-schedule-funds",
+      "query": "다음날 자동으로 보내질 때 통장에 여유가 없으면요?",
+      "expected": [
+        "RESERVE-02-v1"
+      ],
+      "ranked": [
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.4578114910327927
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.45124220288895567
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.44160354554594716
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.4165876552232062
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.3863724844146018
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.3834723748684601
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.3357702498329959
+        }
+      ]
+    },
+    {
+      "family": "dev-card-state",
+      "query": "체크카드를 잠시 쓰지 못하게 설정할 수 있어요?",
+      "expected": [
+        "CARD-03-v1"
+      ],
+      "ranked": [
+        {
+          "id": "CARD-03-v1",
+          "score": 0.6588568751849581
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.3889991364289694
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.3628022259557143
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.35833827981479915
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.3378455702171475
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.3277921926353894
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.31586263302926043
+        }
+      ]
+    },
+    {
+      "family": "dev-certificate-time",
+      "query": "잔고 증명서 내용을 보는 기준 시점을 알려주세요",
+      "expected": [
+        "STATEMENT-v1"
+      ],
+      "ranked": [
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.5831455402890697
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.4661016840602815
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.43548155931871135
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.43511007595005613
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.41411286140653447
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.38722417906356754
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.32533712465584336
+        }
+      ]
+    },
+    {
+      "family": "dev-case-evidence",
+      "query": "담당자에게 거래 질문을 넘길 때 무엇을 함께 주나요?",
+      "expected": [
+        "TICKET-GUIDE-v1"
+      ],
+      "ranked": [
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.6137131414563
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.4447236413407555
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.3914206324365818
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.3649255716669088
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.3098008961717687
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.30694340238836115
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.2761156922421608
+        }
+      ]
+    },
+    {
+      "family": "dev-virtual-service",
+      "query": "여기서 돈을 보내면 진짜 계좌에서 빠지나요?",
+      "expected": [
+        "DEMO-GUIDE-v1"
+      ],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.4914761339715016
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.46063148219790684
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.427363927048083
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.4095248374926536
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.3897397190555515
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.3447711694664527
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.31059171417219444
+        }
+      ]
+    },
+    {
+      "family": "dev-ood-mortgage",
+      "query": "아파트 담보로 빌릴 수 있는 최대 금액은요?",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.28991847884288535
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.28239451199436444
+        },
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.24315700294785314
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.2362646629409637
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.23562247463234332
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.1925237626775266
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.16789921787392142
+        }
+      ]
+    },
+    {
+      "family": "dev-ood-exchange",
+      "query": "지금 원달러 환율이 얼마인가요?",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.3734542124398324
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.340883060939852
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.29546278436188145
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.28143863322423557
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.24851068401300053
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.23782902922208335
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.20090126035037428
+        }
+      ]
+    },
+    {
+      "family": "dev-ood-travel",
+      "query": "제주도 여행 갈 만한 식당을 골라줘",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.31479759206816316
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.27666626274090556
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.27431867764574575
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.2397157585426269
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.2395466266386761
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.20733329782722748
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.19411951122296484
+        }
+      ]
+    },
+    {
+      "family": "dev-ood-investment",
+      "query": "수익이 확실한 종목을 사야 할까요?",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.38307218157251594
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.34316560225366577
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.32402339650060397
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.3000698672188623
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.27859725133877145
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.27764016099015587
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.2374172168851072
+        }
+      ]
+    },
+    {
+      "family": "dev-ood-medical",
+      "query": "두통에 어떤 약을 먹는 게 좋아요?",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.367387159891187
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.2953525391197655
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.2833605671730538
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.2797112967429147
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.2763253791638884
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.27005485144568386
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.2620638655758453
+        }
+      ]
+    },
+    {
+      "family": "dev-ambiguous",
+      "query": "그것 좀 알려줄래요?",
+      "expected": [],
+      "ranked": [
+        {
+          "id": "DEMO-GUIDE-v1",
+          "score": 0.44961155148005166
+        },
+        {
+          "id": "STATEMENT-v1",
+          "score": 0.4009992662693771
+        },
+        {
+          "id": "CARD-03-v1",
+          "score": 0.3555709278188305
+        },
+        {
+          "id": "TRANSFER-04-v2",
+          "score": 0.35394480732830713
+        },
+        {
+          "id": "TICKET-GUIDE-v1",
+          "score": 0.33092364633086424
+        },
+        {
+          "id": "RESERVE-02-v1",
+          "score": 0.32527018591960155
+        },
+        {
+          "id": "CLOCK-GUIDE-v1",
+          "score": 0.32313081383657694
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "part": "python",
+  "startedAt": "2026-11-24T05:42:45.487781+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+    "fileCount": 115,
+    "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+  },
+  "freshPythonEnvironment": true,
+  "existingChromeAndOllamaReused": true,
+  "checks": [
+    {
+      "id": "dependencies",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 694,
+      "log": "python-dependencies.log"
+    },
+    {
+      "id": "pytest",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 75374,
+      "log": "python-pytest.log"
+    }
+  ],
+  "pythonTests": 161,
+  "passed": true,
+  "finishedAt": "2026-11-24T05:44:01.557113+00:00"
+}

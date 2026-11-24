@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "actualPackagedFiles": true,
+  "imagesLoaded": 10,
+  "allLinksExist": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "humanReviewStartsEmpty": true,
+  "noHTTPRequests": true
+}

@@ -1,0 +1,129 @@
+"""Virtual card demo ledger; no network payment or real card information."""
+from sqlalchemy import select
+
+from .domain import require, stamp, uid, won
+from .models import CardEvent, CardPayment, CardProfile
+from .recurring import clock_date
+
+
+def profile(bank, owner=None):
+    return bank.s.get(CardProfile, owner or bank.owner)
+
+
+def payments(bank, owner=None):
+    return sorted(bank.rows(CardPayment, owner), key=lambda row: row.body["at"], reverse=True)
+
+
+def spent(bank, owner=None):
+    return sum(row.amount for row in payments(bank, owner) if row.body["day"] == bank.day() and row.body["status"] == "승인 완료")
+
+
+def info(bank, owner=None):
+    card = profile(bank, owner)
+    used = spent(bank, owner)
+    return {"dailyLimit": card.daily_limit, "revision": card.revision, **card.body, "todaySpent": used,
+            "todayRemaining": max(0, card.daily_limit-used), "clockDate": clock_date(bank).isoformat(), "locked": bank.account(owner).locked}
+
+
+def state(bank):
+    rows = payments(bank)
+    events = list(bank.s.scalars(select(CardEvent).where(CardEvent.owner == bank.owner).order_by(CardEvent.sequence.desc()).limit(51)))
+    return {**info(bank), "payments": [{"id": row.id, "amount": row.amount, **row.body} for row in rows[:100]],
+            "olderPaymentsOmitted": len(rows) > 100, "history": [e.body for e in events[:50]], "olderHistoryOmitted": len(events) > 50}
+
+
+def audit(bank, owner, action, before=None, **details):
+    bank.s.add(CardEvent(owner=owner, body={"action": action, "at": stamp(), "by": bank.user.id,
+                   "before": before, "after": info(bank, owner), **details}))
+
+
+def note(bank, owner, text):
+    bank.notify(owner, text)
+
+
+def payment(bank, identifier):
+    row = bank.s.get(CardPayment, identifier)
+    require(row and row.owner == bank.owner, "카드 결제를 찾을 수 없습니다.", 404)
+    require(row.body["status"] == "승인 완료", "이미 취소한 결제입니다.", 409)
+    return row
+
+
+def route(bank, path, data):
+    owner = data["customerId"] if path == "card-reissue-preview" else bank.owner
+    card, account = profile(bank, owner), bank.account(owner)
+    snapshot = {"owner": owner, "cardRevision": card.revision, "accountVersion": account.version}
+    if path == "card-payment-preview":
+        require(not account.locked and not card.body["lost"], "잠금 또는 분실 상태에서는 가상 결제를 승인할 수 없습니다.", 409)
+        require(data["amount"] <= account.balance, "가상 잔액이 부족합니다.", 409)
+        require(spent(bank) + data["amount"] <= card.daily_limit, "모의 날짜의 남은 카드 한도가 부족합니다.", 409)
+        return bank.preview(path, {**data, **snapshot, "day": bank.day(), "balance": account.balance,
+                                 "remainingLimit": card.daily_limit-spent(bank)-data["amount"]})
+    if path == "card-cancel-preview":
+        row = payment(bank, data["id"])
+        return bank.preview(path, {**snapshot, "paymentId": row.id, "merchant": row.body["merchant"], "amount": row.amount, "balance": account.balance})
+    if path == "card-limit-preview":
+        require(data["dailyLimit"] >= spent(bank), "오늘 사용한 금액보다 낮게 설정할 수 없습니다.", 409)
+        require(data["dailyLimit"] != card.daily_limit, "현재 한도와 같습니다.")
+        return bank.preview(path, {**snapshot, "previousLimit": card.daily_limit, "dailyLimit": data["dailyLimit"], "day": bank.day()})
+    if path == "card-lost-preview":
+        require(not card.body["lost"], "이미 분실 신고한 카드입니다.", 409)
+    elif path == "card-replacement-preview":
+        require(card.body["lost"] and card.body["replacement"] != "신청 중", "분실 신고 후 중복되지 않게 재발급을 신청해 주세요.", 409)
+    else:
+        require(card.body["lost"] and card.body["replacement"] == "신청 중", "재발급 신청 중인 고객을 선택해 주세요.", 409)
+    return bank.preview(path, snapshot)
+
+
+def confirm(bank, path, data):
+    owner = data["owner"]
+    # Only the admin endpoint can act on another demo customer's replacement.
+    require(owner == bank.owner or path == "card-reissue-confirm" and bank.role == "admin", "이 고객의 카드를 변경할 수 없습니다.", 403)
+    card, account = profile(bank, owner), bank.account(owner)
+    require(card.revision == data["cardRevision"] and account.version == data["accountVersion"], "카드나 계좌 상태가 바뀌었습니다. 다시 미리보기해 주세요.", 409)
+    before = info(bank, owner)
+    if path == "card-payment-confirm":
+        require(data["day"] == bank.day() and not account.locked and not card.body["lost"], "카드 상태나 모의 날짜가 변경되었습니다.", 409)
+        require(account.balance >= data["amount"] and spent(bank) + data["amount"] <= card.daily_limit, "잔액이나 카드 한도가 부족합니다.", 409)
+        account.balance -= data["amount"]
+        identifier = uid()
+        body = {"merchant": data["merchant"], "category": data["category"], "day": bank.day(),
+                "mockDate": clock_date(bank).isoformat(), "status": "승인 완료", "at": stamp()}
+        bank.s.add(CardPayment(id=identifier, owner=owner, amount=data["amount"], body=body))
+        action = "가상 결제 승인"
+        result = {"id": identifier, "amount": data["amount"], **body}
+        note(bank, owner, data["merchant"] + " · 가상 카드 " + won(data["amount"]) + " 결제 승인")
+    elif path == "card-cancel-confirm":
+        row = payment(bank, data["paymentId"])
+        account.balance += row.amount
+        row.body = {**row.body, "status": "취소 완료", "cancelledAt": stamp(), "cancelledDay": bank.day(), "cancelledMockDate": clock_date(bank).isoformat()}
+        action = "가상 결제 취소"
+        result = {"id": row.id, "amount": row.amount, **row.body}
+        note(bank, owner, row.body["merchant"] + " · 가상 카드 " + won(row.amount) + " 취소 반영")
+    elif path == "card-limit-confirm":
+        require(data["day"] == bank.day() and data["dailyLimit"] >= spent(bank), "모의 날짜나 이용 금액이 바뀌었습니다.", 409)
+        card.daily_limit = data["dailyLimit"]
+        action, result = "일 한도 변경", {"dailyLimit": card.daily_limit}
+    elif path == "card-lost-confirm":
+        require(not card.body["lost"], "이미 분실 신고한 카드입니다.", 409)
+        card.body = {**card.body, "lost": True}
+        account.locked = True
+        action, result = "분실 신고", {"lost": True, "locked": True}
+        note(bank, owner, "가상 체크카드 분실 신고 · 결제 차단")
+    elif path == "card-replacement-confirm":
+        require(card.body["lost"] and card.body["replacement"] != "신청 중", "재발급 신청 상태를 확인해 주세요.", 409)
+        card.body = {**card.body, "replacement": "신청 중"}
+        action, result = "재발급 신청", {"replacement": "신청 중"}
+    else:
+        require(card.body["lost"] and card.body["replacement"] == "신청 중", "재발급 신청 상태를 확인해 주세요.", 409)
+        card.body = {**card.body, "lost": False, "replacement": "발급 완료", "reissues": card.body["reissues"] + 1}
+        account.locked = True
+        action, result = "가상 재발급 처리", {"replacement": "발급 완료", "locked": True}
+        note(bank, owner, "가상 체크카드 재발급 완료 · 사용하려면 카드 잠금 해제 필요")
+    if path == "card-payment-confirm":
+        from .alerts import evaluate
+        evaluate(bank, owner, "card", data["amount"], account.balance+data["amount"], account.balance, "card:"+result["id"])
+    card.revision += 1
+    account.version += 1
+    bank.s.flush()
+    audit(bank, owner, action, before, paymentId=result.get("id"))
+    return result

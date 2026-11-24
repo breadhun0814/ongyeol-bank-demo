@@ -1,6 +1,18 @@
 node_modules/
 dist/
 bank.sqlite*
+bank-api.sqlite*
+*.sqlite*
+*.db
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+test-results/
+ai-cache/
+*.log
 .env
 .env.*
 !.env.example
+# Checked-in synthetic validation evidence; runtime logs remain ignored.
+!docs/validation/*.log

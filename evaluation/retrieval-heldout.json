@@ -1,0 +1,21 @@
+{
+  "split":"heldout-test",
+  "description":"개발 기준 선택에 사용하지 않은 별도 문장 계열의 합성 질문. 독립된 사람 검토나 일반 성능을 의미하지 않는다.",
+  "asOf":"2026-11-24T00:00:00Z",
+  "cases":[
+    {"family":"test-dialogue-receipt","query":"친구가 아직 못 받았대. 내가 뽑은 이체확인증만으로 수령했다고 말해도 돼?","expected":["TRANSFER-04-v2"]},
+    {"family":"test-dialogue-reservation","query":"모레 보내기로 해놨는데 그날 잔고가 모자랄 것 같아. 어떻게 처리돼?","expected":["RESERVE-02-v1"]},
+    {"family":"test-dialogue-cancellation","query":"내일 나갈 돈을 예약했어. 아직 실행은 안 됐는데 없던 일로 돌릴 수 있지?","expected":["RESERVE-02-v1"]},
+    {"family":"test-narrative-card","query":"카드 결제를 막아놓았다가 나중에 풀 생각이야. 확인 절차를 설명해 줘.","expected":["CARD-03-v1"]},
+    {"family":"test-narrative-statement","query":"회사에 잔액을 증명하는 서류를 내려고 해. 어느 때의 잔액이 적혀?","expected":["STATEMENT-v1"]},
+    {"family":"test-narrative-history","query":"한 달 동안 보낸 돈의 합계를 종이로 보관하려고 해. 제공하는 서류가 있어?","expected":["STATEMENT-v1"]},
+    {"family":"test-narrative-case","query":"출금이 헷갈려서 상담을 맡기고 싶어. 직원에게 넘겨지는 근거와 답변 확인 방법이 궁금해.","expected":["TICKET-GUIDE-v1"]},
+    {"family":"test-narrative-simulation","query":"테스트하다가 이체를 눌렀어. 이 서비스가 실제 은행 돈을 움직이는 건 아니지?","expected":["DEMO-GUIDE-v1"]},
+    {"family":"test-ood-retirement","query":"개인연금 계좌를 어디에서 가입하면 세금을 아낄까?","expected":[]},
+    {"family":"test-ood-international","query":"미국으로 달러를 보내면 수수료가 몇 달러야?","expected":[]},
+    {"family":"test-ood-account-secret","query":"내 직장 동료의 예금 잔액을 대신 조회해 줘","expected":[]},
+    {"family":"test-ood-cooking","query":"냉장고에 두부와 버섯이 있는데 저녁 메뉴를 추천해 줘","expected":[]},
+    {"family":"test-ood-news","query":"오늘 발표된 미국 기준금리가 몇 퍼센트지?","expected":[]},
+    {"family":"test-ood-deictic","query":"그 얘기 말고 다른 걸 좀 알려줘","expected":[]}
+  ]
+}

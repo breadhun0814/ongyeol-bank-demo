@@ -1,0 +1,24 @@
+{
+  "type": "actual-python-process-upgrade-0.4-to-0.5",
+  "phases": [
+    {
+      "phase": "old",
+      "passed": true
+    },
+    {
+      "phase": "new",
+      "passed": true
+    },
+    {
+      "phase": "restart",
+      "passed": true
+    }
+  ],
+  "balance": 3849880,
+  "completedPrefixAndPendingWorkPreserved": true,
+  "oldAIPreviewOnce": true,
+  "oldMatchPreviewOnce": true,
+  "newGeneralInquiryAttachmentSurvivesRestart": true,
+  "existingRuntimeReused": true,
+  "modelsUsed": false
+}

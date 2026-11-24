@@ -1,9 +1,28 @@
 {
   "name": "ongyeol-bank-demo",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
-  "scripts": {"build":"tsc --noEmit && vite build", "start":"node server.mjs"},
-  "dependencies": {"react":"19.1.0","react-dom":"19.1.0"},
-  "devDependencies": {"@types/react":"19.1.2","@types/react-dom":"19.1.2","typescript":"5.8.3","vite":"6.3.5"}
+  "scripts": {
+    "test": "node scripts/check-all.cjs",
+    "test:all-local-ai": "node scripts/check-all.cjs --local-ai",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server.mjs",
+    "test:smoke": "node smoke.cjs",
+    "test:ownership": "node tests/ownership-ui.cjs",
+    "test:restart": "node scripts/check-restart.cjs",
+    "test:ai": "node tests/local-ai-ui.cjs",
+    "test:ai-restart": "node scripts/check-ai-restart.cjs"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  }
 }

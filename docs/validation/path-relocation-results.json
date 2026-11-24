@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-24T06:36:49.508933+00:00",
+  "scope": "same PC, synthetic database and changed Unicode path; not a physical second-PC installation",
+  "actualLocalAI": false,
+  "cacheDefaultPathUsed": true,
+  "databasePathsDiffer": true,
+  "cacheKeysDiffer": true,
+  "originalServerClosedBeforeCopy": true,
+  "databaseAndCacheCopiedBeforeNewServer": true,
+  "oldSessionRestored": true,
+  "pendingLangGraphApprovalRestored": true,
+  "duplicateApprovalSingleTransfer": true,
+  "oldDatabasePreserved": true,
+  "finalBalance": 3849900,
+  "finalTransfers": 1
+}

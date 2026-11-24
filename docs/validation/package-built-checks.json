@@ -1,0 +1,78 @@
+{
+  "part": "built",
+  "startedAt": "2026-11-24T05:42:45.468771+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data files",
+    "fileCount": 115,
+    "value": "1d1a53b5e81cd62d5700e485a943625e31b42b2b4383d1f2cabf8c05585f7999"
+  },
+  "freshPythonEnvironment": true,
+  "existingChromeAndOllamaReused": true,
+  "checks": [
+    {
+      "id": "smoke",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 11680,
+      "log": "built-smoke.log"
+    },
+    {
+      "id": "design-keyboard",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 6797,
+      "log": "built-design-keyboard.log"
+    },
+    {
+      "id": "business",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 9611,
+      "log": "built-business.log"
+    },
+    {
+      "id": "savings",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 6243,
+      "log": "built-savings.log"
+    },
+    {
+      "id": "personal-tools",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 6466,
+      "log": "built-personal-tools.log"
+    },
+    {
+      "id": "attachments",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 5725,
+      "log": "built-attachments.log"
+    },
+    {
+      "id": "extended-restart",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 9414,
+      "log": "built-extended-restart.log"
+    },
+    {
+      "id": "local-ai",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 10196,
+      "log": "built-local-ai.log"
+    },
+    {
+      "id": "local-ai-extensions",
+      "passed": true,
+      "exitCode": 0,
+      "elapsedMs": 11467,
+      "log": "built-local-ai-extensions.log"
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-11-24T05:44:03.073296+00:00"
+}
