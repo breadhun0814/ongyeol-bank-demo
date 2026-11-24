@@ -1,0 +1,6 @@
+# Preserve measured data and evidence hashes across Git checkouts.
+evaluation/*.json -text whitespace=cr-at-eol
+docs/validation/* -text whitespace=cr-at-eol
+Start-*.ps1 -text whitespace=cr-at-eol
+docs/human-review.html -text whitespace=cr-at-eol
+화면미리보기.html -text whitespace=cr-at-eol
