@@ -15,17 +15,19 @@ from .provider import LocalAIError
 from .scope import foreign_lookup
 
 
-def corpus():
+def corpus(updates=()):
+    from ..policy_updates import merge_revisions
     policies = json.loads((ROOT / "policy-data.json").read_text(encoding="utf-8"))
     docs = [{**d, "id": f'{d["id"]}-v{d["version"]}', "roles": ["personal", "business", "staff", "admin"], "scope": "public", "location": d["article"]} for d in policies]
     docs += json.loads((ROOT / "ai-documents.json").read_text(encoding="utf-8"))
-    return docs
+    return merge_revisions(docs, updates)
 
 
-def authorized_documents(role, owner, ticket_ids=(), extra=(), at=None):
-    day = datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(SEOUL).date().isoformat() if at else datetime.now(SEOUL).date().isoformat()
+def authorized_documents(role, owner, ticket_ids=(), extra=(), at=None, updates=()):
+    from ..policy_updates import policy_day
+    day = datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(SEOUL).date().isoformat() if at else policy_day()
     docs = []
-    for doc in [*corpus(), *extra]:
+    for doc in [*corpus(updates), *extra]:
         allowed = role in doc["roles"] and (doc["scope"] == "public" or
                     doc["scope"] == "owner" and doc.get("owner") == owner or
                     doc["scope"] == "ticket" and doc.get("ticketId") in ticket_ids)

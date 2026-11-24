@@ -27,7 +27,9 @@ const checks=[
       ['work-plans','복합 업무·양식','tests/work-plans-ui.cjs'],['reconciliation','규칙·정산 정정','tests/reconciliation-ui.cjs'],
       ['business','기업 복수 청구서·입금·업무 양식','tests/business-ui.cjs'],['savings','가상 예금 가입·해지·만기','tests/savings-ui.cjs'],['cards','카드 업무','tests/cards-ui.cjs'],['ledger','거래 필터·즐겨찾기','tests/ledger-ui.cjs'],
       ['preferences','설정·알림·로그인 이력','tests/preferences-ui.cjs'],['recovery','응답 유실·재승인 복구 · 규칙 대체','tests/recovery-ui.cjs'],
-      ['personal-tools','거래 표시·소비 분류·맞춤 알림','tests/personal-tools-ui.cjs'],['attachments','일반 문의·첨부·배정 다운로드','tests/attachments-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
+      ['personal-tools','거래 표시·소비 분류·맞춤 알림','tests/personal-tools-ui.cjs'],['attachments','일반 문의·첨부·배정 다운로드','tests/attachments-ui.cjs'],
+      ['evidence-request','문의 자료 보완 요청·제출','tests/evidence-request-ui.cjs'],
+      ['voice-evidence','검토한 공유 전사 상담 근거','tests/voice-evidence-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
   ...(process.argv.includes('--local-ai')?[['local-ai','실제 Ollama·임베딩·Qdrant 화면',node,['tests/local-ai-ui.cjs']],['local-ai-extensions','실제 로컬 AI의 새 계좌·기업·카드 범위',node,['tests/local-ai-extensions-ui.cjs']]]:[])
 ];
 mkdirSync('test-results',{recursive:true});

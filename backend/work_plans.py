@@ -72,15 +72,17 @@ def normalize(steps):
 
 
 def validate_role(bank, steps):
-    corporate = {"settlement", "receivables-query", "settlement-report"}
+    corporate = {"settlement", "batch-settlement", "receivables-query", "settlement-report"}
     require(all((step["kind"] in corporate) == (bank.role == "business") for step in steps), "현재 역할에 맞는 업무 종류를 선택해 주세요.", 403)
     for step in steps:
         if step.get("invoiceId"):
             require(bank.s.get(Invoice, (bank.owner, step["invoiceId"])), "이 기업의 청구서를 찾을 수 없습니다.", 404)
+        for target in step.get("targets") or []:
+            require(bank.s.get(Invoice, (bank.owner, target["invoiceId"])), "이 기업의 청구서를 찾을 수 없습니다.", 404)
         if step.get("settlementId"):
             from .business_records import report
             report(bank, step["settlementId"])
-        for identifier in step.get("ids") or []:
+        for identifier in [*(step.get("ids") or []), *([step["depositId"]] if step.get("depositId") else [])]:
             require(bank.s.get(Deposit, (bank.owner, identifier)), "이 기업의 입금을 찾을 수 없습니다.", 404)
 
 
@@ -230,6 +232,12 @@ def route(bank, path, data):
             require(step["resolvedIds"], "시작할 때 선택 조건에 맞는 미처리 입금이 없었습니다. 이번 실행을 수정해 대상을 다시 선택해 주세요.", 409)
             proposal = bank.dispatch("match-preview", {"ids": step["resolvedIds"], "invoiceId": definition["invoiceId"], "overrideReason": definition.get("overrideReason") or ""})
             operation = "match-confirm"
+        elif kind == "batch-settlement":
+            proposal = bank.dispatch("batch-match-preview", {
+                "depositId": definition["depositId"], "targets": definition["targets"],
+                "overrideReason": definition.get("overrideReason") or "",
+            })
+            operation = "batch-match-confirm"
         elif kind == "receivables-query":
             proposal = {"invoiceId": definition.get("invoiceId")}
         elif kind == "settlement-report":
@@ -237,10 +245,18 @@ def route(bank, path, data):
             identifier = definition.get("settlementId")
             if definition.get("sourceStep"):
                 source = plan.body["steps"][definition["sourceStep"]-1]
-                require(source["status"] == "완료" and source["definition"]["kind"] == "settlement", "앞선 정산 단계를 먼저 완료해 주세요.", 409)
-                identifier = source["result"]["settlementId"]
-            report(bank, identifier)
-            proposal = {"settlementId": identifier}
+                require(source["status"] == "완료" and source["definition"]["kind"] in {"settlement", "batch-settlement"}, "앞선 정산 단계를 먼저 완료해 주세요.", 409)
+                if source["definition"]["kind"] == "batch-settlement":
+                    identifiers = [item["settlementId"] for item in source["result"]["settlements"]]
+                    for item in identifiers:
+                        report(bank, item)
+                    proposal = {"settlementIds": identifiers, "batchId": source["result"]["batchId"]}
+                    identifier = None
+                else:
+                    identifier = source["result"]["settlementId"]
+            if identifier:
+                report(bank, identifier)
+                proposal = {"settlementId": identifier}
         elif kind == "card":
             if bank.account().locked == definition["locked"]:
                 proposal = {"noChange": True, "locked": definition["locked"], "version": bank.account().version}
@@ -298,7 +314,11 @@ def confirm(bank, data):
                 result = receivables(bank, proposal.get("invoiceId"))
             elif step["definition"]["kind"] == "settlement-report":
                 from .business_records import report
-                result = report(bank, proposal["settlementId"])
+                if proposal.get("settlementIds"):
+                    reports = [report(bank, identifier) for identifier in proposal["settlementIds"]]
+                    result = {"batchId": proposal["batchId"], "reports": reports, "total": sum(item["total"] for item in reports)}
+                else:
+                    result = report(bank, proposal["settlementId"])
             else:
                 result = bank.route("statement", proposal)
         updated = {**step, "status": "완료", "result": result, "finishedAt": stamp()}

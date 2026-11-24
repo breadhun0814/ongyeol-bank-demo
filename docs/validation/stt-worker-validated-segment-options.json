@@ -1,0 +1,74 @@
+{
+  "kind": "exact production worker; public fixture and synthetic silence",
+  "rows": [
+    {
+      "label": "short",
+      "sha256": "5933f48f2db7c39ca9447608fb2c30aade0db015f17cb6c2e63bbc4af51b9404",
+      "elapsedSeconds": 3.474,
+      "exitCode": 0,
+      "segments": [
+        {
+          "start": 0.85,
+          "end": 10.13,
+          "text": "다름이 수직 간격은 15m이며 공사는 2021년 8월에 마무리되었으며 해당 다리의 통행 금지는 2017년 3월까지이다."
+        }
+      ],
+      "diagnosticPass": true,
+      "stderr": ""
+    },
+    {
+      "label": "silence",
+      "sha256": "20eaebffe1816e0ffa6f7f854f5ef4ea80d5349faaf0ce1fec1b713e7fde58fa",
+      "elapsedSeconds": 1.745,
+      "exitCode": 0,
+      "segments": [],
+      "diagnosticPass": true,
+      "stderr": ""
+    },
+    {
+      "label": "maximum duration",
+      "sha256": "f5a32188bdda4955054bc393979314674a7281aa7a722329e7c3e6b110b8ea2a",
+      "elapsedSeconds": 25.758,
+      "exitCode": 0,
+      "segments": [
+        {
+          "start": 1.87,
+          "end": 7.23,
+          "text": "다리미 수직 간격은 15m 이며 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 7.23,
+          "end": 11.15,
+          "text": "학당 다리의 통행 금지는 2017년 3월까지 있다."
+        },
+        {
+          "start": 16.42,
+          "end": 21.72,
+          "text": "다리�� 수직 간격은 15m 이며 공사는 2021년 8월에 마무리되었으며"
+        },
+        {
+          "start": 21.72,
+          "end": 25.64,
+          "text": "학당 다리의 통행 금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 30.86,
+          "end": 36.2,
+          "text": "다리미 수직 간격은 15m 이며 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 36.2,
+          "end": 40.16,
+          "text": "해당 다리의 통행 금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 45.54,
+          "end": 54.64,
+          "text": "다리미 수직 간격은 15m이며 공사는 2021년 8월에 마무리되었으며 해당 다리의 통행금지는 2017년 3월까지이다."
+        }
+      ],
+      "diagnosticPass": true,
+      "stderr": ""
+    }
+  ]
+}

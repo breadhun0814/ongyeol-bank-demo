@@ -21,6 +21,19 @@ async function main(){
     await page.getByLabel('고객 채팅에 보낼 답변',{exact:true}).fill('공유한 합성 자료를 확인했습니다.');await click('답변 확정');
     await page.locator('#role').selectOption('personal');await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();await click('고객 문의');await page.locator('#main').getByText('공유한 합성 자료를 확인했습니다.',{exact:true}).waitFor();
     mkdirSync('test-results',{recursive:true});await page.screenshot({path:'test-results/inquiry-attachments-desktop.png',fullPage:true});await click('채팅 닫기');
+    await page.getByText('첨부 변경 · '+filename,{exact:true}).click();
+    const edit=page.locator('form[data-form="attachment-replace"]');
+    await edit.getByLabel('수정 파일').setInputFiles({name:'합성 수정본.txt',mimeType:'text/plain',buffer:Buffer.from('합성 수정 자료')});
+    await edit.getByLabel('변경 사유').fill('합성 날짜 보완');
+    await click('첨부 변경 저장');
+    await page.getByRole('button',{name:'자료 내려받기 · 합성 수정본.txt',exact:true}).waitFor();
+    await page.getByText('이전 첨부 1개',{exact:true}).click();
+    await download();
+    await click('AI 챗봇');
+    const correction=page.locator('.bubble.correction').filter({hasText:'문의 첨부가 변경되어 담당자가 다시 검토합니다.'});
+    await correction.getByText('이전 답변',{exact:true}).click();
+    await correction.getByText('공유한 합성 자료를 확인했습니다.',{exact:true}).waitFor();
+    await click('채팅 닫기');
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'inquiry overflow '+width);}
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/inquiry-attachments-mobile.png',fullPage:true});
     await page.locator('#role').selectOption('personal-2');await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();await click('고객 문의');assert.equal(await page.getByRole('button',{name:'자료 내려받기 · '+filename,exact:true}).count(),0);

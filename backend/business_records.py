@@ -1,8 +1,44 @@
 """Owned synthetic receivables and deposits; recording and matching require approval."""
 from datetime import date, datetime
+import base64
+from email import policy
+from email.errors import MessageError
+from email.parser import BytesParser
+import re
+
+from pydantic import ValidationError
 
 from .domain import SEOUL, require, stamp, uid, won
 from .models import Deposit, Invoice, Settlement
+from .schemas import BatchMatchInput
+
+
+BATCH_CHAT_HELP = "예: 일괄 정산 D-101 INV-204=100000 INV-205=50000 / 계약서 두 건 대조"
+ADVICE_CHAT = re.compile(r"송금 안내 정산\s+(D-[A-Z0-9]{1,32})", re.I | re.ASCII)
+ADVICE_INVOICE = r"(?P<invoice>INV-[A-Z0-9][A-Z0-9-]{0,35})"
+ADVICE_AMOUNT = r"(?P<amount>[1-9][0-9]{0,8}|[1-9][0-9]{0,2}(?:,[0-9]{3}){1,2})"
+ADVICE_LINE = re.compile(rf"(?:청구서[ \t]+)?{ADVICE_INVOICE}[ \t]*[=:][ \t]*{ADVICE_AMOUNT}[ \t]*원?", re.ASCII)
+ADVICE_CLAUSE = re.compile(rf"(?:청구서[ \t]+)?{ADVICE_INVOICE}에[ \t]+{ADVICE_AMOUNT}[ \t]*원", re.ASCII)
+ADVICE_SENTENCE_END = re.compile(r"(?<=원)(?:을)?[ \t]+배분(?:해[ \t]*주세요|[ \t]*부탁드립니다)[.]?$")
+ADVICE_REFERENCE = re.compile(rf"(?<![A-Za-z0-9-]){ADVICE_INVOICE}(?![A-Za-z0-9-])", re.ASCII)
+ADVICE_WON = re.compile(rf"(?<![0-9,.+\-]){ADVICE_AMOUNT}[ \t]*원", re.ASCII)
+
+
+def batch_chat_request(text):
+    """Keep malformed batch commands out of single-invoice execution."""
+    if not re.search(r"일괄\s*정산", text) or re.search(r"약관|규정|절차|방법|어떻게", text.partition("/")[0]):
+        return False, None
+    command, _, reason = text.partition("/")
+    match = re.fullmatch(r"일괄\s*정산\s+(D-[A-Z0-9]+)((?:\s+INV-[A-Z0-9-]+=[1-9][0-9]{0,8}){2,10})\s*", command, re.I)
+    if not match or len(reason.strip()) > 240:
+        return True, None
+    targets = [{"invoiceId": item.upper(), "amount": int(amount)}
+               for item, amount in re.findall(r"(INV-[A-Z0-9-]+)=([0-9]+)", match[2], re.I)]
+    try:
+        data = BatchMatchInput(depositId=match[1].upper(), targets=targets, overrideReason=reason.strip())
+    except ValidationError:
+        return True, None
+    return True, data.model_dump()
 
 
 def checked_date(value):
@@ -10,6 +46,85 @@ def checked_date(value):
         return date.fromisoformat(value)
     except ValueError:
         require(False, "올바른 날짜를 입력해 주세요.")
+
+
+def parse_remittance_advice(text, deposit_amount):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines and lines[0] in {"송금 안내", "송금 안내:", "청구서별 배분", "청구서별 배분:"}:
+        lines = lines[1:]
+    sentence = ADVICE_SENTENCE_END.search(lines[0]) if len(lines) == 1 else None
+    if sentence:
+        lines = re.split(r"(?<=원)(?:과[ \t]+|,[ \t]*|[ \t]+및[ \t]+)", lines[0][:sentence.start()])
+    require(2 <= len(lines) <= 10, "송금 안내에 청구서 번호와 배분액을 2~10건 입력해 주세요.")
+    targets = []
+    for line in lines:
+        item = (ADVICE_CLAUSE if sentence else ADVICE_LINE).fullmatch(line)
+        require(item, "청구서 번호와 원화 금액을 확인해 주세요. 예: INV-205: 100,000원")
+        targets.append({"invoiceId": item["invoice"], "amount": int(item["amount"].replace(",", ""))})
+    require(len({item["invoiceId"] for item in targets}) == len(targets), "송금 안내의 청구서 번호를 한 번씩 입력해 주세요.")
+    require(sum(item["amount"] for item in targets) <= deposit_amount, "송금 안내의 배분 합계가 입금액을 초과합니다.")
+    return targets
+
+
+def advice_candidates(text):
+    """Suggest only explicit invoice-to-won pairs from the same line."""
+    candidates = []
+    for line in text.splitlines():
+        references = list(ADVICE_REFERENCE.finditer(line))
+        if references and re.search(r"각각|취소|제외|빼고|말고|않|경우|이면|되면|[0-9][ \t]*만[ \t]*원", line):
+            return []
+        for index, reference in enumerate(references):
+            end = references[index + 1].start() if index + 1 < len(references) else len(line)
+            amounts = list(ADVICE_WON.finditer(line, reference.end(), end))
+            if len(amounts) != 1:
+                return []
+            candidates.append({"invoiceId": reference["invoice"], "amount": int(amounts[0]["amount"].replace(",", ""))})
+    if not 2 <= len(candidates) <= 10 or len({item["invoiceId"] for item in candidates}) != len(candidates):
+        return []
+    return candidates
+
+
+def advice_mail_body(encoded):
+    try:
+        payload = base64.b64decode(encoded, validate=True)
+        require(0 < len(payload) <= 24576 and b"\0" not in payload, "24KB 이하의 EML 파일을 선택해 주세요.")
+        message = BytesParser(policy=policy.default).parsebytes(payload)
+        require(message.keys() and not message.defects, "정상적인 EML 파일을 선택해 주세요.")
+        part = message.get_body(preferencelist=("plain",))
+        require(part is not None and part.get_content_type() == "text/plain", "일반 텍스트 본문이 있는 EML 파일을 선택해 주세요.")
+        body = part.get_content().strip()
+        require(not part.defects, "정상적인 EML 파일을 선택해 주세요.")
+    except (ValueError, LookupError, MessageError, RecursionError):
+        require(False, "메일 본문 인코딩을 읽을 수 없습니다.")
+    require(0 < len(body) <= 1200 and "\ufffd" not in body and "\0" not in body,
+            "메일의 일반 텍스트 본문을 1,200자 이하로 준비해 주세요.")
+    return {"text": body}
+
+
+def advice_basis(bank, deposit):
+    from .reconciliation import name_key
+    text = deposit.body.get("remittanceAdvice")
+    require(text and not deposit.body.get("allocations"), "송금 안내가 있고 아직 배분하지 않은 입금을 선택해 주세요.", 409)
+    reviewed_lines = deposit.body.get("reviewedAdviceLines")
+    targets = parse_remittance_advice(reviewed_lines or text, deposit.amount)
+    reference = deposit.body.get("invoice")
+    require(not reference or any(target["invoiceId"] == reference for target in targets),
+            "입금에 기록된 청구서 번호가 송금 안내와 다릅니다. 수동 대조로 확인해 주세요.", 409)
+    payer = name_key(deposit.body.get("payer"))
+    for target in targets:
+        invoice = bank.s.get(Invoice, (bank.owner, target["invoiceId"]))
+        require(invoice and payer and name_key(invoice.body.get("customer")) == payer,
+                "송금 안내의 청구서 또는 거래처와 입금자명이 일치하지 않습니다. 수동 대조로 확인해 주세요.", 409)
+    basis = {"depositId": deposit.id, "text": text, "targets": targets, "payer": deposit.body["payer"]}
+    if reviewed_lines:
+        basis["reviewedAdviceLines"] = reviewed_lines
+    return basis
+
+
+def advice_preview(bank, deposit_id):
+    deposit, = selected(bank, [deposit_id])
+    basis = advice_basis(bank, deposit)
+    return batch_preview(bank, {"depositId": deposit_id, "targets": basis["targets"], "overrideReason": ""}, advice=basis)
 
 
 def invoice_for(bank, data, deposits):
@@ -30,45 +145,115 @@ def selected(bank, ids):
     return rows
 
 
-def match_preview(bank, data):
+def available(deposit):
+    if "allocations" not in deposit.body:
+        return 0 if deposit.body.get("matched") else deposit.amount
+    return deposit.amount - sum(item["amount"] for item in deposit.body["allocations"])
+
+
+def with_allocations(deposit, allocations):
+    body = {k: v for k, v in deposit.body.items() if k not in {"matched", "settlementId"}}
+    body["allocations"] = allocations
+    if allocations and sum(item["amount"] for item in allocations) == deposit.amount:
+        body.update(matched=allocations[-1]["invoiceId"], settlementId=allocations[-1]["settlementId"])
+    return body
+
+
+def match_details(bank, data, *, advice=None):
     deposits = selected(bank, data["ids"])
     invoice = invoice_for(bank, data, deposits)
     exceptions = [d.id for d in deposits if d.body.get("invoice") != invoice.id]
     reason = data.get("overrideReason", "").strip()
-    require(not exceptions or (data.get("invoiceId") and reason), "청구서 번호가 누락되거나 다릅니다. 대상 청구서와 수동 대조 사유를 입력해 주세요.")
-    total = sum(d.amount for d in deposits)
-    require(0 < total <= invoice.amount - invoice.paid, "선택한 입금 합계가 미수금을 초과합니다. 입금 건별 분할 배분은 지원하지 않습니다.")
-    return bank.preview("match-preview", {"ids": [d.id for d in deposits], "invoiceId": invoice.id,
+    require(not exceptions or advice or (data.get("invoiceId") and reason), "청구서 번호가 누락되거나 다릅니다. 대상 청구서와 수동 대조 사유를 입력해 주세요.")
+    amounts = data.get("amounts", {})
+    require(set(amounts).issubset(data["ids"]), "선택한 입금의 배분 금액만 입력할 수 있습니다.")
+    allocations = [{"id": d.id, "amount": amounts.get(d.id, available(d)), "available": available(d)} for d in deposits]
+    require(all(0 < item["amount"] <= item["available"] for item in allocations), "배분 금액은 입금의 미배분 잔액 이하여야 합니다.")
+    total = sum(item["amount"] for item in allocations)
+    require(0 < total <= invoice.amount - invoice.paid, "선택한 입금 합계가 미수금을 초과합니다. 배분 금액을 지정해 주세요.")
+    return {"ids": [d.id for d in deposits], "invoiceId": invoice.id,
         "customer": invoice.body["customer"], "total": total, "paid": invoice.paid,
         "remaining": invoice.amount-invoice.paid-total, "due": invoice.body["due"], "version": bank.org().version,
-        "overrideReason": reason, "exceptionIds": exceptions,
-        "referenceEvidence": [{"id": d.id, "invoice": d.body.get("invoice", ""), "payer": d.body.get("payer", "")} for d in deposits]})
+        "overrideReason": reason, "exceptionIds": exceptions, "allocations": allocations,
+        "referenceEvidence": [{"id": d.id, "invoice": d.body.get("invoice", ""), "payer": d.body.get("payer", "")} for d in deposits]}
 
 
-def match_confirm(bank, data):
+def match_preview(bank, data, rule_basis=None):
+    details = match_details(bank, data)
+    if rule_basis:
+        details["ruleBasis"] = rule_basis
+    return bank.preview("match-preview", details)
+
+
+def batch_preview(bank, data, *, advice=None):
+    deposit_id = data["depositId"]
+    targets = data["targets"]
+    require(len({item["invoiceId"] for item in targets}) == len(targets), "청구서는 한 번씩 선택해 주세요.")
+    deposit, = selected(bank, [deposit_id])
+    opening = remaining = available(deposit)
+    matches = []
+    for target in targets:
+        require(target["amount"] <= remaining, "배분 합계가 입금의 미배분 잔액을 초과합니다.")
+        match = match_details(bank, {"ids": [deposit_id], "amounts": {deposit_id: target["amount"]},
+                                     "invoiceId": target["invoiceId"], "overrideReason": data["overrideReason"]}, advice=advice)
+        match["allocations"][0]["available"] = remaining
+        match["version"] += len(matches)
+        matches.append(match)
+        remaining -= target["amount"]
+    return bank.preview("batch-match-preview", {
+        "depositId": deposit_id, "matches": matches, "total": opening - remaining, "carryover": remaining,
+        **({"adviceBasis": advice} if advice else {}),
+    })
+
+
+def batch_confirm(bank, data):
+    batch = {"batchId": uid(), "batchCarryover": data["carryover"]}
+    if "adviceBasis" in data:
+        deposit, = selected(bank, [data["depositId"]])
+        require(advice_basis(bank, deposit) == data["adviceBasis"], "송금 안내가 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
+        batch["adviceBasis"] = data["adviceBasis"]
+    confirmed = [match_confirm(bank, match, batch) for match in data["matches"]]
+    if data.get("fromChat"):
+        bank.message("가상 일괄 정산을 확정했습니다. 최종 이월액 " + won(data["carryover"]) + "입니다.")
+    return {"batchId": batch["batchId"], "settlements": confirmed, "total": data["total"], "carryover": data["carryover"]}
+
+
+def match_confirm(bank, data, batch=None):
     deposits = selected(bank, data["ids"])
     # 0.4 previews had no invoiceId and always targeted the initial INV-204.
     invoice = invoice_for(bank, {**data, "invoiceId": data.get("invoiceId") or "INV-204"}, deposits)
+    allocations = data.get("allocations") or [{"id": d.id, "amount": d.amount, "available": d.amount} for d in deposits]
     require(bank.org().version == data["version"] and invoice.paid == data["paid"] and
-            sum(d.amount for d in deposits) == data["total"] and data["total"] <= invoice.amount-invoice.paid,
+            all(item["id"] == d.id and 0 < item["amount"] <= available(d) == item["available"] for d, item in zip(deposits, allocations, strict=True)) and
+            sum(item["amount"] for item in allocations) == data["total"] and data["total"] <= invoice.amount-invoice.paid,
             "정산 상태가 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
     exceptions = [d.id for d in deposits if d.body.get("invoice") != invoice.id]
-    require(not exceptions or (set(exceptions) == set(data.get("exceptionIds", [])) and data.get("overrideReason")), "수동 대조 내용을 다시 확인해 주세요.", 409)
+    advice = (batch or {}).get("adviceBasis")
+    require(not exceptions or (set(exceptions) == set(data.get("exceptionIds", [])) and (advice or data.get("overrideReason"))), "수동 대조 내용을 다시 확인해 주세요.", 409)
     if "referenceEvidence" in data:
         current = [{"id": d.id, "invoice": d.body.get("invoice", ""), "payer": d.body.get("payer", "")} for d in deposits]
         require(current == data["referenceEvidence"], "입금 근거가 바뀌었습니다. 다시 확인해 주세요.", 409)
-    included = [{"id": d.id, "amount": d.amount} for d in deposits]
+    if "ruleBasis" in data:
+        from .reconciliation import payer_guide
+        basis = data["ruleBasis"]
+        if basis["mode"] == "payer-carryover":
+            require(payer_guide(bank) == basis["document"], "정산 근거 문서가 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
+            require(invoice.body["customer"] == data["customer"], "청구서 거래처가 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
+    included = [{"id": item["id"], "amount": item["amount"]} for item in allocations]
+    carryover = [{"id": item["id"], "amount": item["available"]-item["amount"]} for item in allocations if item["amount"] < item["available"]]
     excluded = [{"id": d.id, "amount": d.amount, "reason": "이미 확정된 입금" if d.body.get("matched") else "이번 정산에서 선택되지 않음"} for d in bank.rows(Deposit) if d.id not in data["ids"]]
     identifier = uid()
     invoice.paid += data["total"]
-    for deposit in deposits:
-        deposit.body = {**deposit.body, "matched": invoice.id, "settlementId": identifier}
+    for deposit, item in zip(deposits, allocations, strict=True):
+        allocation = {"invoiceId": invoice.id, "settlementId": identifier, "amount": item["amount"]}
+        deposit.body = with_allocations(deposit, [*deposit.body.get("allocations", []), allocation])
     bank.org().version += 1
     bank.s.add(Settlement(id=identifier, owner=bank.owner, total=data["total"], body={
         "at": stamp(), "invoiceId": invoice.id, "customer": invoice.body["customer"], "invoiceAmount": invoice.amount,
         "previousDue": invoice.amount-data["paid"], "remaining": invoice.amount-invoice.paid,
-        "due": invoice.body["due"], "included": included, "excluded": excluded,
-        "overrideReason": data.get("overrideReason", ""), "referenceEvidence": data.get("referenceEvidence", []), "by": bank.user.id}))
+        "due": invoice.body["due"], "included": included, "excluded": excluded, "carryover": carryover,
+        "overrideReason": data.get("overrideReason", ""), "referenceEvidence": data.get("referenceEvidence", []), "by": bank.user.id,
+        **({"ruleBasis": data["ruleBasis"]} if "ruleBasis" in data else {}), **(batch or {})}))
     if data.get("fromChat"):
         bank.message("정산을 확정했습니다. 확정 기록에서 보고서를 열 수 있습니다.")
     return {**data, "settlementId": identifier}
@@ -80,6 +265,13 @@ def route(bank, path, data):
         require(not bank.s.get(Invoice, (bank.owner, data["invoiceId"])), "이미 등록한 청구서 번호입니다.", 409)
     else:
         require(checked_date(data["receivedDate"]) <= datetime.now(SEOUL).date(), "입금일은 오늘까지 입력할 수 있습니다.")
+        source = data.get("remittanceAdvice", "").strip()
+        reviewed_lines = data.get("reviewedAdviceLines", "").strip()
+        require(not reviewed_lines or source, "검토한 배분 항목과 함께 송금 안내 원문을 입력해 주세요.")
+        if source:
+            data = {**data, "adviceTargets": parse_remittance_advice(reviewed_lines or source, data["amount"])}
+        if reviewed_lines:
+            data = {**data, "reviewedAdviceLines": reviewed_lines}
     return bank.preview(path, {**data, "orgVersion": bank.org().version})
 
 
@@ -91,7 +283,9 @@ def confirm(bank, path, data):
                       body={"customer": data["customer"], "due": data["due"], "createdAt": stamp(), "by": bank.user.id})
     else:
         row = Deposit(owner=bank.owner, id="D-"+uid().replace("-", "")[:12].upper(), amount=data["amount"],
-                      body={"payer": data["payer"], "invoice": data["invoice"], "receivedDate": data["receivedDate"], "createdAt": stamp(), "by": bank.user.id})
+                      body={"payer": data["payer"], "invoice": data["invoice"], "receivedDate": data["receivedDate"], "createdAt": stamp(), "by": bank.user.id,
+                            **{field: data[field] for field in ("remittanceAdvice", "reviewedAdviceLines")
+                               if data.get(field) and data[field].strip()}})
     bank.s.add(row)
     bank.org().version += 1
     return {"id": row.id, "amount": row.amount, **row.body}

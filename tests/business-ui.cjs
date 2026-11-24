@@ -41,7 +41,90 @@ async function main(){
     assert.equal((await post('work-list')).plans[0].steps[2].definition.settlementId,reportId);
     await click('이번 실행 수정');assert.equal(await page.locator('[name="reportMode-2"]').inputValue(),'record');assert.equal(await page.locator('[name="settlementId-2"]').inputValue(),reportId);
     await page.setViewportSize({width:320,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'existing report editor overflow');
-    assert.deepEqual(errors,[]);console.log('PASS: 기업 복수 청구서·입금 등록 승인, 3단계 업무·양식 새 대상·보고서, 번호 누락 수동 대조, 320~1440px');
+    await click('편집 닫기');
+    const batchInvoice=await post('invoice-preview',{invoiceId:'INV-206',customer:'일괄 상대처',amount:1500,due:'2026-12-31'});
+    await post('invoice-confirm',{id:batchInvoice.id});
+    await page.reload();
+    await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();
+    await page.locator('#notice').waitFor({state:'hidden'});
+    await page.locator('#role').selectOption('business');await page.getByRole('heading',{name:'기업 입금 대조',exact:true}).waitFor();
+    await click('내 업무·양식');await click('직접 단계 구성');
+    await page.locator('select[name="kind-0"]').selectOption('batch-settlement');
+    const batchFields=page.locator('form[data-form="work-editor"] fieldset').first();
+    await batchFields.getByLabel('일괄 배분 입금 ID').fill('D-102');
+    await batchFields.getByLabel('INV-204 배분액 (원)').fill('1000');
+    await batchFields.getByLabel('INV-206 배분액 (원)').fill('500');
+    await batchFields.getByLabel('일괄 수동 대조 사유').fill('합성 계약서 두 건 대조');
+    await click('업무 계획 저장');await click('다음 단계 미리보기');
+    assert.match(await page.locator('.approval-card').innerText(),/448,500원/);
+    assert.equal((await post('state')).deposits.find(d=>d.id==='D-102').available,450000);
+    await click('이 단계 확정');
+    for(let i=0;i<2;i++){await click('다음 단계 미리보기');await click('이 단계 확정');}
+    assert.equal(await page.getByRole('button',{name:'청구서 보고서 보기',exact:true}).count(),2);
+    assert.equal((await post('state')).deposits.find(d=>d.id==='D-102').available,448500);
+    for(const invoiceId of ['INV-207','INV-208']){
+      const preview=await post('invoice-preview',{invoiceId,customer:'송금 안내 기업',amount:1000,due:'2026-12-31'});
+      await post('invoice-confirm',{id:preview.id});
+    }
+    await click('청구서·입금 등록');
+    const adviceForm=page.locator('form[data-form="deposit"]');
+    await adviceForm.getByLabel('입금자',{exact:true}).fill('송금 안내 기업');
+    await adviceForm.getByLabel('입금 금액 (원)',{exact:true}).fill('1500');
+    const adviceText='안녕하세요. INV-207과 INV-208 건으로 보냈습니다. 지난주 검토한 금액은 각각 500원과 700원입니다.';
+    await adviceForm.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill(adviceText);
+    await adviceForm.getByText('원문의 배분 항목 직접 입력',{exact:true}).click();
+    await click('원문에서 배분 후보 찾기');
+    await adviceForm.getByText('배분 후보를 찾지 못했습니다.',{exact:false}).waitFor();
+    const explicitAdvice='안녕하세요. INV-207 건은 500원, INV-208 건은 700원을 보냈습니다.';
+    await adviceForm.getByText('로컬 메일 파일에서 원문 가져오기',{exact:true}).click();
+    await adviceForm.getByLabel('송금 안내 EML 파일',{exact:true}).setInputFiles({
+      name:'synthetic-advice.eml',mimeType:'message/rfc822',
+      buffer:Buffer.from('Subject: Synthetic remittance\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n'+explicitAdvice)
+    });
+    await click('메일 본문 가져오기');
+    await page.waitForFunction(text=>document.querySelector('textarea[name="remittanceAdvice"]').value===text,explicitAdvice);
+    await click('원문에서 배분 후보 찾기');
+    await adviceForm.getByText('배분 후보를 입력했습니다.',{exact:false}).waitFor();
+    assert.equal(await adviceForm.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),'INV-207=500\nINV-208=700');
+    await adviceForm.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill(adviceText);
+    assert.equal(await adviceForm.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),'');
+    await adviceForm.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill(explicitAdvice);
+    await click('원문에서 배분 후보 찾기');
+    await adviceForm.getByText('배분 후보를 입력했습니다.',{exact:false}).waitFor();
+    await click('입금 등록 미리보기');
+    await page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true}).waitFor();
+    const intake=page.locator('section').filter({has:page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true})});
+    assert.match(await intake.getByText('INV-207',{exact:true}).locator('..').innerText(),/500원/);
+    assert.match(await intake.getByText('INV-208',{exact:true}).locator('..').innerText(),/700원/);
+    await click('등록 확정');
+    await page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true}).waitFor({state:'hidden'});
+    await click('입금 대조');
+    await click('송금 안내로 배분 미리보기');
+    const impact=page.locator('section').filter({has:page.getByRole('heading',{name:'일괄 정산 영향',exact:true})});
+    await impact.getByText('가상 송금 안내 원문',{exact:true}).click();
+    await impact.getByText(explicitAdvice,{exact:true}).waitFor();
+    await click('일괄 정산 확정');
+    await page.getByText('청구서 일괄 정산을 완료했습니다',{exact:true}).waitFor();
+    const advised=(await post('state')).settlements.find(row=>row.invoiceId==='INV-207');
+    assert.equal(advised.batchCarryover,300);
+    await page.locator(`[data-action="page:${advised.id}"]`).click();
+    await page.getByRole('heading',{name:'가상 정산 보고서',exact:true}).waitFor();
+    await page.getByText('가상 송금 안내 원문',{exact:true}).click();
+    await page.getByText(explicitAdvice,{exact:true}).waitFor();
+    await page.getByText('직접 입력한 배분 항목',{exact:true}).waitFor();
+    await click('일괄 정산 보고서 보기');
+    await page.getByRole('heading',{name:'가상 일괄 정산 보고서',exact:true}).waitFor();
+    const receipt=page.locator('.receipt');
+    assert.match(await receipt.getByText('최초 배분 합계',{exact:true}).locator('..').innerText(),/1,200원/);
+    assert.match(await receipt.getByText('확정 당시 이월액',{exact:true}).locator('..').innerText(),/300원/);
+    const correction=await post('settlement-correction-preview',{settlementId:advised.id,reason:'합성 정정 확인'});
+    await post('settlement-correction-confirm',{id:correction.id});
+    await click('정산 목록');
+    await page.locator(`[data-action="page:${advised.batchId}"]`).click();
+    assert.match(await receipt.getByText('최초 배분 합계',{exact:true}).locator('..').innerText(),/1,200원/);
+    assert.match(await receipt.getByText('현재 유지된 배분 합계',{exact:true}).locator('..').innerText(),/700원/);
+    assert.match(await receipt.getByText('현재 입금 미배분 잔액',{exact:true}).locator('..').innerText(),/800원/);
+    assert.deepEqual(errors,[]);console.log('PASS: 기업 등록·업무 양식·단일 및 일괄 승인·청구서별 보고서·320~1440px');
   }catch(error){const page=browser?.contexts()[0]?.pages()[0];if(page){console.log(await page.locator('body').innerText());console.log(await page.evaluate(()=>[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,14).map(e=>({tag:e.tagName,cls:e.className,width:e.clientWidth,right:Math.round(e.getBoundingClientRect().right)}))));}throw error;}
   finally{await browser?.close();await server.close();}
 }

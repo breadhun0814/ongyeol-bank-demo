@@ -31,6 +31,29 @@ class Account(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 
+class ForeignAccount(Base):
+    __tablename__ = "foreign_accounts"
+    __table_args__ = (CheckConstraint("balance_minor >= 0"),)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), primary_key=True)
+    currency: Mapped[str] = mapped_column(String, primary_key=True)
+    balance_minor: Mapped[int] = mapped_column(Integer)
+
+
+class RemittanceDraft(Base):
+    __tablename__ = "remittance_drafts"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class AudioTranscript(Base):
+    __tablename__ = "audio_transcripts"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
 class Transfer(Base):
     __tablename__ = "transfers"
     __table_args__ = (CheckConstraint("amount > 0"),)

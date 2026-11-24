@@ -16,8 +16,10 @@ from .models import (Account, Deposit, Idempotency, Invoice, Message, Meta, Noti
 SEOUL = timezone(timedelta(hours=9))
 CONFIRMS = {"transfer-confirm": "transfer-preview", "schedule-confirm": "schedule-preview",
             "cancel-confirm": "cancel-preview", "card-confirm": "card-preview",
-            "rule-approve": "rule-test", "match-confirm": "match-preview"}
+            "rule-approve": "rule-test", "match-confirm": "match-preview", "batch-match-confirm": "batch-match-preview"}
 CONFIRMS.update({f"recurring{suffix}-confirm": f"recurring{suffix}-preview" for suffix in ("", "-update", "-stop")})
+CONFIRMS["policy-publish-confirm"] = "policy-publish-preview"
+CONFIRMS["remittance-draft-confirm"] = "remittance-draft-preview"
 CONFIRMS["work-confirm"] = "work-preview"
 CONFIRMS.update({f"{kind}-confirm": f"{kind}-preview" for kind in ("invoice", "deposit")})
 CONFIRMS.update({f"savings-{action}-confirm": f"savings-{action}-preview" for action in ("open", "close")})
@@ -27,7 +29,7 @@ CONFIRMS.update({f"card-{action}-confirm": f"card-{action}-preview" for action i
 ALLOWED = {
     "personal": {"state", "chat", "ticket", "receipt", "statement", "transfer-preview", "transfer-confirm",
                  "schedule-preview", "schedule-confirm", "cancel-preview", "cancel-confirm", "card-preview", "card-confirm"},
-    "business": {"state", "chat", "rule-test", "rule-approve", "match-preview", "match-confirm"},
+    "business": {"state", "chat", "rule-test", "rule-approve", "match-preview", "match-confirm", "batch-match-preview", "batch-match-confirm", "advice-match-preview"},
     "staff": {"state", "chat", "reply"},
     "admin": {"state", "chat", "reply", "clock", "delay", "assign-ticket"},
 }
@@ -35,21 +37,31 @@ for _permissions in ALLOWED.values():
     _permissions.update({"ai-status", "ai-list", "ai-evaluation", "ai-chat", "ai-resume", "ai-retry"})
 for _role in ("personal", "staff", "admin"):
     ALLOWED[_role].add("attachment-read")
+for _role in ("staff", "admin"):
+    ALLOWED[_role].add("ticket-evidence-request")
+ALLOWED["personal"].add("ticket-evidence-submit")
 ALLOWED["personal"].update({"recurring-history", *[f"recurring{suffix}-{stage}" for suffix in ("", "-update", "-stop") for stage in ("preview", "confirm")]})
 ALLOWED["personal"].update({"work-create", "work-update", "work-list", "work-parse", "work-get", "work-preview", "work-confirm", "work-cancel", "template-save", "template-run", "template-update", "template-delete"})
 ALLOWED["business"].update({p for p in ALLOWED["personal"] if p.startswith(("work-", "template-"))})
 ALLOWED["business"].update({f"{kind}-{stage}" for kind in ("invoice", "deposit") for stage in ("preview", "confirm")})
-ALLOWED["business"].update({"rule-disable-preview", "rule-disable-confirm", "settlement-correction-preview", "settlement-correction-confirm"})
+ALLOWED["business"].update({"advice-candidates", "advice-mail"})
+ALLOWED["business"].update({"rule-disable-preview", "rule-disable-confirm", "rule-match-preview", "settlement-correction-preview", "settlement-correction-confirm"})
 ALLOWED["personal"].update({f"card-{action}-{stage}" for action in CARD_ACTIONS for stage in ("preview", "confirm")})
-ALLOWED["admin"].update({"card-reissue-preview", "card-reissue-confirm"})
+ALLOWED["admin"].update({"card-reissue-preview", "card-reissue-confirm", "policy-publish-preview", "policy-publish-confirm"})
 ALLOWED["personal"].update({"payee-create", "payee-delete", "ledger-search"})
 ALLOWED["personal"].update({"transaction-details", "transaction-annotate"})
 ALLOWED["personal"].update({"preferences-update", "notifications-read", "notifications-read-all", "login-history"})
 ALLOWED["personal"].add("financial-summary")
+ALLOWED["personal"].update({"remittance-draft-create", "remittance-draft-get", "remittance-draft-preview", "remittance-draft-confirm"})
+ALLOWED["personal"].add("attachment-replace")
+ALLOWED["personal"].add("transfer-query")
+ALLOWED["personal"].update({"stt-list", "stt-create", "stt-audio", "stt-retry"})
+for _role in ("personal", "staff", "admin"):
+    ALLOWED[_role].add("stt-ticket-audio")
 ALLOWED["personal"].update({"alert-list", "alert-create", "alert-update", "alert-delete"})
 ALLOWED["personal"].update({f"savings-{action}-{stage}" for action in ("open", "close") for stage in ("preview", "confirm")})
-READ_ONLY = {"state", "receipt", "statement", "work-list", "work-get", "work-parse", "recurring-history",
-             "ledger-search", "transaction-details", "login-history", "financial-summary", "alert-list", "attachment-read"}
+READ_ONLY = {"state", "receipt", "statement", "work-list", "work-get", "work-parse", "recurring-history", "advice-candidates", "advice-mail",
+             "ledger-search", "transaction-details", "login-history", "financial-summary", "alert-list", "attachment-read", "remittance-draft-get", "stt-list", "stt-audio", "stt-ticket-audio"}
 
 
 class DomainError(Exception):
@@ -74,17 +86,38 @@ def won(value):
     return f"{value:,}원"
 
 
-def search_policies(query, at=None):
-    as_of = datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(SEOUL).date().isoformat() if at else datetime.now(SEOUL).date().isoformat()
+def normalize_transfer_followup(text):
+    text = re.sub(r"^그\s+중(?=\s)", "그중", text.strip())
+    recipient = re.fullmatch(r"수취인이\s+([가-힣]{2,8})인\s+거래만[.!]?", text)
+    if recipient:
+        return f"받는 분 {recipient[1]}만"
+    less = re.fullmatch(r"여기서\s+([1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)\s*원보다\s+적은\s+것만[.!]?", text)
+    if less:
+        return f"그중 금액 {less[1]}원 미만"
+    bound = re.fullmatch(
+        r"그중\s+(?:금액\s+)?([1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)([천만]?)\s*원\s*(이상|이하|미만)"
+        r"(?:만(?:\s+(?:골라\s*줘|보여\s*줘))?)?[.!]?", text,
+    )
+    if bound:
+        number = int(bound[1].replace(",", "")) * {"": 1, "천": 1000, "만": 10000}[bound[2]]
+        return f"그중 금액 {number}원 {bound[3]}"
+    return text
+
+
+def search_policies(query, at=None, updates=()):
+    from .policy_updates import merge_revisions, policy_day
+    as_of = datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(SEOUL).date().isoformat() if at else policy_day()
     searchable = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", query))
     ranked = []
-    for doc in json.loads((Path(__file__).resolve().parents[1] / "policy-data.json").read_text(encoding="utf-8")):
+    source = json.loads((Path(__file__).resolve().parents[1] / "policy-data.json").read_text(encoding="utf-8"))
+    documents = [{**doc, "id": f'{doc["id"]}-v{doc["version"]}'} for doc in source]
+    for doc in merge_revisions(documents, updates):
         if doc["effective"] > as_of or doc.get("until", "9999") <= as_of:
             continue
         score = sum(len(term) for term in doc["terms"] if term in searchable)
         if score:
             ranked.append({**{k: v for k, v in doc.items() if k not in {"terms", "until"}},
-                           "id": f'{doc["id"]}-v{doc["version"]}', "score": score})
+                           "score": score})
     ranked.sort(key=lambda doc: (-doc["score"], doc["id"]))
     return {"asOf": as_of, "matches": ranked[:3]}
 
@@ -148,6 +181,10 @@ class Banking:
         return {"id": ticket.id, "owner": ticket.owner, "transferId": ticket.transfer_id,
                 "assignee": ticket.assignee, **ticket.body, "attachments": listed(self, ticket.id)}
 
+    def policy_search(self, query, at=None):
+        from .policy_updates import revisions
+        return search_policies(query, at, revisions(self.s))
+
     def view(self):
         from .cards import state as card_state
         from .ledger import payees, search as ledger_search
@@ -156,33 +193,36 @@ class Banking:
         from .models import RecurringPlan
         if self.role == "personal":
             a = self.account()
+            from .foreign_exchange import state as foreign_state
             from .savings import state as savings_state
             notification_items = notifications(self)
             return {"balance": a.balance, "locked": a.locked, "transfers": self.transfers(),
                     "notices": [n["text"] for n in notification_items], "messages": self.history(),
                     "schedules": [transfer_body(t) for t in self.rows(Schedule)], "day": self.day(),
                     "clockDate": clock_date(self).isoformat(), "recurringPlans": [plan_view(p) for p in sorted(self.rows(RecurringPlan), key=lambda p: (p.body["status"] != "진행 중", p.body["createdAt"]), reverse=False)],
-                    "card": card_state(self), "savings": savings_state(self),
+                    "card": card_state(self), "savings": savings_state(self), "foreignExchange": foreign_state(self),
                     "payees": payees(self), "ledger": ledger_search(self, {}), "accountVersion": a.version,
                     "preferences": preference_view(self), "notifications": notification_items,
-                    "tickets": [{k: v for k, v in self.ticket_body(t).items() if k in {"id", "subject", "status", "reply", "assignee", "attachments", "transferId", "at"}} for t in self.visible_tickets()]}
+                    "tickets": [{k: v for k, v in self.ticket_body(t).items() if k in {"id", "subject", "status", "reply", "assignee", "attachments", "attachmentRevision", "transferId", "at", "voiceShare", "evidenceRequest"}} for t in self.visible_tickets()]}
         if self.role == "business":
+            from .business_records import available
             from .reconciliation import state as reconciliation_state
             return {"businessDate": datetime.now(SEOUL).date().isoformat(), "messages": self.history(), "invoices": [{"id": i.id, "amount": i.amount, "paid": i.paid, **i.body} for i in self.rows(Invoice)],
-                    "deposits": [{"id": d.id, "amount": d.amount, **d.body} for d in self.rows(Deposit)],
+                    "deposits": [{"id": d.id, "amount": d.amount, **d.body, "available": available(d)} for d in self.rows(Deposit)],
                     "settlements": [{"id": t.id, "total": t.total, **t.body} for t in reversed(self.rows(Settlement))],
                     "rule": self.org().rule, "version": self.org().version, **reconciliation_state(self)}
         tickets = []
         for ticket in self.visible_tickets():
             transfer = self.s.get(Transfer, ticket.transfer_id) if ticket.transfer_id else None
-            policy = search_policies("이체 출금 수취", transfer.body["at"])["matches"][:1] if transfer else []
+            policy = self.policy_search("이체 출금 수취", transfer.body["at"])["matches"][:1] if transfer else []
             sources = [{"source": p["title"], "detail": f'v{p["version"]} · {p["article"]} · {p["text"]}'} for p in policy]
             sources += ([{"source": "합성 통화 전사", "detail": "재생 위치 00:18 · 이체 확인증 문의"},
                         {"source": "가상 웹채팅 원문", "detail": "발송 시각 미확인 · 이체가 출금되었는지 확인하고 싶습니다."}] if transfer else
                         [{"source": "고객 문의 원문", "detail": ticket.body["subject"]+" · 접수 시각 "+ticket.body["at"]}])
             tickets.append({**self.ticket_body(ticket), "transfer": transfer_body(transfer) if transfer else None, "evidence": sources})
         from .cards import info as card_info
-        return {"messages": self.history(), "tickets": tickets, "day": self.day(), "clockDate": clock_date(self).isoformat(),
+        from .policy_updates import list_public, scheduled
+        return {**({"publicPolicies": list_public(self), "scheduledPolicies": scheduled(self)} if self.role == "admin" else {}), "messages": self.history(), "tickets": tickets, "day": self.day(), "clockDate": clock_date(self).isoformat(),
                 "cards": [{"customerId": owner, **card_info(self, owner)} for owner in ("customer-1", "customer-2")] if self.role == "admin" else [],
                 "delayed": self.account("customer-1").delayed,
                 "staff": [{"id": u.id, "name": u.name} for u in self.s.scalars(select(User).where(User.role == "staff"))] if self.role == "admin" else []}
@@ -212,8 +252,10 @@ class Banking:
         # a client supplies a mutation header. Older query caches are ignored too.
         if path in READ_ONLY:
             key = None
-        if path == "reply":
+        if path in {"reply", "ticket-evidence-request"}:
             require(any(ticket.id == data["id"] for ticket in self.visible_tickets()), "현재 배정된 문의를 찾을 수 없습니다.", 404)
+            if path == "reply" and data.get("attachmentRevision") is None:
+                data = {key: value for key, value in data.items() if key != "attachmentRevision"}
         # Confirmation ID itself is a durable idempotency key, scoped to a principal.
         key = key or ("confirm:" + data["id"] if path in CONFIRMS else None)
         fingerprint = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -222,6 +264,9 @@ class Banking:
             cached = self.s.scalar(select(Idempotency).where(Idempotency.user_id == self.user.id, Idempotency.key == key))
             if cached:
                 require(cached.operation == path and cached.fingerprint == fingerprint, "같은 멱등성 키의 요청 내용이 바뀌었습니다.", 409)
+                if path == "chat":
+                    from .ai.scope import visible_cached_response
+                    return visible_cached_response(self, cached.result)
                 return cached.result
         if path in CONFIRMS:
             saved = self.s.get(Preview, data["id"])
@@ -242,6 +287,12 @@ class Banking:
         return result
 
     def confirm(self, path, data):
+        if path == "remittance-draft-confirm":
+            from .foreign_exchange import confirm_draft
+            return confirm_draft(self, data)
+        if path == "policy-publish-confirm":
+            from .policy_updates import confirm
+            return confirm(self, data)
         if path.startswith("savings-"):
             from .savings import confirm
             return confirm(self, path, data)
@@ -286,15 +337,33 @@ class Banking:
         if path == "match-confirm":
             from .business_records import match_confirm
             return match_confirm(self, data)
+        if path == "batch-match-confirm":
+            from .business_records import batch_confirm
+            return batch_confirm(self, data)
         if path in {"invoice-confirm", "deposit-confirm"}:
             from .business_records import confirm
             return confirm(self, path, data)
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path == "policy-publish-preview":
+            from .policy_updates import preview
+            return preview(self, data)
+        if path.startswith("stt-"):
+            from .transcription import route
+            return route(self, path, data)
+        if path.startswith("remittance-draft-"):
+            from .foreign_exchange import route
+            return route(self, path, data)
         if path == "attachment-read":
             from .attachments import read
             return read(self, data["id"])
+        if path == "attachment-replace":
+            from .attachments import replace
+            return replace(self, data)
+        if path in {"ticket-evidence-request", "ticket-evidence-submit"}:
+            from .attachments import request_evidence, submit_evidence
+            return (request_evidence if path == "ticket-evidence-request" else submit_evidence)(self, data)
         if path.startswith("alert-"):
             from .alerts import route
             return route(self, path, data)
@@ -313,7 +382,7 @@ class Banking:
         if path.startswith("card-") and path != "card-preview":
             from .cards import route
             return route(self, path, data)
-        if path in {"rule-test", "rule-disable-preview", "settlement-correction-preview"}:
+        if path in {"rule-test", "rule-disable-preview", "rule-match-preview", "settlement-correction-preview"}:
             from .reconciliation import route
             return route(self, path, data)
         if path.startswith(("work-", "template-")):
@@ -333,6 +402,12 @@ class Banking:
                 for old in history[:-200]:
                     self.s.delete(old)
             return result
+        if path == "transfer-query":
+            require(data["min"] is None or data["max"] is None or data["min"] <= data["max"],
+                    "최소 금액과 최대 금액의 범위를 확인해 주세요.")
+            previous = self.latest_transfer_filters()
+            self.message("이체 조회 조건을 직접 수정했습니다.", user=True)
+            return self.message(**self.transfer_list_result(data, self.transfers(), previous), directFilterEdit=True)
         if path == "transfer-preview":
             require(data["amount"] <= self.account().balance, "받는 분과 금액을 확인해 주세요. 가상 잔액은 " + won(self.account().balance) + "입니다.")
             return self.preview(path, {**data, "balance": self.account().balance, "version": self.account().version})
@@ -351,6 +426,9 @@ class Banking:
             require(not data.get("transferId") or transfer and transfer.owner == self.owner, "문의 내용과 공유할 거래를 확인해 주세요.", 404)
             ticket = Ticket(id=uid(), owner=self.owner, transfer_id=transfer.id if transfer else None, assignee="staff-1",
                             body={"subject": data["subject"], "status": "접수", "at": stamp(), "reviews": []})
+            if data.get("voiceShare"):
+                from .transcription import share_snapshot
+                ticket.body = {**ticket.body, "voiceShare": share_snapshot(self, data["voiceShare"])}
             self.s.add(ticket)
             from .attachments import add
             add(self, ticket, data.get("attachments", []))
@@ -361,6 +439,9 @@ class Banking:
             require(t and t.owner == self.owner, "거래를 찾을 수 없습니다.", 404)
             return transfer_body(t)
         if path == "statement":
+            if data["kind"] == "term-deposit":
+                from .savings import certificate
+                return certificate(self, data.get("depositId"))
             document = {"kind": data["kind"], "issuedAt": stamp(), "account": "온결 입출금", "currency": "KRW", "version": self.account().version}
             if data["kind"] == "balance":
                 return {**document, "balance": self.account().balance}
@@ -386,12 +467,21 @@ class Banking:
             ticket = next((t for t in self.visible_tickets() if t.id == data["id"]), None)
             require(ticket, "배정된 문의를 찾을 수 없습니다.", 404)
             require(ticket.body["status"] == "접수", "접수된 문의와 답변을 확인해 주세요.", 409)
+            require((data.get("attachmentRevision") or 0) == ticket.body.get("attachmentRevision", 0),
+                    "문의 첨부가 바뀌었습니다. 최신 문의 내용을 확인해 주세요.", 409)
             ticket.body = {**ticket.body, "status": "답변 완료", "reply": data["reply"],
                            "reviews": [*ticket.body.get("reviews", []), {"action": "답변 확정", "by": self.user.id, "at": stamp()}]}
+            request = ticket.body.get("evidenceRequest")
+            if request and request["status"] == "보완 대기":
+                ticket.body = {**ticket.body, "evidenceRequest": {**request, "status": "답변으로 종료"}}
             t = self.s.get(Transfer, ticket.transfer_id) if ticket.transfer_id else None
-            docs = search_policies("이체 출금 수취", t.body["at"])["matches"][:1] if t else []
-            return self.message(data["reply"], owner=ticket.owner, ticketId=ticket.id, type="reply", evidence={
+            docs = self.policy_search("이체 출금 수취", t.body["at"])["matches"][:1] if t else []
+            from .attachments import listed
+            attachment_ids = [item["id"] for item in listed(self, ticket.id) if not item.get("replacedBy")]
+            result = self.message(data["reply"], owner=ticket.owner, ticketId=ticket.id, type="reply", attachmentIds=attachment_ids, evidence={
                 **self.evidence([*([t.id] if t else [ticket.id]), *[d["id"] for d in docs]], "직원 검토 · 선택 이체의 거래일 기준" if t else "직원 검토 · 일반 문의 원문 확인", ticket.owner), "documents": docs})
+            ticket.body = {**ticket.body, "replyMessageId": result["id"]}
+            return result
         if path == "delay":
             a = self.account("customer-1")
             require(not a.delayed, "이미 반영되었습니다.", 409)
@@ -404,6 +494,18 @@ class Banking:
         if path == "match-preview":
             from .business_records import match_preview
             return match_preview(self, data)
+        if path == "batch-match-preview":
+            from .business_records import batch_preview
+            return batch_preview(self, data)
+        if path == "advice-match-preview":
+            from .business_records import advice_preview
+            return advice_preview(self, data["id"])
+        if path == "advice-candidates":
+            from .business_records import advice_candidates
+            return {"targets": advice_candidates(data["text"])}
+        if path == "advice-mail":
+            from .business_records import advice_mail_body
+            return advice_mail_body(data["payload"])
         if path in {"invoice-preview", "deposit-preview"}:
             from .business_records import route
             return route(self, path, data)
@@ -420,6 +522,16 @@ class Banking:
         scope_warning = financial_scope_warning(text, self.role)
         if scope_warning:
             return self.message(scope_warning, status="미조회")
+        from .foreign_exchange import BALANCE_REQUEST, balance_answer as foreign_balance, remittance_chat_answer
+        from .savings import CERTIFICATE_REQUEST, INSTALLMENT_BALANCE_REQUEST, balance_answer, certificate_answer
+        if request := CERTIFICATE_REQUEST.fullmatch(text.strip()):
+            return self.message(**certificate_answer(self, request[1], request[2]))
+        if request := BALANCE_REQUEST.fullmatch(text.strip()):
+            return self.message(**foreign_balance(self, request[1]))
+        if remittance := remittance_chat_answer(text):
+            return self.message(**remittance)
+        if INSTALLMENT_BALANCE_REQUEST.fullmatch(text.strip()):
+            return self.message(**balance_answer(self, text))
         from .work_plans import parse as parse_work
         parsed = parse_work(text)
         if parsed:
@@ -431,35 +543,24 @@ class Banking:
             document = self.route("statement", {"kind": "balance"})
             return self.message("발급 시점의 가상 원화 잔액은 " + won(document["balance"]) + "입니다.", statement=document, evidence=self.evidence(["DEMO-CHECKING"], "온결 입출금 · 발급 시점 잔액"))
         if re.fullmatch(r"(?:(?:내|현재)\s*)?(?:(?:총|전체|입출금|예금)\s*)?(?:잔액|자산)(?:을)?\s*(?:알려\s*줘|조회|확인)?", text):
-            from .savings import balance_answer
             return self.message(**balance_answer(self, text))
         if re.search("약관|조항|규정", text):
             start = time.perf_counter()
             query = "이체 " + text if transfer and not re.search("이체|송금|예약|카드", text) else text
-            result = search_policies(query, transfer["at"] if transfer else None)
+            result = self.policy_search(query, transfer["at"] if transfer else None)
             docs = result["matches"]
+            dependency = {"policyDependency": {"ids": [docs[0]["id"]], "asOf": result["asOf"],
+                                                "basis": "transaction" if transfer else "current"}} if docs else {}
             return self.message(docs[0]["text"] if docs else "관련 약관을 찾지 못했습니다. 이체, 예약 이체, 카드 중 어떤 업무인지 알려 주세요.", evidence={
                 **self.evidence([d["id"] for d in docs], "선택 이체의 거래일 기준" if transfer else "조회일 기준 고객용 가상 문서"),
-                "documents": docs, "trace": {"tool": "가상 약관 키워드 검색", "intent": "문서 근거 조회", "asOf": result["asOf"], "count": len(docs), "elapsedMs": round((time.perf_counter() - start) * 1000, 2)}})
+                "documents": docs, "trace": {"tool": "가상 약관 키워드 검색", "intent": "문서 근거 조회", "asOf": result["asOf"], "count": len(docs), "elapsedMs": round((time.perf_counter() - start) * 1000, 2)}}, **dependency)
         if re.search("월세|지연 거래", text):
             delayed = self.account().delayed
             return self.message("지난달 월세 출금 1건 · " + won(650000) if delayed else "지난달 월세 조회 결과 0건입니다. 지연 거래가 반영될 수 있습니다.", type="rent", evidence=self.evidence(["RENT-1103"] if delayed else [], "입출금계좌 · 지난달 · 월세"))
         if "확인증" in text:
-            ordinal = re.search(r"(?:([1-9]\d*)|([첫두세네]))\s*번째", text)
-            if ordinal:
-                prior = next((m for m in reversed(self.history()) if m.get("type") == "transfer-search"), {})
-                index = int(ordinal[1]) if ordinal[1] else "첫두세네".index(ordinal[2]) + 1
-                items = prior.get("items", [])
-                transfer = next((t for t in transfers if index <= len(items) and t["id"] == items[index - 1]["id"]), None)
-            elif not selected and not re.search("번째|그중", text):
-                transfer = transfers[0] if transfers else None
-            if re.search("번째|그중", text) and (not ordinal or not transfer):
-                return self.message("직전 이체 조회 결과에서 발급할 번호를 알려 주세요.")
-            if transfer:
-                return self.message(transfer["recipient"] + "님 이체 " + won(transfer["amount"]) + " · 은행 처리 완료 · 수취 확인 미확인", transferId=transfer["id"], evidence=self.evidence([transfer["id"]], "입출금계좌 · 선택 거래"))
-            return self.message("확인증을 발급할 이체가 없습니다.")
-        if re.search(r"이체\s*내역|^(그중|그대로|받는 분|금액)", text):
-            return self.transfer_search(text, transfers)
+            return self.message(**self.transfer_receipt(text, selected, transfers))
+        if re.search(r"이체\s*내역|^(그중|그대로|받는 분|금액)", normalize_transfer_followup(text)):
+            return self.message(**self.transfer_search(text, transfers))
         if "이체" in text:
             fields = re.fullmatch(r"([가-힣]{2,8})에게\s+([1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)원\s+이체(?:해\s*줘)?[.!]?", text)
             if not fields:
@@ -471,33 +572,99 @@ class Banking:
             return self.message("받는 분과 금액을 확인해 주세요.", proposal=proposal)
         return self.message("“지난달 월세 찾아줘” 또는 “이체확인증 발급”으로 조회할 수 있습니다.", status="미조회")
 
-    def transfer_search(self, text, transfers):
-        previous = next((m["filters"] for m in reversed(self.history()) if m.get("type") == "transfer-search"), None)
+    def transfer_receipt(self, text, selected, transfers, previous_search=None):
+        ordinals = list(re.finditer(r"(?:([1-9][0-9]*)|([첫두세네]))\s*번째", text))
+        if len(ordinals) > 1:
+            return {"text": "확인증을 발급할 거래 번호를 하나만 알려 주세요."}
+        ordinal = ordinals[0] if ordinals else None
+        if ordinal:
+            prior = previous_search or next((m for m in reversed(self.history()) if m.get("type") == "transfer-search"), {})
+            index = int(ordinal[1]) if ordinal[1] else "첫두세네".index(ordinal[2]) + 1
+            items = prior.get("items", [])
+            selected = items[index - 1]["id"] if index <= len(items) else None
+        elif re.search("번째|그중", text):
+            selected = None
+        elif not selected and transfers:
+            selected = transfers[0]["id"]
+        transfer = next((row for row in transfers if row["id"] == selected), None)
+        if (ordinal or re.search("번째|그중", text)) and not transfer:
+            return {"text": "직전 이체 조회 결과에서 발급할 번호를 알려 주세요."}
+        if not transfer:
+            return {"text": "확인증을 발급할 이체가 없습니다."}
+        return {"text": transfer["recipient"] + "님 이체 " + won(transfer["amount"]) + " · 은행 처리 완료 · 수취 확인 미확인",
+                "transferId": transfer["id"], "evidence": self.evidence([transfer["id"]], "입출금계좌 · 선택 거래")}
+
+    def latest_transfer_filters(self):
+        return next((m["filters"] for m in reversed(self.history()) if m.get("type") == "transfer-search"), None)
+
+    def transfer_search(self, text, transfers, previous_search=None):
+        text = normalize_transfer_followup(text)
         continuation = re.match(r"^(그중|그대로|받는 분|금액)", text)
+        previous = (previous_search["filters"] if previous_search else self.latest_transfer_filters()) if continuation else None
         if continuation and not previous:
-            return self.message("먼저 이체 내역을 조회해 주세요.")
-        filters = dict(previous) if continuation else {"month": None, "recipient": None, "min": None}
-        if re.search(r"이번\s*달", text):
-            filters["month"] = datetime.now(SEOUL).strftime("%Y-%m")
-        if re.search(r"전체\s*기간", text):
+            return {"text": "먼저 이체 내역을 조회해 주세요."}
+        filters = {"month": None, "recipient": None, "min": None, "max": None}
+        if continuation:
+            filters.update(previous)
+        current_month = bool(re.search(r"이번\s*달", text))
+        last_month = bool(re.search(r"지난\s*달", text))
+        all_time = bool(re.search(r"전체\s*기간", text))
+        if sum((current_month, last_month, all_time)) > 1:
+            return {"text": "이체 조회 기간을 하나로 지정해 주세요. 이번 달, 지난달 또는 전체 기간을 선택할 수 있습니다."}
+        if current_month or last_month:
+            now = datetime.now(SEOUL)
+            selected_month = now.replace(day=1) - timedelta(days=1) if last_month else now
+            filters["month"] = selected_month.strftime("%Y-%m")
+        if all_time:
             filters["month"] = None
-        recipient = re.search(r"받는 분\s+([가-힣]{2,8}?)\s*(?:만)?$", text)
-        minimum = re.search(r"(?:금액\s+)?([1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)원\s*이상", text)
-        if "받는 분" in text and not recipient:
-            return self.message("받는 분 이름을 지정해 주세요. 예를 들어 “받는 분 홍길동만”으로 조회할 수 있습니다.")
-        if re.search("금액|이상|이하|미만", text) and (not minimum or re.search("이하|미만", text)):
-            return self.message("“금액 10,000원 이상” 형식으로 최소 금액을 지정해 주세요.")
+        clear_recipient = bool(re.fullmatch(r"(?:그중\s+)?받는 분\s*조건\s*(?:빼고|해제)", text))
+        clear_amount = bool(re.fullmatch(r"(?:그중\s+)?금액\s*조건\s*(?:빼고|해제)", text))
+        recipient = None if clear_recipient else re.search(r"받는 분\s+([가-힣]{2,8}?)\s*(?:만)?$", text)
+        bounds = re.findall(r"(?<![0-9,.+-])([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]*)\s*원\s*(이상|이하|미만)", text)
+        if "받는 분" in text and not (recipient or clear_recipient):
+            return {"text": "받는 분 이름을 지정해 주세요. 예를 들어 “받는 분 홍길동만”으로 조회할 수 있습니다."}
+        operators = re.findall(r"이상|이하|미만", text)
+        if not clear_amount and ((re.search("금액", text) and not bounds) or len(bounds) != len(operators)):
+            return {"text": "“금액 10,000원 이상” 또는 “금액 50,000원 이하” 형식으로 지정해 주세요."}
+        if clear_recipient:
+            filters["recipient"] = None
+        if clear_amount:
+            filters.update(min=None, max=None)
         if recipient:
             filters["recipient"] = recipient[1]
-        if minimum:
-            filters["min"] = int(minimum[1].replace(",", ""))
-            if not 0 < filters["min"] <= 100000000:
-                return self.message("조회 금액을 1원 이상 1억원 이하로 입력해 주세요.")
+        keys = set()
+        for raw, operator in bounds:
+            key = "min" if operator == "이상" else "max"
+            if key in keys:
+                return {"text": "최소 금액과 최대 금액은 각각 한 번씩 지정해 주세요."}
+            keys.add(key)
+            amount = int(raw.replace(",", ""))
+            if not 0 < amount <= 100000000:
+                return {"text": "조회 금액을 1원 이상 1억원 이하로 입력해 주세요."}
+            filters[key] = amount - (operator == "미만")
+        if filters["min"] is not None and filters["max"] is not None and filters["min"] > filters["max"]:
+            return {"text": "최소 금액과 최대 금액의 범위를 확인해 주세요."}
+        return self.transfer_list_result(filters, transfers, previous)
+
+    def transfer_list_result(self, filters, transfers, previous=None):
         matches = [t for t in transfers if (not filters["month"] or datetime.fromisoformat(t["at"].replace("Z", "+00:00")).astimezone(SEOUL).strftime("%Y-%m") == filters["month"]) and
-                   (not filters["recipient"] or t["recipient"] == filters["recipient"]) and (not filters["min"] or t["amount"] >= filters["min"])]
+                   (not filters["recipient"] or t["recipient"] == filters["recipient"]) and
+                   (filters["min"] is None or t["amount"] >= filters["min"]) and (filters["max"] is None or t["amount"] <= filters["max"])]
         items = [{k: t[k] for k in ["id", "recipient", "amount"]} for t in matches[:10]]
-        scope = " · ".join(["입출금계좌", filters["month"] or "전체 기간", "받는 분 " + filters["recipient"] if filters["recipient"] else "모든 수취인", won(filters["min"]) + " 이상" if filters["min"] else "모든 금액"])
-        return self.message(f"이체 내역 {len(matches)}건" + (" · 최근 10건 표시" if len(matches) > 10 else ""), type="transfer-search", filters=filters, items=items, evidence=self.evidence([t["id"] for t in items], scope))
+        range_labels = [won(filters[key]) + suffix for key, suffix in (("min", " 이상"), ("max", " 이하")) if filters[key] is not None]
+        scope = " · ".join(["입출금계좌", filters["month"] or "전체 기간", "받는 분 " + filters["recipient"] if filters["recipient"] else "모든 수취인", *(range_labels or ["모든 금액"])])
+        changes = {}
+        if previous is not None:
+            for key in ("month", "recipient", "min", "max"):
+                prior, current = previous.get(key), filters[key]
+                if prior != current:
+                    changes[key] = "cleared" if current is None else "changed"
+                elif current is not None:
+                    changes[key] = "retained"
+        return {"text": f"이체 내역 {len(matches)}건" + (" · 최근 10건 표시" if len(matches) > 10 else ""),
+                "type": "transfer-search", "filters": filters, "items": items,
+                **({"filterChanges": changes} if changes else {}),
+                "evidence": self.evidence([t["id"] for t in items], scope)}
 
     def other_chat(self, data):
         text = data["text"]
@@ -506,6 +673,9 @@ class Banking:
         if scope_warning:
             return {"text": scope_warning, "status": "미조회"}
         if self.role in {"staff", "admin"}:
+            from .transcription import VOICE_EVIDENCE_REQUEST, voice_evidence_answer
+            if request := VOICE_EVIDENCE_REQUEST.fullmatch(text.strip()):
+                return voice_evidence_answer(self, request[1].lower())
             if self.role == "admin" and re.search("지연|모의 시계", text):
                 delayed = self.account("customer-1").delayed
                 return {"text": f'모의 {self.day()}일차 · 지연 월세 데이터 ' + ("반영 완료" if delayed else "반영 대기"), "evidence": self.evidence(["RENT-1103"] if delayed else [], "관리자 시연 데이터", "customer-1")}
@@ -513,6 +683,18 @@ class Banking:
                 tickets = [t for t in self.visible_tickets() if t.body["status"] == "접수"]
                 return {"text": f"답변 대기 문의 {len(tickets)}건 · 고객 문의 검토 화면에서 근거를 확인할 수 있습니다.", "evidence": self.evidence([t.id for t in tickets], "직원 문의 검토 · 접수 상태")}
             return {"text": "“지연 거래 상태”, “모의 시계”, “접수 문의”를 조회할 수 있습니다." if self.role == "admin" else "“접수 문의”로 답변 대기 건을 조회할 수 있습니다."}
+        from .business_records import ADVICE_CHAT, BATCH_CHAT_HELP, batch_chat_request
+        advice = ADVICE_CHAT.fullmatch(text.strip())
+        batch, request = batch_chat_request(text)
+        if advice:
+            batch, request = True, {"id": advice[1].upper()}
+        if batch:
+            if request is None:
+                return {"text": BATCH_CHAT_HELP, "status": "미조회"}
+            proposal = self.dispatch("advice-match-preview" if advice else "batch-match-preview", request)
+            saved = self.s.get(Preview, proposal["id"])
+            saved.body = {**saved.body, "fromChat": True}
+            return {"text": "청구서별 배분과 이월액을 확인해 주세요.", "proposal": proposal}
         from .work_plans import parse as parse_work
         parsed = parse_work(text, self.role)
         if parsed:
@@ -534,7 +716,8 @@ class Banking:
             minimum = int(amount[1].replace(",", "")) * (10000 if amount[2] else 1) if amount else 0
             if (re.search("금액|이상|이하|미만|초과", text) and not amount) or (amount and not 0 < minimum <= 100000000):
                 return {"text": "예를 들어 “미처리 중 10만 원 이상”으로 최소 금액을 지정해 주세요."}
-            deposits = [{"id": d.id, "amount": d.amount, **d.body} for d in self.rows(Deposit) if not d.body.get("matched") and d.amount >= minimum]
+            from .business_records import available
+            deposits = [{"id": d.id, **d.body, "amount": available(d)} for d in self.rows(Deposit) if available(d) > 0 and available(d) >= minimum]
             return {"text": f"미처리 입금 {len(deposits)}건", "deposits": deposits, "evidence": self.evidence([d["id"] for d in deposits], "기업 미처리 입금" + (" · " + won(minimum) + " 이상" if minimum else ""))}
         if re.search("미수금|자금 일정", text):
             from .business_records import receivables_answer

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
+<title>온결은행 공개 음성 원문 검토</title>
+<style>
+  body { margin: 0; background: #f2f6f7; color: #152b34; font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 720px; margin: auto; padding: 1.25rem; }
+  article, section { padding: 1rem; border: 1px solid #bacbd1; background: white; border-radius: .6rem; margin-block: 1rem; }
+  label, input, textarea { display: block; }
+  input, textarea, audio { max-width: 100%; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  label { margin-block: .75rem; }
+  .verify { display: flex; gap: .5rem; }
+  button { color: white; background: #126354; padding: .65rem 1rem; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; }
+  button:disabled { background: #62777a; cursor: default; }
+  [role=alert] { color: #8b2934; }
+</style>
+<main>
+  <h1>공개 음성 원문 검토</h1>
+  <p>시험용 공개 음성을 듣고 들린 말을 입력하세요. 원문을 직접 확인한 발화만 검토 표시를 남길 수 있습니다.</p>
+  <section aria-label="검토 파일과 검토자">
+    <label>시험용 목록 파일<input id="manifest" type="file" accept=".json,application/json"></label>
+    <label>검토용 PCM16 음성 파일<input id="audio" type="file" accept=".wav,audio/wav" multiple disabled></label>
+    <label>검토자 이름<input id="reviewer" maxlength="80" autocomplete="off"></label>
+    <p id="progress" role="status">목록과 음성 파일을 선택해 주세요.</p>
+    <button id="export" type="button" disabled>검토 JSON 내려받기</button>
+    <label>저장한 검토 JSON 불러오기<input id="import" type="file" accept=".json,application/json" disabled></label>
+    <p id="error" role="alert"></p>
+  </section>
+  <div id="cases"></div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const error = byId('error');
+let manifest, manifestHash;
+let rows = [];
+const clips = new Map();
+const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+  byte => byte.toString(16).padStart(2, '0')).join('');
+const newRow = item => ({id:item.id, sha256:item.pcm16Sha256, text:'', reviewedAt:null});
+
+function refreshProgress(){
+  byId('progress').textContent = '검증된 음성 ' + clips.size + ' / ' + rows.length +
+    ' · 검토 표시 ' + rows.filter(row => row.reviewedAt).length + ' / ' + rows.length;
+}
+
+function display(){
+  byId('cases').replaceChildren(...manifest.cases.map((item, index) => {
+    const card = document.createElement('article');
+    const heading = document.createElement('h2');
+    heading.textContent = '발화 ' + item.id;
+    const player = document.createElement('audio');
+    player.controls = true;
+    player.preload = 'metadata';
+    player.setAttribute('aria-label', '발화 ' + item.id + ' 재생');
+    const source = clips.get(item.id);
+    if(source) player.src = source;
+    const label = document.createElement('label');
+    label.textContent = '발화 ' + item.id + ' 확인한 원문';
+    const transcript = document.createElement('textarea');
+    transcript.rows = 3;
+    transcript.maxLength = 1000;
+    transcript.value = rows[index].text;
+    label.append(transcript);
+    const verify = document.createElement('label');
+    verify.className = 'verify';
+    const checked = document.createElement('input');
+    checked.type = 'checkbox';
+    checked.checked = !!rows[index].reviewedAt;
+    checked.disabled = !source;
+    verify.append(checked, '발화 ' + item.id + ' 원문을 직접 검토했습니다');
+    transcript.addEventListener('input', () => {
+      rows[index].text = transcript.value;
+      rows[index].reviewedAt = null;
+      checked.checked = false;
+      refreshProgress();
+    });
+    checked.addEventListener('change', () => {
+      if(checked.checked && (!byId('reviewer').value.trim() || !transcript.value.trim())){
+        checked.checked = false;
+        error.textContent = '검토자 이름과 들은 원문을 입력해 주세요.';
+        return;
+      }
+      error.textContent = '';
+      rows[index].reviewedAt = checked.checked ? new Date().toISOString() : null;
+      refreshProgress();
+    });
+    card.append(heading, player, label, verify);
+    return card;
+  }));
+  refreshProgress();
+}
+
+byId('manifest').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if(!file) return;
+  try {
+    if(file.size > 1048576) throw Error('목록 파일은 1MB 이하로 선택해 주세요.');
+    const bytes = await file.arrayBuffer();
+    const data = JSON.parse(new TextDecoder().decode(bytes).replace(/^\uFEFF/, ''));
+    const cases = data?.cases;
+    if(data?.dataset !== 'google/fleurs' || data.config !== 'ko_kr' || !Array.isArray(cases) || !cases.length || cases.length > 100 ||
+      new Set(cases.map(item => item?.id)).size !== cases.length || cases.some(item => item?.split !== 'test' ||
+        !Number.isSafeInteger(item.id) || item.pcm16 !== 'fleurs-test-' + item.id + '-pcm16.wav' || !/^[0-9a-f]{64}$/.test(item.pcm16Sha256)))
+      throw Error('한국어 FLEURS 시험용 PCM16 목록을 선택해 주세요.');
+    manifestHash = await digest(bytes);
+    for(const url of clips.values()) URL.revokeObjectURL(url);
+    clips.clear();
+    manifest = data;
+    rows = cases.map(newRow);
+    byId('audio').disabled = byId('export').disabled = byId('import').disabled = false;
+    byId('audio').value = '';
+    error.textContent = '';
+    display();
+  } catch(failure) { error.textContent = failure.message; }
+  event.target.value = '';
+});
+
+byId('audio').addEventListener('change', async event => {
+  try {
+    const files = [...event.target.files];
+    for(const file of files){
+      const item = manifest.cases.find(candidate => candidate.pcm16 === file.name);
+      if(!item || file.size > 2097152 || await digest(await file.arrayBuffer()) !== item.pcm16Sha256)
+        throw Error('목록과 일치하는 PCM16 파일만 선택해 주세요. ' + file.name);
+      if(clips.has(item.id)) URL.revokeObjectURL(clips.get(item.id));
+      clips.set(item.id, URL.createObjectURL(file));
+    }
+    error.textContent = '';
+  } catch(failure) { error.textContent = failure.message; }
+  event.target.value = '';
+  display();
+});
+
+byId('reviewer').addEventListener('change', () => {
+  if(!manifest) return;
+  for(const row of rows) row.reviewedAt = null;
+  display();
+});
+byId('export').addEventListener('click', () => {
+  const review = {schema:'ongyeol-stt-human-review-v1', manifestSHA256:manifestHash,
+    reviewer:byId('reviewer').value.trim(), cases:rows};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(review, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ongyeol-stt-review.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+byId('import').addEventListener('change', async event => {
+  try {
+    const file = event.target.files[0];
+    if(!file) return;
+    if(file.size > 1048576) throw Error('검토 파일은 1MB 이하로 선택해 주세요.');
+    const review = JSON.parse(await file.text());
+    if(review?.schema !== 'ongyeol-stt-human-review-v1' || review.manifestSHA256 !== manifestHash ||
+      typeof review.reviewer !== 'string' || review.reviewer.length > 80 || !Array.isArray(review.cases) ||
+      review.cases.length !== rows.length || review.cases.some((row,index) =>
+        row?.id !== rows[index].id || row.sha256 !== rows[index].sha256 || typeof row.text !== 'string' || row.text.length > 1000 ||
+        (row.reviewedAt !== null && (typeof row.reviewedAt !== 'string' || !Number.isFinite(Date.parse(row.reviewedAt)) ||
+          !row.text.trim() || !review.reviewer.trim()))))
+      throw Error('현재 시험용 목록으로 저장한 검토 JSON을 선택해 주세요.');
+    rows = review.cases.map(row => ({id:row.id, sha256:row.sha256, text:row.text, reviewedAt:row.reviewedAt}));
+    byId('reviewer').value = review.reviewer;
+    error.textContent = '';
+    display();
+  } catch(failure) { error.textContent = failure.message; }
+  event.target.value = '';
+});
+</script>
+</html>

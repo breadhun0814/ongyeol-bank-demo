@@ -16,3 +16,4 @@ ai-cache/
 !.env.example
 # Checked-in synthetic validation evidence; runtime logs remain ignored.
 !docs/validation/*.log
+.venv-stt/

@@ -54,9 +54,11 @@ def transaction(engine):
 
 
 def seed(engine):
+    from .foreign_exchange import ensure_demo_balances
     with transaction(engine) as s:
         if s.get(Meta, "seed"):
             for account in s.scalars(select(Account)):
+                ensure_demo_balances(s, account.owner)
                 if not s.get(CardProfile, account.owner):
                     s.add(CardProfile(owner=account.owner, daily_limit=1000000, revision=1, body={"lost": False, "replacement": "없음", "reissues": 0}))
             clock = s.get(Meta, "clock")
@@ -79,6 +81,7 @@ def seed(engine):
             s.add(Organization(owner=owner, rule=False, version=1))
         s.flush()
         for owner in ["customer-1", "customer-2"]:
+            ensure_demo_balances(s, owner)
             s.add(CardProfile(owner=owner, daily_limit=1000000, revision=1, body={"lost": False, "replacement": "없음", "reissues": 0}))
         for owner in ["org-1", "org-2"]:
             s.add(Invoice(owner=owner, id="INV-204", amount=750000, paid=0,

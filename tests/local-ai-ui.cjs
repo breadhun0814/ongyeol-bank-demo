@@ -39,6 +39,18 @@ async function main() {
     assert.equal(await page.getByRole('button',{name:'AI 이체 확정',exact:true}).count(),0);
     await click('이체확인증');
     await visible('가상 이체확인증');
+    await chat('이번 달 이체 내역');
+    await visible('이체 내역 1건');
+    await page.getByText('조회 조건 수정',{exact:true}).click();
+    await page.locator('form[data-form="transfer-query"]').getByLabel('받는 분 (선택)',{exact:true}).fill('없는 고객');
+    await click('수정한 조건으로 조회');
+    await visible('이체 내역 0건');
+    await page.reload();
+    await visible('3,838,000원');
+    await chat('그중 1,000원 이상');
+    const latestSearch=page.locator('#chat .bubble').last();
+    await latestSearch.getByText('이체 내역 0건',{exact:true}).waitFor();
+    assert.match(await latestSearch.locator('.transfer-search-scope').textContent(),/없는 고객/);
     await chat('예약 이체 실패 약관을 설명해줘');
     const aiBubble=page.locator('#chat .bubble').last();
     await aiBubble.getByText('AI 처리 기록',{exact:true}).click();

@@ -1,0 +1,130 @@
+{
+  "kind": "author-created synthetic development probe",
+  "model": "qwen3:4b",
+  "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "cases": [
+    {
+      "text": "그중 4,000원 이상",
+      "expectedAmounts": [
+        7600
+      ],
+      "rawModelIntent": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "rules",
+      "serverType": "transfer-search",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        7600
+      ],
+      "pass": true
+    },
+    {
+      "text": "그중 4천원 이상만 골라 줘",
+      "expectedAmounts": [
+        7600
+      ],
+      "rawModelIntent": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "local",
+      "serverType": null,
+      "serverText": "업무를 구체적으로 알려 주세요. 약관 질문, 잔액 조회, 받는 분과 원화 금액을 지정한 이체 등을 지원합니다.",
+      "serverAmounts": [],
+      "pass": false
+    },
+    {
+      "text": "그 중 금액 7,000원 이상만",
+      "expectedAmounts": [
+        7600
+      ],
+      "rawModelIntent": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "local",
+      "serverType": null,
+      "serverText": "접근 가능한 가상 문서에서 충분한 근거를 찾지 못했습니다. 어떤 업무인지 더 구체적으로 알려 주세요.",
+      "serverAmounts": [],
+      "pass": false
+    },
+    {
+      "text": "여기서 5,000원보다 적은 것만",
+      "expectedAmounts": [
+        3200
+      ],
+      "rawModelIntent": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "local",
+      "serverType": null,
+      "serverText": "접근 가능한 가상 문서에서 충분한 근거를 찾지 못했습니다. 어떤 업무인지 더 구체적으로 알려 주세요.",
+      "serverAmounts": [],
+      "pass": false
+    },
+    {
+      "text": "수취인이 윤고요인 거래만",
+      "expectedAmounts": [
+        3200
+      ],
+      "rawModelIntent": {
+        "intent": "transfers",
+        "recipient": "윤고요",
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "local",
+      "serverType": "transfer-search",
+      "serverText": "이체 내역 2건",
+      "serverAmounts": [
+        3200,
+        7600
+      ],
+      "pass": false
+    },
+    {
+      "text": "그중 금액 조건 해제",
+      "expectedAmounts": [
+        3200,
+        7600
+      ],
+      "rawModelIntent": {
+        "intent": "policy",
+        "recipient": null,
+        "amount": null,
+        "locked": null,
+        "ids": []
+      },
+      "rawError": null,
+      "serverMode": "rules",
+      "serverType": "transfer-search",
+      "serverText": "이체 내역 2건",
+      "serverAmounts": [
+        3200,
+        7600
+      ],
+      "pass": true
+    }
+  ]
+}

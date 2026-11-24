@@ -1,5 +1,18 @@
 [
   {
+    "id": "BIZ-PAYER-MATCH-v1",
+    "title": "가상 입금자명 확인 정산 안내",
+    "article": "제1조",
+    "location": "정산 안내 / 입금자명 확인",
+    "ruleReference": "payer-carryover",
+    "version": 1,
+    "effective": "2026-11-24",
+    "roles": ["business", "staff", "admin"],
+    "scope": "public",
+    "terms": ["입금자명", "입금자 이름", "거래처 이름", "초과금 이월"],
+    "text": "입금자명 확인 규칙을 선택하면 청구서 번호와 거래처·입금자 이름이 일치하는 입금만 후보에 올립니다. 입금일이 빠른 순서로 미수금까지만 배분하는 안을 만들고 초과금은 미배분 상태로 둡니다. 담당자가 미리보기를 확인하고 확정해야 원장이 변경됩니다."
+  },
+  {
     "id": "BIZ-MATCH-v1",
     "title": "가상 기업 정산 안내",
     "article": "제1조",

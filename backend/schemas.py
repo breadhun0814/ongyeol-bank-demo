@@ -34,6 +34,25 @@ class IdInput(Input):
     id: Identifier
 
 
+class PolicyPublishInput(IdInput):
+    text: Annotated[str, Field(strict=True, min_length=1, max_length=4000, pattern=r"\S")]
+    reason: Annotated[str, Field(strict=True, min_length=1, max_length=300, pattern=r"\S")]
+    effective: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None = None
+
+
+class AudioTranscriptInput(Input):
+    filename: Identifier
+    content: Annotated[str, Field(strict=True, min_length=1, max_length=2796204)]
+
+
+class RemittanceDraftInput(Input):
+    currency: Literal["USD", "JPY", "EUR"]
+    destination: Literal["US", "JP", "DE", "FR"]
+    amountMinor: Money
+    recipient: Name
+    purpose: Literal["생활비", "학비", "가상 거래대금", "기타"]
+
+
 class RecurringInput(TransferInput):
     unit: Literal["day", "week", "month"]
     interval: Annotated[StrictInt, Field(ge=1, le=12)]
@@ -53,8 +72,13 @@ class PlanHistory(PlanInput):
     beforeOccurrence: Annotated[StrictInt, Field(gt=0)] | None = None
 
 
+class BatchMatchTarget(Input):
+    invoiceId: Identifier
+    amount: Money
+
+
 class WorkStep(Input):
-    kind: Literal["transfer", "card", "balance-document", "transactions-document", "balance-query", "transactions-query", "settlement", "receivables-query", "settlement-report"]
+    kind: Literal["transfer", "card", "balance-document", "transactions-document", "balance-query", "transactions-query", "settlement", "batch-settlement", "receivables-query", "settlement-report"]
     recipient: Name | None = None
     amount: Money | None = None
     locked: StrictBool | None = None
@@ -65,21 +89,30 @@ class WorkStep(Input):
     overrideReason: Annotated[str, Field(strict=True, max_length=240)] | None = None
     settlementId: Identifier | None = None
     sourceStep: Annotated[StrictInt, Field(ge=1, le=6)] | None = None
+    depositId: Identifier | None = None
+    targets: Annotated[list[BatchMatchTarget], Field(min_length=2, max_length=10)] | None = None
 
     @model_validator(mode="after")
     def check_fields(self):
         personal = {"transfer", "card", "balance-document", "transactions-document", "balance-query", "transactions-query"}
         if self.kind not in personal:
-            allowed = {"kind", "invoiceId", "ids", "selection", "overrideReason", "period"} if self.kind == "settlement" else {"kind", "invoiceId"} if self.kind == "receivables-query" else {"kind", "settlementId", "sourceStep"}
+            allowed = {
+                "settlement": {"kind", "invoiceId", "ids", "selection", "overrideReason", "period"},
+                "batch-settlement": {"kind", "depositId", "targets", "overrideReason"},
+                "receivables-query": {"kind", "invoiceId"},
+                "settlement-report": {"kind", "settlementId", "sourceStep"},
+            }[self.kind]
             valid = all(value is None for key, value in self.model_dump().items() if key not in allowed)
             if self.kind == "settlement":
                 valid = valid and self.invoiceId is not None and ((self.selection == "explicit" and self.ids is not None and self.period is None) or (self.selection == "matching-unprocessed" and self.ids is None and self.period is not None and not self.overrideReason))
+            elif self.kind == "batch-settlement":
+                valid = valid and self.depositId is not None and bool(self.targets) and len({target.invoiceId for target in self.targets}) == len(self.targets)
             elif self.kind == "settlement-report":
                 valid = valid and ((self.sourceStep is not None) != (self.settlementId is not None))
             if not valid:
                 raise ValueError("기업 업무 종류에 맞는 대상·선택 방식을 입력해 주세요.")
             return self
-        if any(getattr(self, field) is not None for field in ("invoiceId", "ids", "selection", "overrideReason", "settlementId", "sourceStep")):
+        if any(getattr(self, field) is not None for field in ("invoiceId", "ids", "selection", "overrideReason", "settlementId", "sourceStep", "depositId", "targets")):
             raise ValueError("개인 업무에는 기업 정산 필드를 입력할 수 없습니다.")
         if self.kind == "transfer":
             valid = self.recipient is not None and self.amount is not None and self.locked is None and self.period is None
@@ -99,7 +132,7 @@ class WorkInput(Input):
     @model_validator(mode="after")
     def check_references(self):
         for index, step in enumerate(self.steps):
-            if step.sourceStep is not None and not (step.sourceStep <= index and self.steps[step.sourceStep-1].kind == "settlement"):
+            if step.sourceStep is not None and not (step.sourceStep <= index and self.steps[step.sourceStep-1].kind in {"settlement", "batch-settlement"}):
                 raise ValueError("정산 보고서는 앞선 정산 단계만 참조할 수 있습니다.")
         return self
 
@@ -129,25 +162,65 @@ class ChatInput(Input):
     selected: Identifier | None = None
 
 
+class TransferQueryInput(Input):
+    month: Annotated[str, Field(pattern=r"^\d{4}-(?:0[1-9]|1[0-2])$")] | None = None
+    recipient: Name | None = None
+    min: Money | None = None
+    max: Annotated[StrictInt, Field(ge=0, le=100000000)] | None = None
+
+
 class AttachmentInput(Input):
     filename: Annotated[str, Field(strict=True, min_length=1, max_length=80)]
     mediaType: Literal["text/plain", "application/pdf", "image/png", "image/jpeg"]
     content: Annotated[str, Field(strict=True, min_length=1, max_length=1400000)]
 
 
+class AttachmentReplaceInput(IdInput):
+    attachment: AttachmentInput
+    reason: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
+
+
+class EvidenceRequestInput(IdInput):
+    request: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
+
+
+class EvidenceSubmitInput(IdInput):
+    requestId: Identifier
+    attachment: AttachmentInput
+
+
+class SharedVoiceSegment(Input):
+    index: Annotated[StrictInt, Field(ge=0, lt=100)]
+    text: Annotated[str, Field(strict=True, min_length=1, max_length=1000, pattern=r"\S")]
+
+
+class VoiceShareInput(Input):
+    transcriptId: Identifier
+    segments: Annotated[list[SharedVoiceSegment], Field(min_length=1, max_length=12)]
+    includeOriginal: StrictBool = False
+    reviewed: StrictBool = False
+
+
 class TicketInput(Input):
     subject: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
     transferId: Identifier | None = None
     attachments: Annotated[list[AttachmentInput], Field(max_length=3)] = Field(default_factory=list)
+    voiceShare: VoiceShareInput | None = None
 
 
 class StatementInput(Input):
-    kind: Literal["balance", "transactions"]
+    kind: Literal["balance", "transactions", "term-deposit"]
     month: Annotated[str, Field(pattern=r"^(?:\d{4}-(?:0[1-9]|1[0-2]))?$")] = ""
+    depositId: Identifier | None = None
 
 
 class ReplyInput(IdInput):
+    attachmentRevision: Annotated[StrictInt, Field(ge=0)] | None = None
     reply: Annotated[str, Field(strict=True, min_length=1, max_length=1000, pattern=r"\S")]
+
+
+class ReplyDraftInput(IdInput):
+    attachmentRevision: Annotated[StrictInt, Field(ge=0)] | None = None
 
 
 class AssignmentInput(IdInput):
@@ -160,7 +233,7 @@ class ClockInput(Input):
 
 class RuleInput(Input):
     text: Annotated[str, Field(strict=True, min_length=1, max_length=240)]
-    amountMode: Literal["exact", "partial"] | None = None
+    amountMode: Literal["exact", "partial", "carryover", "payer-carryover"] | None = None
 
 
 class CorrectionInput(Input):
@@ -246,6 +319,13 @@ class MatchInput(Input):
     ids: Annotated[list[Identifier], Field(min_length=1, max_length=100)]
     invoiceId: Identifier | None = None
     overrideReason: Annotated[str, Field(strict=True, max_length=240)] = ""
+    amounts: Annotated[dict[Identifier, Money], Field(max_length=100)] = Field(default_factory=dict)
+
+
+class BatchMatchInput(Input):
+    depositId: Identifier
+    targets: Annotated[list[BatchMatchTarget], Field(min_length=2, max_length=10)]
+    overrideReason: Annotated[str, Field(strict=True, max_length=240)] = ""
 
 
 class InvoiceInput(Input):
@@ -255,11 +335,21 @@ class InvoiceInput(Input):
     due: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 
+class AdviceCandidatesInput(Input):
+    text: Annotated[str, Field(strict=True, min_length=1, max_length=1200, pattern=r"\S")]
+
+
+class AdviceMailInput(Input):
+    payload: Annotated[str, Field(strict=True, min_length=4, max_length=32768)]
+
+
 class DepositInput(Input):
     payer: Name
     amount: Money
     invoice: Annotated[str, Field(strict=True, max_length=100)] = ""
     receivedDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+    remittanceAdvice: Annotated[str, Field(strict=True, max_length=1200)] = ""
+    reviewedAdviceLines: Annotated[str, Field(strict=True, max_length=1200)] = ""
 
 
 class AIChatInput(ChatInput):
@@ -277,13 +367,21 @@ class AIRetryInput(Input):
 
 
 INPUTS = {
-    "attachment-read": IdInput,
+    "transfer-query": TransferQueryInput,
+    "ai-ticket-draft": ReplyDraftInput,
+    "stt-list": Empty, "stt-create": AudioTranscriptInput, "stt-audio": IdInput, "stt-retry": IdInput, "stt-ticket-audio": IdInput,
+    "remittance-draft-create": RemittanceDraftInput, "remittance-draft-get": IdInput,
+    "remittance-draft-preview": RemittanceDraftInput, "remittance-draft-confirm": IdInput,
+    "attachment-read": IdInput, "attachment-replace": AttachmentReplaceInput,
+    "ticket-evidence-request": EvidenceRequestInput, "ticket-evidence-submit": EvidenceSubmitInput,
     "alert-list": Empty, "alert-create": AlertInput, "alert-update": AlertUpdate, "alert-delete": RevisionInput,
     "transaction-details": IdInput, "transaction-annotate": AnnotationInput,
     "savings-open-preview": SavingsOpenInput, "savings-open-confirm": IdInput,
     "savings-close-preview": IdInput, "savings-close-confirm": IdInput,
     "invoice-preview": InvoiceInput, "invoice-confirm": IdInput,
     "deposit-preview": DepositInput, "deposit-confirm": IdInput,
+    "advice-candidates": AdviceCandidatesInput,
+    "advice-mail": AdviceMailInput,
     "financial-summary": FinancialSummaryInput,
     "preferences-update": PreferenceInput, "notifications-read": NoticeReadInput, "notifications-read-all": Empty, "login-history": Empty,
     "payee-create": PayeeInput, "payee-delete": IdInput, "ledger-search": LedgerInput,
@@ -294,6 +392,7 @@ INPUTS = {
     "card-payment-preview": CardPaymentInput, "card-payment-confirm": IdInput,
     "card-cancel-preview": IdInput, "card-cancel-confirm": IdInput,
     "rule-disable-preview": Empty, "rule-disable-confirm": IdInput,
+    "policy-publish-preview": PolicyPublishInput, "policy-publish-confirm": IdInput,
     "settlement-correction-preview": CorrectionInput, "settlement-correction-confirm": IdInput,
     "work-create": WorkInput, "work-update": WorkUpdate, "work-list": Empty, "work-parse": ParseWork,
     "work-get": IdInput, "work-preview": RevisionInput, "work-confirm": IdInput, "work-cancel": RevisionInput,
@@ -308,6 +407,8 @@ INPUTS = {
     "chat": ChatInput, "ticket": TicketInput, "receipt": IdInput, "statement": StatementInput,
     "clock": ClockInput, "reply": ReplyInput, "delay": Empty, "rule-test": RuleInput,
     "rule-approve": IdInput, "match-preview": MatchInput, "match-confirm": IdInput,
+    "batch-match-preview": BatchMatchInput, "batch-match-confirm": IdInput, "advice-match-preview": IdInput,
+    "rule-match-preview": IdInput,
     "assign-ticket": AssignmentInput,
     "ai-status": Empty, "ai-list": Empty, "ai-evaluation": Empty, "ai-chat": AIChatInput,
     "ai-resume": AIResumeInput, "ai-retry": AIRetryInput,

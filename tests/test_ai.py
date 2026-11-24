@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from backend.app import create_app
 from backend.ai.provider import AIConfig, LocalAIError
 from backend.ai.retrieval import PolicyRetriever, authorized_documents
+from backend.ai.support_drafts import DraftSelection
 from backend.ai.workflow import Answer, Intent, LocalAssistant, rules
 from backend.db import transaction
 from backend.models import Preview
@@ -30,6 +31,8 @@ class FixtureProvider:
         data = json.loads(payload)
         if schema is Intent:
             return rules(data["text"], data.get("priorIntent", {}))
+        if schema is DraftSelection:
+            return DraftSelection(facts=[data["facts"][-1]["id"]])
         doc = data["documents"][0]
         return Answer(answer=doc["sentences"][0]["text"], sufficient=True, references=[{"documentId": doc["id"], "sentence": 1}])
 
@@ -54,6 +57,145 @@ def approve(client, token, run, approved=True):
     return ok(client, token, "ai-resume", {"workflowId": run["id"], "approved": approved})
 
 
+def test_policy_revision_replaces_the_ai_cited_version(ai_bank):
+    token = login(ai_bank)
+    admin = login(ai_bank, "admin")
+    question = "이체 출금 수취 약관"
+    previous = ask(ai_bank, token, question)
+    doc_id = previous["citations"][0]
+    assert previous["policyDependency"]["ids"] == [doc_id]
+    revision = {"id": doc_id, "text": "가상 이체에서 출금과 수취 확인은 별도로 표시합니다.",
+                "reason": "가상 이체 문구 정비"}
+    preview = ok(ai_bank, admin, "policy-publish-preview", revision)
+    result = ok(ai_bank, admin, "policy-publish-confirm", {"id": preview["id"]})
+    assert result["corrected"] == 1
+    current = ask(ai_bank, token, question)
+    assert current["citations"] == [result["documentId"]]
+    assert current["quotes"][0]["quote"].rstrip(".") == revision["text"].rstrip(".")
+    correction = next(message for message in ok(ai_bank, token, "state")["messages"]
+                      if message.get("type") == "policy-correction")
+    original = next(message for message in ok(ai_bank, token, "state")["messages"]
+                    if message["id"] == correction["prior"])
+    assert original["text"] == previous["text"]
+
+
+def test_advice_chat_creates_a_batch_only_after_approval(ai_bank):
+    token = login(ai_bank, "business")
+    company = ok(ai_bank, token, "state")
+    customer = company["invoices"][0]["customer"]
+    invoice = ok(ai_bank, token, "invoice-preview", {
+        "invoiceId": "INV-205", "customer": customer, "amount": 5000, "due": company["businessDate"],
+    })
+    ok(ai_bank, token, "invoice-confirm", {"id": invoice["id"]})
+    preview = ok(ai_bank, token, "deposit-preview", {
+        "payer": customer, "amount": 5000, "receivedDate": company["businessDate"],
+        "remittanceAdvice": "INV-204=1000\nINV-205=2500",
+    })
+    deposit = ok(ai_bank, token, "deposit-confirm", {"id": preview["id"]})
+    proposal = ask(ai_bank, token, "송금 안내 정산 " + deposit["id"])
+    assert proposal["status"] == "awaiting"
+    assert proposal["operation"] == "batch-match-confirm"
+    assert proposal["proposal"]["carryover"] == 1500
+    assert ok(ai_bank, token, "state")["settlements"] == []
+    assert approve(ai_bank, token, proposal)["status"] == "done"
+    assert len(ok(ai_bank, token, "state")["settlements"]) == 2
+
+
+def test_ai_chat_opens_remittance_form_without_creating_draft(ai_bank):
+    token = login(ai_bank)
+    response = ask(ai_bank, token, "해외송금 초안 만들어줘")
+    assert response["status"] == "done"
+    assert response["remittanceForm"] is True and response["ai"]["mode"] == "rules"
+    blocked = ask(ai_bank, token, "이정원에게 2만 원 해외송금 보내줘")
+    assert blocked["status"] == "clarify" and "proposal" not in blocked
+    assert ok(ai_bank, token, "state")["foreignExchange"]["drafts"] == []
+
+
+def test_ai_transfer_search_reuses_owned_filters_without_duplicate_messages(ai_bank):
+    token = login(ai_bank)
+    for amount in (3500, 10000):
+        preview = ok(ai_bank, token, "transfer-preview", {"recipient": "가상 수취인", "amount": amount})
+        ok(ai_bank, token, "transfer-confirm", {"id": preview["id"]})
+    original = ask(ai_bank, token, "이번 달 이체 내역")
+    assert sorted(row["amount"] for row in original["items"]) == [3500, 10000]
+    separate = ask(ai_bank, token, "이번 달 이체 내역 금액 4,000원 이하")
+    assert [row["amount"] for row in separate["items"]] == [3500]
+    receipt = ask(ai_bank, token, "그중 두 번째 이체확인증", parent=original["id"])
+    assert receipt["transferId"] == original["items"][1]["id"]
+    invalid = ask(ai_bank, token, "그중 9번째 이체확인증", parent=original["id"])
+    assert invalid["status"] == "clarify" and "transferId" not in invalid
+    ambiguous = ask(ai_bank, token, "첫 번째와 두 번째 이체확인증", parent=original["id"])
+    assert ambiguous["status"] == "clarify" and "transferId" not in ambiguous
+    followup = ask(ai_bank, token, "그중 금액 10,000원 미만", parent=original["id"])
+    assert followup["filters"]["month"] == original["filters"]["month"]
+    assert [row["amount"] for row in followup["items"]] == [3500]
+    assert followup["evidence"]["ids"] == [followup["items"][0]["id"]]
+    assert len([m for m in ok(ai_bank, token, "state")["messages"] if m.get("type") == "transfer-search"]) == 3
+
+
+def test_staff_reply_draft_is_grounded_and_does_not_send(ai_bank):
+    owner, staff, other = login(ai_bank), login(ai_bank, "staff"), login(ai_bank, "staff", "staff-2")
+    preview = ok(ai_bank, owner, "transfer-preview", {"recipient": "합성 고객", "amount": 12500})
+    sent = ok(ai_bank, owner, "transfer-confirm", {"id": preview["id"]})
+    ticket = ok(ai_bank, owner, "ticket", {"subject": "이체 수취를 검토해 주세요", "transferId": sent["id"]})
+    target = {"id": ticket["id"], "attachmentRevision": 0}
+    before = ok(ai_bank, owner, "state")["messages"]
+    assert post(ai_bank, owner, "ai-ticket-draft", target).status_code == 403
+    assert post(ai_bank, other, "ai-ticket-draft", target).status_code == 404
+    assert post(ai_bank, staff, "ai-ticket-draft", {**target, "attachmentRevision": 1}).status_code == 409
+    draft = ok(ai_bank, staff, "ai-ticket-draft", target)
+    assert draft["mode"] == "local" and "12,500원" in draft["draft"]
+    assert "수취 확인 상태는 미확인" in draft["draft"]
+    assert ok(ai_bank, owner, "state")["messages"] == before
+    ok(ai_bank, staff, "reply", {**target, "reply": draft["draft"] + "\n담당자가 확인했습니다."})
+    assert post(ai_bank, staff, "ai-ticket-draft", target).status_code == 409
+
+
+def test_reply_draft_rechecks_assignment_after_local_inference(ai_bank):
+    owner, staff, admin = login(ai_bank), login(ai_bank, "staff"), login(ai_bank, "admin")
+    ticket = ok(ai_bank, owner, "ticket", {"subject": "재배정 중인 합성 문의"})
+    started, proceed = threading.Event(), threading.Event()
+
+    def delayed(schema, instruction, payload):
+        started.set()
+        assert proceed.wait(10)
+        return DraftSelection(facts=[0])
+
+    ai_bank.app.state.assistant.provider.structured = delayed
+    with ThreadPoolExecutor() as pool:
+        pending = pool.submit(post, ai_bank, staff, "ai-ticket-draft", {"id": ticket["id"]})
+        try:
+            assert started.wait(10)
+            ok(ai_bank, admin, "assign-ticket", {"id": ticket["id"], "assignee": "staff-2"})
+        finally:
+            proceed.set()
+        assert pending.result(timeout=10).status_code == 404
+
+
+def test_ai_indexes_only_reviewed_shared_voice_for_current_ticket_assignee(ai_bank):
+    from test_transcription import pcm_wav, wait_for_status
+
+    owner, staff, admin = login(ai_bank), login(ai_bank, "staff"), login(ai_bank, "admin")
+    ai_bank.app.state.transcription.transcribe = lambda content, duration: {
+        "status": "완료", "engine": "test", "model": "test", "segments": [
+            {"start": .1, "end": .3, "text": "대체 전 원문"},
+            {"start": .5, "end": .8, "text": "비공개 구간"},
+        ],
+    }
+    job = ok(ai_bank, owner, "stt-create", {"filename": "원본.wav", "content": pcm_wav()})
+    wait_for_status(ai_bank, owner, job["id"], "완료")
+    share = {"transcriptId": job["id"], "segments": [{"index": 0, "text": "고객이 승인한 전사"}], "reviewed": True}
+    ticket = ok(ai_bank, owner, "ticket", {"subject": "합성 상담", "voiceShare": share})
+    direct = ask(ai_bank, staff, "전사 근거 " + ticket["id"], request_id="voice-evidence-first")
+    assert "고객이 승인한 전사" in direct["text"]
+    search = ask(ai_bank, staff, "공유 전사 음성 구간 약관")
+    doc = next(item for item in search["evidence"]["documents"] if item.get("ticketId") == ticket["id"])
+    assert "고객이 승인한 전사" in doc["text"] and "대체 전 원문" not in doc["text"] and "비공개 구간" not in doc["text"]
+    ok(ai_bank, admin, "assign-ticket", {"id": ticket["id"], "assignee": "staff-2"})
+    assert ask(ai_bank, staff, "전사 근거 " + ticket["id"], request_id="voice-evidence-first")["restricted"]
+    assert not ask(ai_bank, staff, "전사 근거 " + ticket["id"]).get("evidence")
+
+
 def test_balance_scope_distinguishes_deposits_checking_and_total(ai_bank):
     token = login(ai_bank)
     preview = ok(ai_bank, token, "savings-open-preview", {"productId": "DEMO-FIXED-6", "amount": 1000000})
@@ -75,6 +217,60 @@ def test_deposit_certificate_request_does_not_issue_checking_certificate(ai_bank
     result = ask(ai_bank, token, "예금 잔액증명서 발급해줘")
     assert result["status"] == "clarify" and not result.get("statement")
     assert "입출금계좌" in result["text"]
+
+
+def test_explicit_deposit_certificate_uses_owned_server_snapshot(ai_bank):
+    token = login(ai_bank)
+    other = login(ai_bank, "personal", "personal-2")
+    preview = ok(ai_bank, token, "savings-open-preview", {"productId": "DEMO-FIXED-6", "amount": 100000})
+    deposit = ok(ai_bank, token, "savings-open-confirm", {"id": preview["id"]})
+    request = "예금 증명서 " + deposit["id"]
+    issued = ask(ai_bank, token, request)
+    assert issued["statement"]["depositId"] == deposit["id"]
+    assert issued["statement"]["kind"] == "term-deposit"
+    assert issued["statement"]["principal"] == 100000
+    assert not ask(ai_bank, other, request).get("statement")
+    assert not ask(ai_bank, token, "예금 증명서").get("statement")
+    assert ok(ai_bank, token, "chat", {"text": request})["statement"]["principal"] == 100000
+
+
+def test_savings_product_chat_scopes_and_foreign_currency_are_separate(ai_bank):
+    token, other = login(ai_bank), login(ai_bank, "personal", "personal-2")
+    for product, amount in [("DEMO-FIXED-6", 100000), ("DEMO-MONTHLY-3", 200000)]:
+        preview = ok(ai_bank, token, "savings-open-preview", {"productId": product, "amount": amount})
+        row = ok(ai_bank, token, "savings-open-confirm", {"id": preview["id"]})
+    query = ask(ai_bank, token, "정기 적금 원금 알려줘")
+    assert query["ai"]["mode"] == "rules" and "200,000원" in query["text"]
+    assert "100,000원" in ask(ai_bank, token, "예금 잔액 조회")["text"]
+    assert "USD 1,250.00" in ask(ai_bank, token, "달러 잔액 조회")["text"]
+    assert "USD 450.00" in ok(ai_bank, other, "chat", {"text": "USD 잔액 조회"})["text"]
+    assert not ask(ai_bank, token, "예금 증명서 "+row["id"]).get("statement")
+    assert not ask(ai_bank, other, "적금 증명서 "+row["id"]).get("statement")
+    cert = ask(ai_bank, token, "적금 증명서 "+row["id"])
+    assert cert["statement"]["contract"]["kind"] == "installment"
+    assert cert["statement"]["principal"] == 200000
+
+
+def test_batch_chat_requires_explicit_targets_and_checkpoint_approval(ai_bank):
+    token = login(ai_bank, "business")
+    p = ok(ai_bank, token, "invoice-preview", {"invoiceId": "INV-205", "customer": "합성 거래처", "amount": 100000, "due": "2026-12-31"})
+    ok(ai_bank, token, "invoice-confirm", {"id": p["id"]})
+    ambiguous = "D-101 INV-204 INV-205 일괄 정산 미리보기"
+    assert ask(ai_bank, token, ambiguous)["status"] == "clarify"
+    assert not ok(ai_bank, token, "chat", {"text": ambiguous}).get("proposal")
+    request = "일괄 정산 D-101 INV-204=100000 INV-205=50000 / 합성 계약서 두 건 대조"
+    result = ask(ai_bank, token, request)
+    assert result["status"] == "awaiting" and result["operation"] == "batch-match-confirm"
+    assert result["ai"]["mode"] == "rules"
+    assert result["proposal"]["carryover"] == 150000
+    assert ok(ai_bank, token, "state")["settlements"] == []
+    confirm = {"workflowId": result["id"], "approved": True}
+    approved = ok(ai_bank, token, "ai-resume", confirm)
+    assert approved["status"] == "done" and "150,000원" in approved["text"]
+    assert ok(ai_bank, token, "ai-resume", confirm) == approved
+    assert len(ok(ai_bank, token, "state")["settlements"]) == 2
+    legacy = ok(ai_bank, token, "chat", {"text": request})
+    assert legacy["proposal"]["carryover"] == 0
 
 
 def test_receivables_query_respects_explicit_invoice_and_owner(ai_bank):

@@ -174,6 +174,9 @@ async function main() {
     await visible('이체 내역 4건');
     await chat('그중 10,000원 이상');
     await visible('이체 내역 1건');
+    await page.locator('#chat .transfer-search-scope').filter({hasText:'10,000원 이상'}).waitFor();
+    await visible('변경 · 최소 금액');
+    await visible('유지 · 조회 월');
     await chat('받는 분 홍길동만');
     const filtered=(await post('state',{},personal)).body.messages.findLast(item=>item.type==='transfer-search');
     assert.equal(filtered.filters.min,10000);
@@ -184,6 +187,14 @@ async function main() {
       '홍길동님 이체 50,000원 · 은행 처리 완료 · 수취 확인 미확인');
     await chat('두 번째 확인증');
     await visible('직전 이체 조회 결과에서 발급할 번호를 알려 주세요.');
+    await page.getByText('조회 조건 수정',{exact:true}).click();
+    const queryEditor=page.locator('form[data-form="transfer-query"]');
+    await queryEditor.getByLabel('최소 금액 (원)',{exact:true}).fill('');
+    await queryEditor.getByLabel('최대 금액 (원)',{exact:true}).fill('0');
+    await click('수정한 조건으로 조회');
+    await visible('이체 내역 0건');
+    await visible('해제 · 최소 금액');
+    await visible('변경 · 최대 금액');
     await chat('예약 이체 실패 약관');
     const policyBubble=page.locator('.bubble').filter({hasText:'예약 이체는 실행 시점에 잔액을 확인합니다.'}).last();
     await policyBubble.getByText('조회 범위·근거 보기',{exact:true}).click();

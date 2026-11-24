@@ -17,7 +17,7 @@ from pydantic import Field, StrictBool, StrictInt, ValidationError
 from sqlalchemy import select
 
 from ..db import ROOT, transaction
-from ..domain import Banking, DomainError, require, stamp, uid, won
+from ..domain import Banking, DomainError, normalize_transfer_followup, require, stamp, uid, won
 from ..models import AIWorkflow, Invoice, Message, Preview, Transfer, User
 from ..schemas import Input
 from .provider import AIConfig, LocalAIError, OllamaProvider
@@ -45,11 +45,14 @@ class Answer(Input):
 
 
 class State(TypedDict, total=False):
+    batchMatch: dict
+    adviceMatch: dict
     runId: str
     userId: str
     text: str
     selected: str | None
     priorIntent: dict
+    priorSearch: dict | None
     at: str
     role: str
     intent: dict
@@ -279,6 +282,59 @@ class LocalAssistant:
         if scope_warning:
             return {"intent": Intent(intent="clarify").model_dump(), "mode": "rules", "warning": None,
                     "output": {"text": scope_warning}, "status": "clarify", "trace": self.event(state, "조건부·부정 요청 확인", start, scopeRejected=True)}
+        if state["role"] in {"staff", "admin"}:
+            from ..transcription import VOICE_EVIDENCE_REQUEST, voice_evidence_answer
+            if request := VOICE_EVIDENCE_REQUEST.fullmatch(state["text"].strip()):
+                with transaction(self.engine) as session:
+                    result = voice_evidence_answer(self.actor(session, state), request[1].lower())
+                return {"intent": Intent(intent="clarify").model_dump(), "mode": "rules", "warning": None,
+                        "output": result, "status": "done" if result.get("evidence") else "clarify",
+                        "trace": self.event(state, "고객 검토·공유 전사 범위 확인", start)}
+        if state["role"] == "personal":
+            from ..foreign_exchange import BALANCE_REQUEST, balance_answer as foreign_balance, remittance_chat_answer
+            from ..savings import CERTIFICATE_REQUEST, INSTALLMENT_BALANCE_REQUEST, balance_answer, certificate_answer
+            if re.fullmatch(
+                r"(?:그중\s+)?(?:받는 분\s+[가-힣]{2,8}(?:만)?|(?:받는 분|금액)\s*조건\s*(?:빼고|해제))|"
+                r"(?:그중\s+(?:금액\s+)?|금액\s+)(?:[0-9,]+\s*원\s*(?:이상|이하|미만)\s*){1,2}|그대로",
+                normalize_transfer_followup(state["text"]),
+            ):
+                return {"intent": Intent(intent="transfers").model_dump(), "mode": "rules", "warning": None,
+                        "trace": self.event(state, "명시적 이체 조회 조건 확인", start)}
+            if request := CERTIFICATE_REQUEST.fullmatch(state["text"].strip()):
+                with transaction(self.engine) as session:
+                    document_answer = certificate_answer(self.actor(session, state), request[1], request[2])
+                issued = "statement" in document_answer
+                return {"intent": Intent(intent="statement").model_dump(), "mode": "rules", "warning": None,
+                        "output": document_answer, "status": "done" if issued else "clarify",
+                        "trace": self.event(state, "명시적 가상 예금 증명서 요청 확인", start)}
+            if remittance := remittance_chat_answer(state["text"]):
+                return {"intent": Intent(intent="clarify").model_dump(), "mode": "rules", "warning": None,
+                        "output": remittance, "status": "done" if remittance.get("remittanceForm") else "clarify",
+                        "trace": self.event(state, "가상 해외송금 초안 양식 요청 확인", start)}
+            foreign = BALANCE_REQUEST.fullmatch(state["text"].strip())
+            if foreign or INSTALLMENT_BALANCE_REQUEST.fullmatch(state["text"].strip()):
+                with transaction(self.engine) as session:
+                    bank = self.actor(session, state)
+                    output = foreign_balance(bank, foreign[1]) if foreign else balance_answer(bank, state["text"])
+                return {"intent": Intent(intent="balance").model_dump(), "mode": "rules", "warning": None,
+                        "output": output, "status": "done",
+                        "trace": self.event(state, "명시적 적금·외화 잔액 범위 확인", start)}
+        if state["role"] == "business":
+            from ..business_records import ADVICE_CHAT, BATCH_CHAT_HELP, batch_chat_request
+            advice = ADVICE_CHAT.fullmatch(state["text"].strip())
+            if advice:
+                identifier = advice[1].upper()
+                return {"intent": Intent(intent="settlement", ids=[identifier]).model_dump(),
+                        "mode": "rules", "warning": None, "adviceMatch": {"id": identifier},
+                        "trace": self.event(state, "명시적 송금 안내 정산 요청 확인", start)}
+            batch, request = batch_chat_request(state["text"])
+            if batch:
+                if request is None:
+                    return {"intent": Intent(intent="clarify").model_dump(), "mode": "rules", "warning": None,
+                            "output": {"text": BATCH_CHAT_HELP}, "status": "clarify"}
+                return {"intent": Intent(intent="settlement", ids=[request["depositId"]]).model_dump(),
+                        "mode": "rules", "warning": None, "batchMatch": request,
+                        "trace": self.event(state, "명시적 일괄 정산 조건 확인", start)}
         if state["role"] in {"personal", "business"}:
             from ..work_plans import parse as parse_work
             parsed = parse_work(state["text"], state["role"])
@@ -337,13 +393,19 @@ class LocalAssistant:
                 "trace": self.event(state, "의도·필드 추출 및 원문 대조", start, mode=mode, corrected=raw != intent.model_dump(), extracted={**intent.model_dump(), "recipient": "***" if intent.recipient else None})}
 
     def documents_for(self, bank, at):
+        from ..transcription import reviewed_voice_text
         tickets = bank.visible_tickets() if bank.role in {"staff", "admin"} else []
         extra = [{"id": "TICKET-" + t.id, "title": "배정된 문의의 합성 상담 근거" if t.transfer_id else "배정된 일반 문의 원문", "article": "문의 기록", "location": "직원 검토 / 합성 전사 00:18" if t.transfer_id else "직원 검토 / 고객 접수 원문",
                   "version": 1, "effective": "2020-01-01", "roles": ["staff", "admin"], "scope": "ticket", "ticketId": t.id,
                   "terms": ["문의", "전사", "검토", "상담"] if t.transfer_id else ["문의", "검토", "원문"],
                   "text": ("합성 문의: " + t.body["subject"] + " · 전사 재생 위치 00:18. 가상 웹채팅 발송 시각은 미확인.") if t.transfer_id else
                           ("고객이 앱으로 접수한 일반 문의: " + t.body["subject"] + " · 접수 시각 " + t.body["at"] + ". 첨부 파일 내용은 이 검색 문서에 포함하지 않습니다.")} for t in tickets]
-        return authorized_documents(bank.role, bank.owner, [t.id for t in tickets], extra, at)
+        for ticket, document in zip(tickets, extra, strict=True):
+            if voice := reviewed_voice_text(ticket):
+                document["text"] += "\n고객 검토·공유 전사 구간:\n" + voice
+                document["terms"] = [*document["terms"], "공유 전사", "음성 구간"]
+        from ..policy_updates import revisions
+        return authorized_documents(bank.role, bank.owner, [t.id for t in tickets], extra, at, revisions(bank.s))
 
     def retrieve(self, state):
         start = time.perf_counter()
@@ -364,7 +426,11 @@ class LocalAssistant:
             scope_warning = financial_scope_warning(state["text"], bank.role, for_execution=True)
             if scope_warning:
                 return {"proposal": {}, "output": {"text": scope_warning}, "status": "clarify"}
-            if kind == "transfer":
+            if kind == "settlement" and state.get("adviceMatch"):
+                operation, data = "advice-match-preview", state["adviceMatch"]
+            elif kind == "settlement" and state.get("batchMatch"):
+                operation, data = "batch-match-preview", state["batchMatch"]
+            elif kind == "transfer":
                 allowed = bank.role == "personal" and intent["recipient"] and intent["amount"]
                 amounts = money_in_text(state["text"])
                 grounded = intent["recipient"] and (intent["recipient"] in state["text"] or intent["recipient"] == prior.get("recipient")) and intent["amount"] in (amounts or [prior.get("amount")])
@@ -391,7 +457,8 @@ class LocalAssistant:
                     return {"proposal": {}, "status": "clarify", "output": {"text": "한 번에 대상 청구서 하나를 지정해 주세요."}}
                 operation, data = "match-preview", {"ids": ids, **({"invoiceId": invoices[0]} if invoices else {})}
             proposal = bank.dispatch(operation, data, "ai:" + state["runId"] + ":preview:" + str(state.get("approvalGeneration", 0)))
-        return {"proposal": proposal, "operation": operation.replace("preview", "confirm"), "status": "awaiting",
+        confirmation = "batch-match-confirm" if operation == "advice-match-preview" else operation.replace("preview", "confirm")
+        return {"proposal": proposal, "operation": confirmation, "status": "awaiting",
                 "trace": self.event(state, "서버 도구 미리보기 · 승인 대기", start, tool=operation, confirmation="명시적 확인 필요")}
 
     def approval(self, state):
@@ -421,6 +488,8 @@ class LocalAssistant:
                 output.update(text=result["recipient"] + "님에게 가상 이체 " + won(result["amount"]) + " 처리 완료 · 수취 확인 미확인", transferId=result["id"])
             elif state["operation"] == "match-confirm":
                 output["text"] = "가상 정산을 확정했습니다. 남은 미수금 " + won(result["remaining"])
+            elif state["operation"] == "batch-match-confirm":
+                output["text"] = "가상 일괄 정산을 확정했습니다. 최종 이월액 " + won(result["carryover"]) + "입니다."
             else:
                 output["text"] = "가상 카드 상태를 " + ("잠금" if result["locked"] else "이용 가능") + "으로 변경했습니다."
         elif kind == "policy":
@@ -457,6 +526,10 @@ class LocalAssistant:
                     status = "clarify"
                     state = {**state, "trace": [{**entry, "documentIds": []} if "documentIds" in entry else entry for entry in state.get("trace", [])]}
                 output["evidence"] = {**bank.evidence([d["id"] for d in supporting], "답변에 사용한 가상 문서 · 거래일/조회일 기준 · 서버 원문 인용"), "documents": supporting, "quotes": output.get("quotes", [])}
+                public_ids = [doc["id"] for doc in supporting if doc["scope"] == "public"]
+                if public_ids:
+                    output["policyDependency"] = {"ids": public_ids, "asOf": state["retrieval"]["asOf"],
+                                                  "basis": "transaction" if state.get("selected") else "current"}
         elif "text" not in output:
             with transaction(self.engine) as session:
                 bank = self.actor(session, state)
@@ -476,11 +549,13 @@ class LocalAssistant:
                 elif kind in {"transfers", "receipt"} and bank.role == "personal":
                     items = bank.transfers()
                     if kind == "transfers":
-                        output.update(text=f"가상 이체 내역 {len(items)}건", items=[{k: t[k] for k in ["id", "recipient", "amount"]} for t in items[:10]])
+                        output.update(bank.transfer_search(state["text"], items, state.get("priorSearch")))
+                        if not output.get("filters"):
+                            status = "clarify"
                     else:
-                        t = next((t for t in items if t["id"] == state.get("selected")), None) or (items[0] if items else None)
-                        output = {"text": t["recipient"] + "님 이체 " + won(t["amount"]) + " · 은행 처리 완료 · 수취 확인 미확인", "transferId": t["id"]} if t else {"text": "확인증을 발급할 이체가 없습니다."}
-                    output["evidence"] = bank.evidence([output["transferId"]] if output.get("transferId") else [t["id"] for t in items[:10]], "로그인 고객 · 가상 이체 원장")
+                        output = bank.transfer_receipt(state["text"], state.get("selected"), items, state.get("priorSearch"))
+                        if not output.get("transferId"):
+                            status = "clarify"
                 elif kind == "receivables" and bank.role == "business":
                     from ..business_records import receivables_answer
                     output.update(receivables_answer(bank, state["text"]))
@@ -503,9 +578,10 @@ class LocalAssistant:
         with transaction(self.engine) as session:
             bank = Banking(session, session.get(User, user_id))
             rows = sorted(session.scalars(select(AIWorkflow).where(AIWorkflow.user_id == user_id)), key=lambda row: row.body.get("createdAt", 0), reverse=True)
-            return [visible_cached_response(bank, row.body.get("response", {"id": row.id, "status": row.status,
+            return [visible_cached_response(bank, {**row.body.get("response", {"id": row.id, "status": row.status,
                     "text": "중단된 AI 업무입니다. 저장된 단계에서 재개할 수 있습니다.",
-                    "ai": {"mode": "pending", "model": self.config.chat_model, "trace": [], "localOnly": True}})) for row in rows][:20]
+                    "ai": {"mode": "pending", "model": self.config.chat_model, "trace": [], "localOnly": True}}),
+                    "startedAtMs": row.body.get("createdAt", 0) // 1_000_000}) for row in rows[:20]]
 
     def save_message(self, session, bank, run_id, phase, text, **extra):
         mid = str(uuid5(NAMESPACE_URL, "ongyeol-ai:" + run_id + ":" + phase))
@@ -525,11 +601,14 @@ class LocalAssistant:
                 else:
                     user = session.get(User, user_id)
                     bank = Banking(session, user)
-                    prior, selected = {}, data.get("selected")
+                    prior, selected, prior_search = {}, data.get("selected"), None
                     if data.get("parentId"):
                         parent = self.owned(session, user_id, data["parentId"])
                         parent_state = self.graph.get_state({"configurable": {"thread_id": parent.id}}).values
                         prior = parent_state.get("intent", {})
+                        parent_result = parent.body.get("response", {})
+                        prior_search = ({key: parent_result[key] for key in ("items", "filters")}
+                                        if parent_result.get("type") == "transfer-search" else parent_state.get("priorSearch"))
                         if parent.status == "awaiting" and re.search("바꿔|변경|수정|대신", data["text"]):
                             parent.status = "cancelled"
                             old_preview = session.get(Preview, parent_state.get("proposal", {}).get("id"))
@@ -542,7 +621,7 @@ class LocalAssistant:
                     run_id = uid()
                     initial = {"runId": run_id, "userId": user_id, "text": data["text"], "selected": selected,
                                "at": selected_transfer.body["at"] if selected_transfer else stamp(), "role": user.role,
-                               "priorIntent": prior, "trace": [], "status": "done"}
+                               "priorIntent": prior, "priorSearch": prior_search, "trace": [], "status": "done"}
                     row = AIWorkflow(id=run_id, user_id=user_id, request_id=data["requestId"], status="running", body={"initial": initial, "fingerprint": fingerprint, "createdAt": time.time_ns()})
                     session.add(row)
                     self.save_message(session, bank, run_id, "user", data["text"], user=True)
@@ -615,9 +694,16 @@ class LocalAssistant:
                         "ai": {"mode": "error", "model": self.config.chat_model, "trace": failed.values.get("trace", []), "localOnly": True}}
         with transaction(self.engine) as session:
             row = self.owned(session, user_id, run_id)
+            bank = Banking(session, session.get(User, user_id))
+            dependency = response.get("policyDependency")
+            if dependency:
+                at = row.body["initial"]["at"] if dependency["basis"] == "transaction" else None
+                current = {doc["id"] for doc in self.documents_for(bank, at)[1] if doc["scope"] == "public"}
+                if not current.issuperset(dependency["ids"]):
+                    response = {"id": run_id, "status": "clarify", "text": "공개 문서가 변경되었습니다. 최신 문서로 다시 요청해 주세요.",
+                                "ai": {**response["ai"], "trace": [], "retrieval": None}}
             row.status = response["status"]
             row.body = {**row.body, "response": response}
-            bank = Banking(session, session.get(User, user_id))
             generation = self.graph.get_state(config).values.get("approvalGeneration", 0)
             phase = response["status"] + (":generation:" + str(generation) if generation else "")
             self.save_message(session, bank, run_id, phase, response["text"], **{k: v for k, v in response.items() if k not in {"id", "text", "proposal"}})

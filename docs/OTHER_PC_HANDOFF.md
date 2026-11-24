@@ -15,7 +15,9 @@ git status --short
 python --version
 ```
 
-기준 브랜치는 `main`, 앱 버전은 package.json의 `0.5.0`이다. 다음 작업자에게는 저장소 루트의 `CONTINUE_PROMPT.md`를 전달한다. `AI_Banking_Codex_Prompt.md`는 전체 요구사항이며 모든 항목이 구현된 상태라는 뜻은 아니다.
+기준 브랜치는 `main`, 앱 버전은 package.json의 `0.5.0`이다. 이미 복제한 작업 폴더에 수정 사항이 없다면 `git pull --ff-only origin main`으로 갱신한다. 저장소 루트의 `CONTINUE_PROMPT.md`를 다음 작업자에게 전달한다. `AI_Banking_Codex_Prompt.md`는 전체 요구사항이며 현재 구현 범위와 남은 작업은 `HANDOFF.md`와 `PLAN.md`에서 확인한다.
+
+로컬에서만 추가한 변경을 받았다면 소스 ZIP을 별도의 새 폴더에 푼다. ZIP의 `SOURCE_MANIFEST.json`에는 기준 커밋과 포함 파일별 SHA-256이 있다. ZIP으로 받은 폴더에는 Git 이력이 없으므로 위 Git 명령 대신 매니페스트에서 기준 커밋을 확인한다. 기존 개발 폴더에 ZIP을 덮어쓰지 않는다. 합성 데모를 먼저 시작하고, 기존 원장이 필요할 때만 아래 DB 이전 절차를 사용한다.
 
 ## 2. 먼저 모델 없이 실행
 
@@ -26,11 +28,12 @@ $env:BANK_AI_MODE = 'off'
 .\.venv\Scripts\python.exe -m backend
 ```
 
-브라우저에서 `http://127.0.0.1:4173/`을 연다. Python 고정 의존성의 최소 버전은 3.12이며 개발 검증은 3.13.15였다. 첫 설치에는 인터넷이 필요하다. Git에는 `dist/`가 없지만 서버가 원본 index.html·app.js·style.css를 제공하므로 이 절차로 실행할 수 있다. 첫 실행은 새 `bank-api.sqlite`에 합성 계정을 만든다. 비밀번호는 모두 `demo-bank`이며 화면 역할 선택기가 입력한다.
+브라우저에서 `http://127.0.0.1:4173/`을 연다. Python 고정 의존성의 최소 버전은 3.12이며 이번 PC에서는 3.13.18에서도 확인했다. 첫 설치에는 인터넷이 필요하다. Git에는 `dist/`가 없지만 서버가 원본 index.html·app.js·style.css를 제공하므로 이 절차로 실행할 수 있다. 첫 실행은 새 `bank-api.sqlite`에 합성 계정을 만든다. 비밀번호는 모두 `demo-bank`이며 화면 역할 선택기가 입력한다.
 
 `Start-Demo.ps1`도 가상환경 생성·설치와 서버 시작을 수행한다. 스크립트 실행이 제한된 환경에서는 아래처럼 해당 자식 프로세스에만 실행 정책을 지정한다. PC의 영구 실행 정책을 변경하지 않는다.
 
 ```powershell
+$env:BANK_AI_MODE = 'off'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Demo.ps1
 ```
 
@@ -50,6 +53,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LocalAI.ps1
 기존 서버를 종료한 뒤 시작한다. 이 실행기는 local 모드를 지정한다. 유료 API 키·Docker가 필요하지 않다. 모델/서비스가 준비되지 않으면 앱은 규칙 대체와 사유를 표시하며 유료 API로 전환하지 않는다. AI 채팅의 처리 기록에서 실제 local 추론과 rules 경로를 구분한다. 자세한 시연·실패 기록은 `LOCAL_AI.md`를 따른다.
 
 ## 4. 개발 빌드와 검사
+
+2026-11-24 로컬 재현에서 작업본의 추적 파일과 무시하지 않는 새 소스만 별도 폴더에 복사했다. Python 3.13.18, Node 24.22.3과 pnpm 11.25.0을 사용했고, 비어 있던 패키지 저장 폴더에 잠금 파일대로 Node 패키지 24개를 내려받았다. 그 시점 소스에서 원본 HTML 시연 11개, 빌드 후 기본 검사 26묶음, Python 184개가 통과했다. 이 검사는 같은 PC의 새 환경에서 진행했다. [검증 기록](../VALIDATION.md)
 
 개발 PC에서는 Node 24.22.3·pnpm 11.25.0·Chrome을 사용했다. Node 24와 pnpm을 준비한 뒤 실행한다. pnpm이 없으면 Node의 npm으로 `npm install --global pnpm@11.25.0`을 실행할 수 있다.
 
@@ -88,6 +93,6 @@ Join-Path (Join-Path $PWD 'ai-cache') $bankCacheKey
 
 ## 6. 다음 구현과 주의할 경계
 
-현재 기능·권한·정수 원장·승인·멱등성은 `HANDOFF.md`, 남은 순서는 `PLAN.md`를 따른다. 기업 입금 한 건의 분할 배분/초과금 이월, 정기 적금·외화·해외송금·예금 증명서, 일반 문서 변경의 의존 답변 정정, 실제 STT·LoRA가 남아 있다. STT는 `LOCAL_STT_NEXT.md`의 후속 설계만 있으며 실제 전사·학습을 실행하지 않았다.
+현재 기능·권한·정수 원장·승인·멱등성은 `HANDOFF.md`, 남은 순서는 `PLAN.md`를 따른다. 현재 로컬 후속 변경에는 기업 배분 추천, 정기 적금, 공개 문서 개정에 따른 정정 안내와 실제 음성 전사·문의 구간 공유가 포함된다. 음성의 별도 학습 환경 및 검토·비교 단계는 [로컬 음성 문서](LOCAL_STT_NEXT.md)에 기록한다.
 
-기존 14개 확장 문장은 보정에 사용한 개발 자료다. 사람 정답 검토 도구는 `human-review.html`이며 기본 정답은 비어 있다. 사람이 검토해도 이 자료를 독립 시험으로 다시 쓰지 않는다. 최초 실패와 중간 결과를 보존하고 새 평가·학습 결과를 꾸며 쓰지 않는다. 앞으로 GitHub에 추가 업로드하거나 외부 배포할 때는 사용자의 해당 요청을 확인한다.
+기존 14개 확장 문장은 보정에 사용한 개발 자료다. 사람 정답 검토 도구는 `human-review.html`이며 기본 정답은 비어 있다. 사람이 검토해도 이 자료를 독립 시험으로 다시 쓰지 않는다. 별도로 준비한 [새 합성 후보 JSON](../evaluation/intent-review-candidates-2026-11-24.json)은 같은 양식에서 불러올 수 있다. 후보 12개는 사람 검토와 시험 자료 확정 전이다. 최초 실패와 중간 결과를 보존하고 새 평가·학습 결과를 꾸며 쓰지 않는다. 앞으로 GitHub에 추가 업로드하거나 외부 배포할 때는 사용자의 해당 요청을 확인한다.

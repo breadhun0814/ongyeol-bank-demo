@@ -13,6 +13,38 @@ def file(name="합성 증빙.txt", content=b"Synthetic supporting document", kin
     return {"filename": name, "mediaType": kind, "content": base64.b64encode(content).decode("ascii")}
 
 
+def test_staff_can_request_and_owner_can_submit_specific_evidence(bank):
+    customer, other_customer = login(bank), login(bank, username="personal-2")
+    staff, other_staff, admin = login(bank, "staff"), login(bank, "staff", "staff-2"), login(bank, "admin")
+    ticket = ok(bank, customer, "ticket", {"subject": "가상 문의"})
+    request_body = {"id": ticket["id"], "request": "합성 영수증의 날짜 부분을 보내 주세요."}
+    assert post(bank, customer, "ticket-evidence-request", request_body).status_code == 403
+    assert post(bank, other_staff, "ticket-evidence-request", request_body).status_code == 404
+    request = ok(bank, staff, "ticket-evidence-request", request_body, key="evidence-request")
+    assert ok(bank, staff, "ticket-evidence-request", request_body, key="evidence-request") == request
+    assert post(bank, staff, "ticket-evidence-request", request_body).status_code == 409
+    own_state = ok(bank, customer, "state")
+    assert any(message.get("type") == "ticket-evidence-request" for message in own_state["messages"])
+    assert own_state["tickets"][0]["evidenceRequest"] == request
+    assert not ok(bank, other_customer, "state")["tickets"]
+    ok(bank, admin, "assign-ticket", {"id": ticket["id"], "assignee": "staff-2"})
+    assert post(bank, staff, "ticket-evidence-request", request_body, key="evidence-request").status_code == 404
+    data = {"id": ticket["id"], "requestId": request["id"], "attachment": file()}
+    assert post(bank, other_customer, "ticket-evidence-submit", data).status_code == 404
+    assert post(bank, customer, "ticket-evidence-submit", {**data, "requestId": ticket["id"]}).status_code == 409
+    submitted = ok(bank, customer, "ticket-evidence-submit", data, key="evidence-upload")
+    assert ok(bank, customer, "ticket-evidence-submit", data, key="evidence-upload") == submitted
+    assert post(bank, customer, "ticket-evidence-submit", data).status_code == 409
+    current = ok(bank, other_staff, "state")["tickets"][0]
+    assert current["evidenceRequest"]["status"] == "보완 자료 제출"
+    assert len(current["attachments"]) == 1 and submitted["attachmentRevision"] == 1
+    assert post(bank, staff, "attachment-read", {"id": submitted["attachmentId"]}).status_code == 404
+    assert ok(bank, other_staff, "attachment-read", {"id": submitted["attachmentId"]})["content"] == data["attachment"]["content"]
+    reply = {"id": ticket["id"], "reply": "증빙을 확인했습니다."}
+    assert post(bank, other_staff, "reply", reply).status_code == 409
+    ok(bank, other_staff, "reply", {**reply, "attachmentRevision": 1})
+
+
 def test_general_ticket_attachment_bytes_assignment_and_customer_privacy(bank):
     a, b = login(bank), login(bank, username="personal-2")
     staff, other, admin = login(bank, "staff"), login(bank, "staff", "staff-2"), login(bank, "admin")
@@ -40,6 +72,36 @@ def test_general_ticket_attachment_bytes_assignment_and_customer_privacy(bank):
     ok(bank, other, "reply", {"id": ticket["id"], "reply": "첨부 자료를 확인한 합성 답변입니다."})
     assert ok(bank, a, "state")["tickets"][0]["reply"].startswith("첨부 자료")
     assert ok(bank, b, "state")["tickets"] == []
+
+
+def test_customer_replaces_attachment_preserving_previous_reply_and_assignment(bank):
+    owner, other = login(bank), login(bank, username="personal-2")
+    staff, next_staff, admin = login(bank, "staff"), login(bank, "staff", "staff-2"), login(bank, "admin")
+    ticket = ok(bank, owner, "ticket", {"subject": "합성 문서 검토", "attachments": [file()]})
+    identifier = ok(bank, owner, "state")["tickets"][0]["attachments"][0]["id"]
+    reply = ok(bank, staff, "reply", {"id": ticket["id"], "reply": "기존 문서를 검토했습니다."})
+    assert reply["attachmentIds"] == [identifier]
+    data = {"id": identifier, "attachment": file("수정본.txt", b"New synthetic version"), "reason": "가상 문서 정정"}
+    assert post(bank, other, "attachment-replace", data).status_code == 404
+    assert post(bank, staff, "attachment-replace", data).status_code == 403
+    replacement = ok(bank, owner, "attachment-replace", data, key="replace-document-once")
+    assert ok(bank, owner, "attachment-replace", data, key="replace-document-once") == replacement
+    assert post(bank, owner, "attachment-replace", data).status_code == 409
+    new_id = replacement["attachment"]["id"]
+    state = ok(bank, owner, "state")
+    active = state["tickets"][0]
+    assert active["status"] == "접수" and "reply" not in active
+    assert active["attachmentRevision"] == 1
+    entries = {item["id"]: item for item in active["attachments"]}
+    assert entries[identifier]["replacedBy"] == new_id and entries[new_id]["replaces"] == identifier
+    assert next(item for item in state["messages"] if item.get("type") == "attachment-revision")["prior"] == reply["id"]
+    assert post(bank, staff, "reply", {"id": ticket["id"], "reply": "오래된 검토", "attachmentRevision": 0}).status_code == 409
+    ok(bank, admin, "assign-ticket", {"id": ticket["id"], "assignee": "staff-2"})
+    for item in (identifier, new_id):
+        assert post(bank, staff, "attachment-read", {"id": item}).status_code == 404
+        assert ok(bank, next_staff, "attachment-read", {"id": item})
+    updated_reply = ok(bank, next_staff, "reply", {"id": ticket["id"], "reply": "새 파일 확인", "attachmentRevision": 1})
+    assert updated_reply["attachmentIds"] == [new_id]
 
 
 def test_attachment_format_size_atomicity_and_request_limits(bank):

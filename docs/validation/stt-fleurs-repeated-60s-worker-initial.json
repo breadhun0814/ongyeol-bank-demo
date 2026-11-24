@@ -1,0 +1,66 @@
+{
+  "kind": "public FLEURS ko_kr ID 1883 repeated with synthetic silence",
+  "sourceSHA256": "5933f48f2db7c39ca9447608fb2c30aade0db015f17cb6c2e63bbc4af51b9404",
+  "fixtureSHA256": "f5a32188bdda4955054bc393979314674a7281aa7a722329e7c3e6b110b8ea2a",
+  "durationSeconds": 60,
+  "sampleRate": 16000,
+  "fixtureBytes": 1920044,
+  "clipSeconds": 12.48,
+  "speechClipOffsets": [
+    1.0,
+    15.5,
+    30.0,
+    44.5
+  ],
+  "elapsedSeconds": 56.234,
+  "exitCode": 0,
+  "stderr": "",
+  "segments": [
+    {
+      "start": 1.87,
+      "end": 20.86,
+      "text": "다리미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+    },
+    {
+      "start": 20.86,
+      "end": 24.84,
+      "text": "마무리 되었으며 해당 다리의 통행 금지는 2017년"
+    },
+    {
+      "start": 24.84,
+      "end": 31.14,
+      "text": "3월까지이다."
+    },
+    {
+      "start": 31.14,
+      "end": 34.88,
+      "text": "다리 미 수직 간격은 15m, 공사는 2011년"
+    },
+    {
+      "start": 34.88,
+      "end": 38.46,
+      "text": "8월에 마무리되었으며 해당 다리의 통행 금지는"
+    },
+    {
+      "start": 38.46,
+      "end": 45.7,
+      "text": "2017년 3월까지이다."
+    },
+    {
+      "start": 45.7,
+      "end": 49.66,
+      "text": "다리 미 수직 간격은 15m, 공사는 2011년 8월"
+    },
+    {
+      "start": 49.66,
+      "end": 52.86,
+      "text": "에 마무리되었으며 해당 다리의 통행 금지는"
+    },
+    {
+      "start": 52.86,
+      "end": 54.86,
+      "text": "2017년 3월까지이다."
+    }
+  ],
+  "allClipsHaveSegment": false
+}

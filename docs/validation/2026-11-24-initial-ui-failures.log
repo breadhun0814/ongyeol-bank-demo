@@ -1,0 +1,150 @@
+2026-11-24 · 최초 UI 실패 출력 · 작업 폴더 경로만 <작업폴더>로 치환
+
+evidence-request-browser-initial-failure.log
+locator.setInputFiles: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByLabel('보완 자료 파일')
+
+    at async main (<작업폴더>\work\ongyeol-evidence-ui-2115\tests\evidence-request-ui.cjs:36:5) {
+  name: 'TimeoutError'
+}
+
+
+stt-60s-browser-initial-failure.log
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /초 이동$/ }).first() to be visible
+
+    at main (<작업폴더>\outputs\ongyeol-bank-demo\tests\local-transcription-ui.cjs:27:16) {
+  name: 'TimeoutError'
+}
+
+
+transfer-query-editor-local-ai-initial-failure.log
+AI UI 오류 시 화면 온결은행
+시연용
+개인 고객
+개인 고객 2
+기업 담당자
+기업 담당자 2
+은행 직원
+은행 직원 2
+관리자
+
+개인뱅킹 가상 금융 서비스
+
+나의 금융
+
+내 자산과 금융 업무를 한눈에 확인하세요.
+
+온결 입출금
+KRW
+11월 24일 화요일
+
+가상 원화 잔액
+
+3,838,000원
+가상 이체
+계좌 상세
+확인 후 확정하는 가상 이체
+대표 입출금계좌
+계좌 조회
+이체 예약
+서류 발급
+고객 문의
+이번 달 이체
+12,000원
+1건의 가상 이체
+이체 예약
+0건
+모의 0일차 기준
+나의 문의
+0건
+답변 0건
+자주 보내는 분
+저장한 받는 분이 없습니다.
+받는 분 관리
+가상 예금
+기간과 금리를 비교해 보세요
+
+모의 가입부터 만기 지급까지 체험할 수 있어요.
+
+상품 비교
+최근 거래
+전체 거래
+정민수
+2026. 11. 24. 오후 8:39 · 가상 이체
+12,000원
+거래 선택
+예정 업무
+예약 관리
+예약된 이체가 없습니다.
+
+미리 등록한 이체를 모의 시계로 관리할 수 있어요.
+
+최근 알림
+
+정민수님에게 12,000원 이체 완료
+
+온결 AI
+
+내 PC에서 처리하는 금융 도우미
+
+응답 방식 · 로컬 AI
+
+정민수에게 12,000원 보내줘
+
+가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.
+
+AI 처리 기록
+
+정민수님에게 가상 이체 12,000원 처리 완료 · 수취 확인 미확인
+
+AI 처리 기록
+이체확인증
+이 거래에 문의
+
+이번 달 이체 내역
+
+이체 내역 1건
+
+조회 조건 · 입출금계좌 · 2026-11 · 모든 수취인 · 모든 금액
+
+정민수 · 12,000원 이 거래 선택
+조회 범위·근거 보기
+AI 처리 기록
+
+이체 조회 조건을 직접 수정했습니다.
+
+이체 내역 0건
+
+조회 조건 · 입출금계좌 · 2026-11 · 받는 분 없는 고객 · 모든 금액
+
+조회 조건 수정
+조회 범위·근거 보기
+
+그중 1,000원 이상
+
+접근 가능한 가상 문서에서 충분한 근거를 찾지 못했습니다. 어떤 업무인지 더 구체적으로 알려 주세요.
+
+조회 범위·근거 보기
+AI 처리 기록
+메시지
+보내기
+가상 은행 · 시연용
+AI 평가
+온결은행
+가상 계좌와 거래로 체험하는 금융 서비스
+홈
+계좌
+이체
+카드
+전체
+AI 챗봇
+locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('#chat .bubble').last().getByText('이체 내역 0건', { exact: true }) to be visible
+
+    at main (<작업폴더>\outputs\ongyeol-bank-demo\tests\local-ai-ui.cjs:52:59) {
+  name: 'TimeoutError'
+}

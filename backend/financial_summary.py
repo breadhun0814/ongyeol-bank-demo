@@ -1,6 +1,6 @@
 """Read-only virtual account summaries and a deterministic registered-plan projection."""
 import calendar
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from .domain import SEOUL, stamp
 from .ledger import entries
@@ -9,8 +9,11 @@ from .recurring import base_date, clock_date, occurrence_date
 
 
 def project(bank, horizon):
+    from .savings import installment_date, installment_interest, installment_maturity_bps
+
     end_day = bank.day() + horizon
     planned = []
+    installments = {}
     for row in bank.rows(Schedule):
         if row.body["status"] == "예약 중" and bank.day() < row.body["day"] <= end_day:
             planned.append({"sourceId": row.id, "kind": "schedule", "day": row.body["day"], "name": row.body["recipient"], "amount": row.amount, "occurrence": 1})
@@ -26,30 +29,48 @@ def project(bank, horizon):
             if day > bank.day():
                 planned.append({"sourceId": row.id, "kind": "recurring", "day": day, "name": body["recipient"], "amount": body["amount"], "occurrence": index+1})
     for row in bank.rows(TermDeposit):
-        if row.body["status"] == "운용 중" and bank.day() < row.body["maturityDay"] <= end_day:
-            planned.append({"sourceId": row.id, "kind": "savings-maturity", "direction": "credit", "day": row.body["maturityDay"],
-                            "name": row.body["contract"]["name"]+" 만기", "amount": row.principal+row.body["estimatedInterest"], "occurrence": 1})
-    planned.sort(key=lambda r: (r["day"], {"savings-maturity": -1, "schedule": 0, "recurring": 1}[r["kind"]], r["sourceId"], r["occurrence"]))
+        body = row.body
+        if body["status"] != "운용 중":
+            continue
+        if "payments" in body:
+            installments[row.id] = {"payments": list(body["payments"]), "contract": body["contract"]}
+            for index in range(len(body["payments"]), body["contract"]["months"]):
+                day = (installment_date(body, index) - base_date(bank)).days
+                if bank.day() < day <= end_day:
+                    planned.append({"sourceId": row.id, "kind": "savings-installment", "day": day,
+                                    "name": body["contract"]["name"]+" 납입", "amount": body["monthlyAmount"], "occurrence": index+1})
+        if bank.day() < body["maturityDay"] <= end_day:
+            planned.append({"sourceId": row.id, "kind": "savings-maturity", "direction": "credit", "day": body["maturityDay"],
+                            "name": body["contract"]["name"]+" 만기", "amount": row.principal+body["estimatedInterest"], "occurrence": 1})
+    planned.sort(key=lambda r: (r["day"], {"savings-maturity": -1, "schedule": 0, "recurring": 1, "savings-installment": 2}[r["kind"]], r["sourceId"], r["occurrence"]))
     balance = bank.account().balance
     attempted_total = payable_total = failures = income = 0
     for entry in planned:
+        due = base_date(bank)+timedelta(days=entry["day"])
+        installment = installments.get(entry["sourceId"])
         if entry.get("direction") == "credit":
+            if installment:
+                payments = installment["payments"]
+                bps = installment_maturity_bps(installment["contract"], payments)
+                entry["amount"] = sum(payment["amount"] for payment in payments) + installment_interest(payments, bps, due)
             balance += entry["amount"]
             income += entry["amount"]
-            entry.update(date=(base_date(bank)+timedelta(days=entry["day"])).isoformat(), projectedStatus="만기 지급 예정", balanceAfter=balance)
+            entry.update(date=due.isoformat(), projectedStatus="만기 지급 예정", balanceAfter=balance)
             continue
         attempted_total += entry["amount"]
         available = balance >= entry["amount"]
         if available:
             balance -= entry["amount"]
             payable_total += entry["amount"]
+            if installment and entry["kind"] == "savings-installment":
+                installment["payments"].append({"date": due.isoformat(), "amount": entry["amount"]})
         else:
             failures += 1
-        entry.update(date=(base_date(bank)+timedelta(days=entry["day"])).isoformat(), projectedStatus="실행 가능" if available else "잔액 부족 예상", balanceAfter=balance)
+        entry.update(date=due.isoformat(), projectedStatus="실행 가능" if available else "잔액 부족 예상", balanceAfter=balance)
     return {"horizon": horizon, "clockDate": clock_date(bank).isoformat(), "endDate": (clock_date(bank)+timedelta(days=horizon)).isoformat(),
             "currentBalance": bank.account().balance, "projectedBalance": balance, "attemptedTotal": attempted_total,
             "payableTotal": payable_total, "projectedIncomeTotal": income, "insufficientCount": failures, "count": len(planned), "events": planned[:50], "olderEventsOmitted": len(planned)>50,
-            "assumption": "현재 입출금 잔액, 등록된 예금 만기와 예약·반복 이체를 반영합니다. 새 업무가 없을 때의 계산이며 잔액 부족 회차는 실행하지 않습니다. 같은 날은 예금 만기 지급, 1회 예약, 반복 이체 순서입니다."}
+            "assumption": "현재 입출금 잔액과 등록된 일정으로 계산합니다. 잔액 부족 회차를 건너뜁니다. 같은 날은 예금·적금 만기 지급, 1회 예약, 반복 이체, 적금 납입 순서입니다."}
 
 
 def summary(bank, data):

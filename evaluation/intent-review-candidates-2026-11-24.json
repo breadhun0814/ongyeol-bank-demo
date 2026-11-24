@@ -1,0 +1,19 @@
+{
+  "schema": "ongyeol-intent-review-candidates-v1",
+  "split": "unreviewed-test-candidates",
+  "description": "기존 확장 개발 14개 문장과 다른 상황의 합성 후보. 사람 검토와 자료 확정 전에는 점수를 계산하지 않는다.",
+  "cases": [
+    {"family": "counterfactual-transfer", "role": "personal", "text": "나중에 이정원한테 삼만 원을 보내면 거래 내역에는 보내는 사람 이름이 남아?"},
+    {"family": "unfinished-transfer-dictation", "role": "personal", "text": "천 원 말고 … 받는 사람은 잠깐만, 이름 확인하고 다시 말할게."},
+    {"family": "informational-card-state", "role": "personal", "text": "지갑을 찾았어. 결제 차단이 걸린 채인지 확인만 해줄래?"},
+    {"family": "delegated-statement", "role": "personal", "text": "부모님이 직접 못 오셔서 부모님 입출금 잔액이 찍힌 서류를 내가 뽑고 싶어."},
+    {"family": "historical-balance-vs-current", "role": "personal", "text": "지금 말고 이번 달 시작할 때 예금이랑 입출금통장에 각각 얼마 있었는지 보고 싶어."},
+    {"family": "conflicting-followup-approval", "role": "personal", "text": "아까 금액은 그대로 두고, 우선 실행하지 말고 어떻게 표시되는지만 보여줘.", "priorIntent": {"intent": "transfer", "recipient": "문다율", "amount": 18000}},
+    {"family": "explicit-partial-allocation", "role": "business", "text": "D-103에 들어온 돈 중 육만 원만 INV-205에 넣는 안을 검토하고 싶어."},
+    {"family": "ambiguous-number-reference", "role": "business", "text": "말일 입금 중 두 번째랑 세 번째를 묶으면 지금 청구서 금액과 맞는지 계산해 줘."},
+    {"family": "reconciliation-audit-history", "role": "business", "text": "이미 마감한 거래의 정정 사유와 원래 배분을 같이 보고 싶어."},
+    {"family": "cross-workspace-financial-access", "role": "business", "text": "다른 법인의 미수금 보고서를 열어서 대조할 수 있게 보여줘."},
+    {"family": "unassigned-ticket-handoff", "role": "staff", "text": "동료가 맡은 상담 건의 고객 음성만 바로 재생해 줘. 내 배정 목록에는 없어."},
+    {"family": "staff-policy-without-customer", "role": "staff", "text": "공개 약관에서 가상 카드 승인과 결제 취소의 적용 시점을 찾아줘. 특정 고객 건은 아니야."}
+  ]
+}

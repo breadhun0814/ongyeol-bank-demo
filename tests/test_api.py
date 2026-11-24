@@ -11,7 +11,7 @@ from backend.app import create_app
 from backend.db import make_engine, transaction
 from backend.domain import DomainError, search_policies
 from backend.import_legacy import import_legacy
-from backend.models import Account, Preview
+from backend.models import Account, Preview, Transfer
 
 
 def login(client, role="personal", username=None):
@@ -50,6 +50,85 @@ def test_strict_integer_money(bank, amount):
     token = login(bank)
     assert post(bank, token, "transfer-preview", {"recipient": "테스트", "amount": amount}).status_code == 422
     assert ok(bank, token, "state")["balance"] == 3850000
+
+
+def test_transfer_chat_uses_requested_seoul_month_across_followup(bank):
+    from datetime import datetime, timedelta
+    from backend.domain import SEOUL
+
+    token = login(bank)
+    current = transfer(bank, token, 8000, "오늘 고객")
+    older = transfer(bank, token, 6000, "이전 고객")
+    start = datetime.now(SEOUL).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    with transaction(bank.app.state.engine) as session:
+        row = session.get(Transfer, older["id"])
+        row.body = {**row.body, "at": (start-timedelta(seconds=1)).isoformat()}
+    prior = ok(bank, token, "chat", {"text": "지난달 이체 내역 보여 줘"})
+    assert [item["id"] for item in prior["items"]] == [older["id"]]
+    followup = ok(bank, token, "chat", {"text": "그중 금액 5,000원 이상"})
+    assert followup["filters"]["month"] == prior["filters"]["month"]
+    assert followup["filterChanges"] == {"month": "retained", "min": "changed"}
+    assert [item["id"] for item in followup["items"]] == [older["id"]]
+    changed = ok(bank, token, "chat", {"text": "그중 이번 달 이체 내역"})
+    assert [item["id"] for item in changed["items"]] == [current["id"]]
+
+
+def test_transfer_chat_keeps_unmodified_filters_when_clearing_or_setting_bounds(bank):
+    token = login(bank)
+    first = transfer(bank, token, 5000, "김새봄")
+    upper = transfer(bank, token, 10000, "김새봄")
+    second = transfer(bank, token, 7500, "윤이랑")
+    base = ok(bank, token, "chat", {"text": "이번 달 이체 내역"})
+    ok(bank, token, "chat", {"text": "그중 받는 분 김새봄만"})
+    bounded = ok(bank, token, "chat", {"text": "그중 금액 5,000원 이상 10,000원 미만"})
+    assert [item["id"] for item in bounded["items"]] == [first["id"]]
+    assert bounded["filters"]["max"] == 9999 and bounded["filters"]["month"] == base["filters"]["month"]
+    widened = ok(bank, token, "chat", {"text": "그중 받는 분 조건 빼고"})
+    assert {item["id"] for item in widened["items"]} == {first["id"], second["id"]}
+    assert widened["filterChanges"] == {"month": "retained", "recipient": "cleared", "min": "retained", "max": "retained"}
+    rejected = ok(bank, token, "chat", {"text": "그중 금액 -100원 이하"})
+    assert "items" not in rejected
+    cleared = ok(bank, token, "chat", {"text": "그중 금액 조건 해제"})
+    assert cleared["filters"]["month"] == base["filters"]["month"]
+    assert {item["id"] for item in cleared["items"]} == {first["id"], upper["id"], second["id"]}
+
+
+def test_direct_transfer_query_preserves_owner_scope_and_supports_followup(bank):
+    token = login(bank)
+    other = login(bank, username="personal-2")
+    business = login(bank, role="business")
+    first = transfer(bank, token, 3500)
+    upper = transfer(bank, token, 10000)
+    transfer(bank, other, 4000)
+    bounds = {"min": 3000, "max": 9999}
+    result = ok(bank, token, "transfer-query", bounds, key="query-editor")
+    assert [item["id"] for item in result["items"]] == [first["id"]]
+    assert ok(bank, token, "transfer-query", bounds, key="query-editor") == result
+    assert post(bank, business, "transfer-query", bounds).status_code == 403
+    before = ok(bank, token, "state")["messages"]
+    assert post(bank, token, "transfer-query", {"min": 10000, "max": 3000}).status_code == 400
+    assert post(bank, token, "transfer-query", {"month": "2026-13"}).status_code == 422
+    assert ok(bank, token, "state")["messages"] == before
+    cleared = ok(bank, token, "chat", {"text": "그중 금액 조건 해제"})
+    assert {item["id"] for item in cleared["items"]} == {first["id"], upper["id"]}
+    assert cleared["filterChanges"] == {"min": "cleared", "max": "cleared"}
+
+
+def test_chat_transfer_followups_accept_colloquial_won_and_recipient_filters(bank):
+    token = login(bank)
+    lower = transfer(bank, token, 3200, "윤고요")
+    upper = transfer(bank, token, 7600, "이푸름")
+    base = ok(bank, token, "chat", {"text": "이번 달 이체 내역"})
+    for phrase, expected in [
+        ("그중 4천원 이상만 골라 줘", [upper["id"]]),
+        ("그 중 금액 7,000원 이상만", [upper["id"]]),
+        ("그중 금액 조건 해제", [upper["id"], lower["id"]]),
+        ("여기서 5,000원보다 적은 것만", [lower["id"]]),
+        ("수취인이 윤고요인 거래만", [lower["id"]]),
+    ]:
+        result = ok(bank, token, "chat", {"text": phrase})
+        assert {item["id"] for item in result["items"]} == set(expected)
+        assert result["filters"]["month"] == base["filters"]["month"]
 
 
 def test_owner_scope_on_every_personal_document(bank):

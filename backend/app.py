@@ -12,6 +12,8 @@ from .domain import ALLOWED, Banking, DomainError, require, stamp
 from .models import AuthSession, LoginEvent, User
 from .schemas import INPUTS, Login
 from .ai.workflow import LocalAssistant
+from .transcription import LocalTranscription
+from .policy_updates import activate_due
 
 
 def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None):
@@ -22,9 +24,11 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
         migrate(engine)
         seed(engine)
         app.state.assistant = LocalAssistant(engine, config=ai_config, provider=ai_provider, cache_dir=ai_cache_dir)
+        app.state.transcription = LocalTranscription(engine)
         try:
             yield
         finally:
+            app.state.transcription.close()
             app.state.assistant.close()
             engine.dispose()
 
@@ -34,7 +38,8 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
     @app.middleware("http")
     async def limit_body(request, call_next):
         if request.url.path.startswith("/api/"):
-            limit = 4300000 if request.url.path == "/api/ticket" else 16000
+            limit = {"/api/ticket": 4300000, "/api/stt-create": 2800000, "/api/attachment-replace": 1410000,
+                     "/api/ticket-evidence-submit": 1410000, "/api/advice-mail": 33000}.get(request.url.path, 16000)
             size = 0
             chunks = []
             async for chunk in request.stream():
@@ -63,6 +68,7 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
                     auth = session.get(AuthSession, hashlib.sha256(token.encode()).hexdigest()) if token else None
                     require(auth and auth.expires > time.time(), "시연 계정으로 로그인해 주세요.", 401)
                     user_id = auth.user_id
+                    activate_due(session)
                 data = schema.model_validate(body).model_dump()
                 assistant = app.state.assistant
                 if operation == "ai-status":
@@ -73,6 +79,9 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
                     result = {"workflows": assistant.list(user_id)}
                 elif operation == "ai-chat":
                     result = assistant.start(user_id, data)
+                elif operation == "ai-ticket-draft":
+                    from .ai.support_drafts import reply_draft
+                    result = reply_draft(assistant, user_id, data)
                 elif operation == "ai-resume":
                     result = assistant.resume(user_id, data["workflowId"], data["approved"])
                 else:
@@ -96,7 +105,10 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
                     user = session.get(User, auth.user_id)
                     require(operation in ALLOWED[user.role], "이 역할에서 접근할 수 없는 업무입니다.", 403)
                     data = schema.model_validate(body).model_dump()
+                    activate_due(session)
                     result = Banking(session, user).dispatch(operation, data, request.headers.get("idempotency-key"))
+            if operation in {"stt-create", "stt-retry"}:
+                app.state.transcription.schedule(result["id"], result["attempt"])
             return JSONResponse(result, headers={"Cache-Control": "no-store"})
         except ValidationError:
             raise DomainError("요청 필드와 입력 형식을 확인해 주세요.", 422)

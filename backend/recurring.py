@@ -121,11 +121,17 @@ def advance(bank, day):
     schedules = [r for r in bank.s.scalars(select(Schedule)) if r.body["status"] == "예약 중" and r.body["day"] <= day]
     plans = [r for r in bank.s.scalars(select(RecurringPlan)) if r.body["status"] == "진행 중"]
     from .models import TermDeposit
-    from .savings import payout
-    deposits = [row for row in bank.s.scalars(select(TermDeposit)) if row.body["status"] == "운용 중" and row.body["maturityDay"] <= day]
+    from .savings import installment_date, pay_installment, payout
+    deposits = [row for row in bank.s.scalars(select(TermDeposit)) if row.body["status"] == "운용 중"]
     while True:
         due = [(r.body["day"], 0, r.id, r) for r in schedules]
-        due += [(r.body["maturityDay"], -1, r.id, r) for r in deposits]
+        due += [(r.body["maturityDay"], -1, r.id, r) for r in deposits if r.body["maturityDay"] <= day]
+        for deposit in deposits:
+            payments = deposit.body.get("payments")
+            if payments is not None and len(payments) < deposit.body["contract"]["months"]:
+                installment_day = (installment_date(deposit.body, len(payments)) - base_date(bank)).days
+                if installment_day <= day:
+                    due.append((installment_day, 2, deposit.id, deposit))
         due += [((next_date(p.body) - base_date(bank)).days, 1, p.id, p) for p in plans if (next_date(p.body) - base_date(bank)).days <= day]
         if not due:
             break
@@ -133,6 +139,9 @@ def advance(bank, day):
         if kind == -1:
             payout(bank, row, date.fromisoformat(row.body["maturityDate"]), automatic=True)
             deposits.remove(row)
+            continue
+        if kind == 2:
+            pay_installment(bank, row, base_date(bank) + timedelta(days=due_day))
             continue
         params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"]}
         success = bank.account(row.owner).balance >= params["amount"]

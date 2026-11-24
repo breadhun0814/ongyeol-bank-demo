@@ -1,0 +1,4 @@
+# Install the platform-specific CUDA PyTorch wheel separately.
+transformers==4.57.1
+peft==0.18.0
+av==15.1.0

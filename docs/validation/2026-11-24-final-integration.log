@@ -1,0 +1,37 @@
+온결은행 0.5.0 · 이 PC의 최종 통합 검사
+시작 UTC 2026-11-24T12:17:39.3360000Z
+완료 UTC 2026-11-24T12:25:08.7910000Z
+Python 3.13.18 · Node 24.22.3 · Chrome · 실제 Ollama
+소스 파일 162개 SHA-256 3ef9908ec866ed347acdb65c171b22399c224cc3a9f5cf1b1ead36ecf6f3ff5b
+198 passed, 1 warning in 111.32s (0:01:51)
+
+PASS JavaScript 문법 · 141ms
+PASS TypeScript 검사 · 3560ms
+PASS Vite 프로덕션 빌드 · 3358ms
+PASS Python 전체 회귀 · 117257ms
+PASS 이전 스키마 업그레이드·왕복 · 7386ms
+PASS 원장 프로세스 재시작 · 19518ms
+PASS AI 승인 프로세스 재시작 · 규칙 대체 · 19269ms
+PASS 0.5 신규 업무 실제 재시작 · 27345ms
+PASS 저장 업무·반복 이체 재시작 · 24597ms
+PASS 기존 11개 은행 시연 · 16867ms
+PASS 소유권·문의 배정 · 13569ms
+PASS 은행 디자인·상담·반응형 · 11907ms
+PASS 반복 이체 · 11454ms
+PASS 복합 업무·양식 · 11561ms
+PASS 규칙·정산 정정 · 14250ms
+PASS 기업 복수 청구서·입금·업무 양식 · 17081ms
+PASS 가상 예금 가입·해지·만기 · 11569ms
+PASS 카드 업무 · 11174ms
+PASS 거래 필터·즐겨찾기 · 12096ms
+PASS 설정·알림·로그인 이력 · 11874ms
+PASS 응답 유실·재승인 복구 · 규칙 대체 · 9247ms
+PASS 거래 표시·소비 분류·맞춤 알림 · 8290ms
+PASS 일반 문의·첨부·배정 다운로드 · 9108ms
+PASS 문의 자료 보완 요청·제출 · 8381ms
+PASS 검토한 공유 전사 상담 근거 · 7608ms
+PASS 최대 길이 콘텐츠·문자 표시 · 6913ms
+PASS 금융 요약·계획 예측·복합 조회 · 8008ms
+PASS 실제 Ollama·임베딩·Qdrant 화면 · 12160ms
+PASS 실제 로컬 AI의 새 계좌·기업·카드 범위 · 13488ms
+PASS: 29개 검사 묶음 · 실제 로컬 AI 포함 · test-results/check-all-results.json

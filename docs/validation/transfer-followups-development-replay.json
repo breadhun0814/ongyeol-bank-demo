@@ -1,0 +1,117 @@
+{
+  "kind": "development replay after server changes",
+  "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "initialRecord": "test-results\\transfer-followups-development-first.json",
+  "cases": [
+    {
+      "text": "그중 4,000원 이상",
+      "expectedAmounts": [
+        7600
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        7600
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": null,
+        "min": 4000,
+        "max": null
+      },
+      "pass": true
+    },
+    {
+      "text": "그중 4천원 이상만 골라 줘",
+      "expectedAmounts": [
+        7600
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        7600
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": null,
+        "min": 4000,
+        "max": null
+      },
+      "pass": true
+    },
+    {
+      "text": "그 중 금액 7,000원 이상만",
+      "expectedAmounts": [
+        7600
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        7600
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": null,
+        "min": 7000,
+        "max": null
+      },
+      "pass": true
+    },
+    {
+      "text": "여기서 5,000원보다 적은 것만",
+      "expectedAmounts": [
+        3200
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        3200
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": null,
+        "min": null,
+        "max": 4999
+      },
+      "pass": true
+    },
+    {
+      "text": "수취인이 윤고요인 거래만",
+      "expectedAmounts": [
+        3200
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 1건",
+      "serverAmounts": [
+        3200
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": "윤고요",
+        "min": null,
+        "max": null
+      },
+      "pass": true
+    },
+    {
+      "text": "그중 금액 조건 해제",
+      "expectedAmounts": [
+        3200,
+        7600
+      ],
+      "serverMode": "rules",
+      "serverText": "이체 내역 2건",
+      "serverAmounts": [
+        3200,
+        7600
+      ],
+      "serverFilters": {
+        "month": "2026-11",
+        "recipient": null,
+        "min": null,
+        "max": null
+      },
+      "pass": true
+    }
+  ]
+}

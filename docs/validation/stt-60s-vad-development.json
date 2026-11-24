@@ -1,0 +1,104 @@
+{
+  "kind": "development replay; same prepared fixture",
+  "rows": [
+    {
+      "name": "700ms and no prior decoding",
+      "options": {
+        "vad_parameters": {
+          "min_silence_duration_ms": 700
+        },
+        "condition_on_previous_text": false
+      },
+      "elapsedSeconds": 23.821,
+      "segments": [
+        {
+          "start": 1.87,
+          "end": 7.57,
+          "text": "다리미 수직 간격은 15m, 공사는 2021년 8월에 마무리되었으며"
+        },
+        {
+          "start": 7.57,
+          "end": 11.53,
+          "text": "해당 다리의 통행금지은 2017년 3월까지 있다."
+        },
+        {
+          "start": 16.56,
+          "end": 22.16,
+          "text": "다리미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 22.16,
+          "end": 26.0,
+          "text": "해당 다리의 통행금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 30.9,
+          "end": 36.54,
+          "text": "다리미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 36.54,
+          "end": 40.64,
+          "text": "해당 다리의 통행�uding은 2017년 3월까지이다."
+        },
+        {
+          "start": 40.64,
+          "end": 55.34,
+          "text": "다름이 수직 간격은 15m 이며 공사는 2011년 8월에 마무리되었으며 해당 다리의 통행 금지는 2017년 3월까지이다."
+        }
+      ],
+      "offsetsWithNoContainedSegment": [
+        44.5
+      ]
+    },
+    {
+      "name": "700ms and word timestamps",
+      "options": {
+        "vad_parameters": {
+          "min_silence_duration_ms": 700
+        },
+        "word_timestamps": true,
+        "condition_on_previous_text": false
+      },
+      "elapsedSeconds": 23.1,
+      "segments": [
+        {
+          "start": 1.87,
+          "end": 7.21,
+          "text": "다리 미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 7.21,
+          "end": 11.15,
+          "text": "해당 다리의 통행 금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 16.48,
+          "end": 21.74,
+          "text": "다리 미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 21.74,
+          "end": 25.66,
+          "text": "해당 다리의 통행 금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 30.86,
+          "end": 36.22,
+          "text": "다리 미 수직 간격은 15m, 공사는 2011년 8월에 마무리되었으며"
+        },
+        {
+          "start": 36.22,
+          "end": 40.12,
+          "text": "해당 다리의 통행 금지는 2017년 3월까지이다."
+        },
+        {
+          "start": 44.82,
+          "end": 54.64,
+          "text": "다름이 수직 간격은 15m이며 공사는 2021년 8월에 마무리되었으며 해당 다리의 통행 금지는 2017년 3월까지이다."
+        }
+      ],
+      "offsetsWithNoContainedSegment": []
+    }
+  ]
+}

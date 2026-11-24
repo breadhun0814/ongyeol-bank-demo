@@ -34,6 +34,124 @@ def test_integer_interest_and_calendar_contract(bank):
     assert ok(bank, token, "statement", {"kind": "transactions"})["transfers"] == []
 
 
+def test_term_deposit_certificate_is_owned_read_only_and_reflects_payout(bank):
+    token, admin = login(bank), login(bank, "admin")
+    other = login(bank, "personal", "personal-2")
+    row = open_deposit(bank, token)
+    data = {"kind": "term-deposit", "depositId": row["id"]}
+    before = ok(bank, token, "state")
+    cert = ok(bank, token, "statement", data)
+    assert cert["principal"] == 1000000 and cert["contract"] == row["contract"]
+    assert cert["status"] == "운용 중" and cert["payout"] is None
+    assert cert["asOf"] == before["clockDate"]
+    assert post(bank, other, "statement", data).status_code == 404
+    assert post(bank, admin, "statement", data).status_code == 403
+    assert post(bank, token, "statement", {"kind": "term-deposit"}).status_code == 400
+    assert ok(bank, token, "state")["accountVersion"] == before["accountVersion"]
+    ok(bank, admin, "clock", {"days": row["days"]})
+    paid = ok(bank, token, "statement", data)
+    assert paid["status"] == "만기 지급" and paid["payout"]["interest"] == row["estimatedInterest"]
+    assert paid["principal"] == cert["principal"] and paid["revision"] > cert["revision"]
+
+
+def test_foreign_account_draft_keeps_owned_balances_and_ledger_unchanged(bank):
+    token, other, business = login(bank), login(bank, "personal", "personal-2"), login(bank, "business")
+    data = {"currency": "USD", "destination": "US", "amountMinor": 1050, "recipient": "가상 수취인", "purpose": "생활비"}
+    before = ok(bank, token, "state")
+    assert {row["currency"]: row["balanceMinor"] for row in before["foreignExchange"]["accounts"]}["USD"] == 125000
+    assert post(bank, token, "remittance-draft-create", {**data, "destination": "JP"}).status_code == 400
+    assert post(bank, token, "remittance-draft-create", {**data, "amountMinor": 10.5}).status_code == 422
+    assert post(bank, token, "remittance-draft-create", {**data, "amountMinor": 125001}).status_code == 409
+    assert post(bank, business, "remittance-draft-create", data).status_code == 403
+    draft = ok(bank, token, "remittance-draft-create", data, key="fx-draft-1")
+    assert ok(bank, token, "remittance-draft-create", data, key="fx-draft-1") == draft
+    assert draft["amountMinor"] == 1050 and draft["digits"] == 2 and draft["status"] == "시연용 초안"
+    assert ok(bank, token, "remittance-draft-get", {"id": draft["id"]}) == draft
+    assert post(bank, other, "remittance-draft-get", {"id": draft["id"]}).status_code == 404
+    assert ok(bank, other, "state")["foreignExchange"]["drafts"] == []
+    after = ok(bank, token, "state")
+    assert after["foreignExchange"]["drafts"] == [draft]
+    assert after["foreignExchange"]["accounts"] == before["foreignExchange"]["accounts"]
+    assert after["balance"] == before["balance"] and after["ledger"]["total"] == before["ledger"]["total"]
+
+
+def test_chat_remittance_draft_requires_owned_confirmation_and_preserves_balances(bank):
+    owner = login(bank)
+    other = login(bank, "personal", "personal-2")
+    before = ok(bank, owner, "state")
+    prompt = ok(bank, owner, "chat", {"text": "가상 해외송금 신청서 초안을 작성해 주세요"})
+    assert prompt["remittanceForm"] is True
+    unsupported = ok(bank, owner, "chat", {"text": "이정원에게 2만 원 해외 송금 보내줘"})
+    assert "proposal" not in unsupported and "가상 초안" in unsupported["text"]
+    data = {"currency": "JPY", "destination": "JP", "amountMinor": 400, "recipient": "가상 고객", "purpose": "학비"}
+    preview = ok(bank, owner, "remittance-draft-preview", data)
+    assert preview["digits"] == 0
+    assert post(bank, other, "remittance-draft-confirm", {"id": preview["id"]}).status_code == 409
+    assert ok(bank, owner, "state")["foreignExchange"]["drafts"] == []
+    draft = ok(bank, owner, "remittance-draft-confirm", {"id": preview["id"]})
+    assert ok(bank, owner, "remittance-draft-confirm", {"id": preview["id"]}) == draft
+    state = ok(bank, owner, "state")
+    assert state["foreignExchange"]["drafts"] == [draft]
+    assert state["foreignExchange"]["accounts"] == before["foreignExchange"]["accounts"]
+    assert state["ledger"]["total"] == before["ledger"]["total"]
+    assert len([m for m in state["messages"] if m.get("remittanceDraftId") == draft["id"]]) == 1
+    assert post(bank, other, "remittance-draft-get", {"id": draft["id"]}).status_code == 404
+
+
+def test_monthly_savings_month_end_skipped_payment_and_maturity_projection(bank):
+    token, admin, other = login(bank), login(bank, "admin"), login(bank, "personal", "personal-2")
+    with transaction(bank.app.state.engine) as session:
+        session.get(Meta, "clock").body = {"day": 0, "baseDate": "2026-01-31"}
+    plan = open_deposit(bank, token, 1000000, "DEMO-MONTHLY-3")
+    assert plan["maturityDate"] == "2026-04-30" and plan["principal"] == 1000000
+    assert plan["payments"] == [{"date": "2026-01-31", "amount": 1000000, "status": "납입 완료"}]
+    preview = ok(bank, token, "schedule-preview", {"recipient": "납입 전 예약", "amount": 1400000, "days": 59})
+    ok(bank, token, "schedule-confirm", {"id": preview["id"]})
+    forecast = ok(bank, token, "financial-summary", {"horizon": 90})["projection"]
+    debits = [entry for entry in forecast["events"] if entry["kind"] == "savings-installment"]
+    assert [(e["date"], e["projectedStatus"]) for e in debits] == [("2026-02-28", "실행 가능"), ("2026-03-31", "잔액 부족 예상")]
+    assert [e["kind"] for e in forecast["events"] if e["date"] == "2026-03-31"] == ["schedule", "savings-installment"]
+    ok(bank, admin, "clock", {"days": 90})
+    state = ok(bank, token, "state")
+    closed = state["savings"]["deposits"][0]
+    assert closed["principal"] == 2000000 and closed["payments"][-1]["status"] == "잔액 부족"
+    expected = interest(1000000, 280, 89) + interest(1000000, 280, 61)
+    assert closed["payout"]["interest"] == expected and closed["status"] == "만기 지급"
+    assert state["balance"] == forecast["projectedBalance"]
+    assert ok(bank, other, "state")["savings"]["deposits"] == []
+    assert ok(bank, token, "ledger-search", {"kind": "savings"})["total"] == 3
+    ok(bank, admin, "clock", {"days": 30})
+    assert ok(bank, token, "state")["balance"] == state["balance"]
+
+
+@pytest.mark.parametrize("skip_payment", [False, True])
+def test_completion_bonus_matches_maturity_projection_and_certificate(bank, skip_payment):
+    token, admin = login(bank), login(bank, "admin")
+    with transaction(bank.app.state.engine) as session:
+        session.get(Meta, "clock").body = {"day": 0, "baseDate": "2026-01-31"}
+    deposit = open_deposit(bank, token, 1000000, "DEMO-MONTHLY-3-COMPLETE")
+    early = ok(bank, token, "savings-close-preview", {"id": deposit["id"]})
+    assert early["appliedBps"] == 50
+    assert deposit["estimatedInterest"] > deposit["estimatedBaseInterest"]
+    if skip_payment:
+        preview = ok(bank, token, "schedule-preview", {"recipient": "가상 출금", "amount": 1400000, "days": 59})
+        ok(bank, token, "schedule-confirm", {"id": preview["id"]})
+    projection = ok(bank, token, "financial-summary", {"horizon": 90})["projection"]
+    maturity = next(item for item in projection["events"] if item["kind"] == "savings-maturity")
+    ok(bank, admin, "clock", {"days": 90})
+    state = ok(bank, token, "state")
+    closed = state["savings"]["deposits"][0]
+    expected_bps = 280 if skip_payment else 320
+    elapsed_dates = [89, 61] if skip_payment else [89, 61, 30]
+    expected_interest = sum(interest(1000000, expected_bps, days) for days in elapsed_dates)
+    assert closed["payout"]["appliedBps"] == expected_bps
+    assert closed["payout"]["interest"] == expected_interest
+    assert closed["payout"]["payout"] == maturity["amount"]
+    assert state["balance"] == projection["projectedBalance"]
+    certificate = ok(bank, token, "statement", {"kind": "term-deposit", "depositId": deposit["id"]})
+    assert certificate["payout"] == closed["payout"] and certificate["contract"]["completionBonusBps"] == 40
+
+
 def test_early_close_stale_clock_and_payment_snapshot(bank):
     token, admin = login(bank), login(bank, "admin")
     row = open_deposit(bank, token)
