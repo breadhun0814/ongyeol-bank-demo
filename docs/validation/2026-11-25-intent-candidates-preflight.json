@@ -1,0 +1,10 @@
+{
+  "status": "candidate-structure-and-overlap-check-passed",
+  "caseCount": 12,
+  "candidateSHA256": "5ada5b497c835686b08ed5a4066333f4a3ff12c550df90d15f4b03c143885b14",
+  "trainingSHA256": "fc29c0e0e58e5fd2ca528e022fd74f3b3001cf86dd40967cfb6890f75bef9bd7",
+  "humanReviewCompleted": false,
+  "independenceNotVerified": true,
+  "inferencePerformed": false,
+  "scoresCalculated": false
+}

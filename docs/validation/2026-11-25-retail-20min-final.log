@@ -1,0 +1,20 @@
+{"at":"2026-11-25T05:30:29.443Z","iterations":31,"requests":241,"expectedRejections":3}
+{"at":"2026-11-25T05:31:29.497Z","iterations":61,"requests":425,"expectedRejections":3}
+{"at":"2026-11-25T05:32:29.761Z","iterations":91,"requests":613,"expectedRejections":4}
+{"at":"2026-11-25T05:33:29.944Z","iterations":121,"requests":802,"expectedRejections":6}
+{"at":"2026-11-25T05:34:32.542Z","iterations":151,"requests":1008,"expectedRejections":7}
+{"at":"2026-11-25T05:35:32.726Z","iterations":182,"requests":1185,"expectedRejections":7}
+{"at":"2026-11-25T05:36:32.785Z","iterations":212,"requests":1374,"expectedRejections":9}
+{"at":"2026-11-25T05:37:32.930Z","iterations":242,"requests":1562,"expectedRejections":10}
+{"at":"2026-11-25T05:38:33.078Z","iterations":272,"requests":1746,"expectedRejections":10}
+{"at":"2026-11-25T05:39:34.419Z","iterations":302,"requests":1957,"expectedRejections":13}
+{"at":"2026-11-25T05:40:34.606Z","iterations":332,"requests":2129,"expectedRejections":13}
+{"at":"2026-11-25T05:41:34.807Z","iterations":362,"requests":2313,"expectedRejections":13}
+{"at":"2026-11-25T05:42:34.979Z","iterations":392,"requests":2501,"expectedRejections":14}
+{"at":"2026-11-25T05:43:35.245Z","iterations":422,"requests":2690,"expectedRejections":16}
+{"at":"2026-11-25T05:44:35.678Z","iterations":452,"requests":2896,"expectedRejections":17}
+{"at":"2026-11-25T05:45:35.812Z","iterations":482,"requests":3068,"expectedRejections":17}
+{"at":"2026-11-25T05:46:35.981Z","iterations":512,"requests":3257,"expectedRejections":19}
+{"at":"2026-11-25T05:47:36.090Z","iterations":542,"requests":3445,"expectedRejections":20}
+{"at":"2026-11-25T05:48:36.182Z","iterations":572,"requests":3629,"expectedRejections":20}
+PASS: 20분 합성 혼합 업무 · 3776요청 · 3회 재시작/복원 · C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\test-results\soak-retail-20min-final-2026-11-25.json

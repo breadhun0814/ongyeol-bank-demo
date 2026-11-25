@@ -1,0 +1,16 @@
+...........F..........                                                   [100%]
+================================== FAILURES ===================================
+__________ test_rules_product_context_compare_calculate_and_approval __________
+tests\test_products.py:108: in test_rules_product_context_compare_calculate_and_approval
+    assert len(detail['products'])==1 and '�ϳ�' in detail['text']
+E   AssertionError: assert (1 == 1 and '�ϳ�' in '�°� ���� ���� �� 6���� �� �⺻ �� 3.00% / ���� ���� �� �ְ� �� 3.30%\n�°� ���� ���� �� �� ���� 1,200,000�� �� �⺻ ���� 10,387�� �� ��� ���� �� ���� 11,425�� �� ��...ǰ���ݸ��� �°������� ���� �ÿ� �����Դϴ�. ���� ������ǰ�� �ƴϸ� ���ݡ�������� ������� �ʽ��ϴ�.\n��� ��ǰ���ݸ��� �°������� ���� �ÿ� �����Դϴ�. ���� ������ǰ�� �ƴϸ� ���ݡ�������� ������� �ʽ��ϴ�.')
+E    +  where 1 = len([{'annualBps': 300, 'completionBonusBps': 30, 'documentId': 'DEMO-MONTHLY-6-TRAVEL-v1', 'earlyBps': 50, ...}])
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_products.py::test_rules_product_context_compare_calculate_and_approval
+1 failed, 21 passed, 1 warning in 7.15s

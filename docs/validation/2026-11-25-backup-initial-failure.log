@@ -1,0 +1,19 @@
+F...................                                                     [100%]
+================================== FAILURES ===================================
+_ test_roundtrip_keeps_source_session_pending_approval_and_vectors_at_new_unicode_path _
+tests\test_runtime_backup.py:51: in test_roundtrip_keeps_source_session_pending_approval_and_vectors_at_new_unicode_path
+    assert not list(cache_path(destination, caches).rglob("*-wal"))
+E   AssertionError: assert not [WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/���� ĳ��/6d21faef9fe46fa1/checkpoints.sqlite-wal')]
+E    +  where [WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/���� ĳ��/6d21faef9fe46fa1/checkpoints.sqlite-wal')] = list(<map object at 0x000001E7584902E0>)
+E    +    where <map object at 0x000001E7584902E0> = rglob('*-wal')
+E    +      where rglob = WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/���� ĳ��/6d21faef9fe46fa1').rglob
+E    +        where WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/���� ĳ��/6d21faef9fe46fa1') = cache_path(WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/�� ��ǻ�� ����.sqlite'), WindowsPath('C:/Users/Student/AppData/Local/Temp/pytest-of-Student/pytest-128/test_roundtrip_keeps_source_se0/���� ĳ��'))
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_runtime_backup.py::test_roundtrip_keeps_source_session_pending_approval_and_vectors_at_new_unicode_path
+1 failed, 19 passed, 1 warning in 6.05s

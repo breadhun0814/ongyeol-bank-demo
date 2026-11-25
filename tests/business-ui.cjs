@@ -29,7 +29,10 @@ async function main(){
     assert.equal((await post('state')).invoices.find(i=>i.id==='INV-205').paid,2000);
     await click('정산 원본·정정 확인');await page.getByRole('heading',{name:'가상 정산 보고서',exact:true}).waitFor();assert.match(await page.locator('#main').innerText(),/INV-205/);
     mkdirSync('test-results',{recursive:true});await page.screenshot({path:'test-results/business-report-desktop.png',fullPage:true});
-    await click('정산 목록');await click('채팅 닫기');
+    await click('정산 목록');
+    // Overflow checks need a closed panel; its preceding state is not a precondition.
+    if(await page.getByRole('button',{name:'채팅 닫기',exact:true}).count())await click('채팅 닫기');
+    assert.equal(await page.locator('#chat .chat-panel').count(),0);
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'business overflow '+width);}
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/business-multi-mobile.png',fullPage:true});
     await click('청구서·입금 등록');await addDeposit('',300);await click('입금 대조');
@@ -94,8 +97,8 @@ async function main(){
     await click('입금 등록 미리보기');
     await page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true}).waitFor();
     const intake=page.locator('section').filter({has:page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true})});
-    assert.match(await intake.getByText('INV-207',{exact:true}).locator('..').innerText(),/500원/);
-    assert.match(await intake.getByText('INV-208',{exact:true}).locator('..').innerText(),/700원/);
+    assert.match(await intake.locator(':scope > .row').filter({has:page.getByText('INV-207',{exact:true})}).innerText(),/500원/);
+    assert.match(await intake.locator(':scope > .row').filter({has:page.getByText('INV-208',{exact:true})}).innerText(),/700원/);
     await click('등록 확정');
     await page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true}).waitFor({state:'hidden'});
     await click('입금 대조');
@@ -111,7 +114,7 @@ async function main(){
     await page.getByRole('heading',{name:'가상 정산 보고서',exact:true}).waitFor();
     await page.getByText('가상 송금 안내 원문',{exact:true}).click();
     await page.getByText(explicitAdvice,{exact:true}).waitFor();
-    await page.getByText('직접 입력한 배분 항목',{exact:true}).waitFor();
+    await page.getByText('검토한 배분 항목',{exact:true}).waitFor();
     await click('일괄 정산 보고서 보기');
     await page.getByRole('heading',{name:'가상 일괄 정산 보고서',exact:true}).waitFor();
     const receipt=page.locator('.receipt');

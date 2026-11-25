@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-25T00:36:26.417520+00:00",
+  "baseCommit": "47d0226d3d3d33449f3f40eeafaab644e8dba8b1",
+  "branch": "codex/continuation-2026-11-25",
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "node": "v24.22.3",
+  "pnpm": "11.25.0; frozen lockfile, existing offline store",
+  "ollama": {
+    "version": "0.40.17",
+    "models": [
+      {
+        "name": "qwen3-embedding:0.6b",
+        "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+      },
+      {
+        "name": "qwen3:4b",
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+      }
+    ]
+  },
+  "pythonTestsPassed": 237,
+  "testWarnings": 1,
+  "integrationGroupsPassed": 30,
+  "actualAppLocalAI": true,
+  "newModelDownloaded": false,
+  "newTrainingPerformed": false,
+  "independentHumanReviewPerformed": false,
+  "realIntentLoRAComparisonPerformed": false,
+  "realSTTRerunPerformed": false,
+  "originalDatabaseSHA256Preserved": true,
+  "validationStartingInputsUnchanged": true,
+  "githubUploaded": false,
+  "externalDeploymentPerformed": false
+}

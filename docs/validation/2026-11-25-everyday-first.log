@@ -1,0 +1,93 @@
+........FFFFFFF.F.F...                                                   [100%]
+================================== FAILURES ===================================
+______ test_payment_uses_selected_account_and_preserves_receipt_snapshot ______
+tests\test_everyday_finance.py:37: in test_payment_uses_selected_account_and_preserves_receipt_snapshot
+    receipt=ok(bank,token,'bill-pay-confirm',{'id':p['id']})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"�̸����⸦ �ٽ� ������ �ּ���."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+__________ test_scheduled_payment_projection_success_and_close_guard __________
+tests\test_everyday_finance.py:56: in test_scheduled_payment_projection_success_and_close_guard
+    approve(bank,token,'bill-pay',{'id':bill['id'],'accountId':extra['id'],'scheduledDate':due})
+tests\test_checking.py:10: in approve
+    result = ok(client, token, operation+'-confirm', {'id':preview['id']})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"�̸����⸦ �ٽ� ������ �ּ���."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+_ test_failed_scheduled_bill_has_no_debit_or_automatic_retry_then_explicit_retry _
+tests\test_everyday_finance.py:77: in test_failed_scheduled_bill_has_no_debit_or_automatic_retry_then_explicit_retry
+    approve(bank,token,'bill-pay',{'id':bill['id'],'accountId':extra['id'],'scheduledDate':due})
+tests\test_checking.py:10: in approve
+    result = ok(client, token, operation+'-confirm', {'id':preview['id']})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"�̸����⸦ �ٽ� ������ �ּ���."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+_______ test_bill_cancel_stale_preview_date_validation_and_owner_scope ________
+tests\test_everyday_finance.py:95: in test_bill_cancel_stale_preview_date_validation_and_owner_scope
+    approve(bank,token,'bill-pay',{'id':bill['id'],'accountId':MAIN,'scheduledDate':tomorrow})
+tests\test_checking.py:10: in approve
+    result = ok(client, token, operation+'-confirm', {'id':preview['id']})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"�̸����⸦ �ٽ� ������ �ּ���."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+______ test_two_payment_previews_and_concurrent_confirm_only_debit_once _______
+tests\test_everyday_finance.py:109: in test_two_payment_previews_and_concurrent_confirm_only_debit_once
+    assert sorted(r.status_code for r in responses)==[200,409]
+E   assert [409, 409] == [200, 409]
+E     
+E     At index 0 diff: 409 != 200
+E     Use -v to get more diff
+_________ test_goal_cash_is_separate_conserved_achieved_and_returned __________
+tests\test_everyday_finance.py:120: in test_goal_cash_is_separate_conserved_achieved_and_returned
+    done=ok(bank,token,'goal-move-confirm',{'id':p['id']})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"�̸����⸦ �ٽ� ������ �ּ���."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+_ test_goal_edit_revisions_concurrent_funding_and_suggestions_are_not_autodebits _
+tests\test_everyday_finance.py:143: in test_goal_edit_revisions_concurrent_funding_and_suggestions_are_not_autodebits
+    assert sorted(r.status_code for r in responses)==[200,409]
+E   assert [409, 409] == [200, 409]
+E     
+E     At index 0 diff: 409 != 200
+E     Use -v to get more diff
+_ test_maturity_reminders_crossed_dates_once_even_large_jump_and_preserve_payment _
+tests\test_everyday_finance.py:180: in test_maturity_reminders_crossed_dates_once_even_large_jump_and_preserve_payment
+    assert state['savings']['deposits'][0]['status']=='���� ���� �Ϸ�'
+E   AssertionError: assert '���� ����' == '���� ���� �Ϸ�'
+E     
+E     - ���� ���� �Ϸ�
+E     ?      ---
+E     + ���� ����
+______ test_closed_contracts_have_no_upcoming_alerts_and_strict_settings ______
+tests\test_everyday_finance.py:213: in test_closed_contracts_have_no_upcoming_alerts_and_strict_settings
+    assert post(bank,token,'maturity-settings',{'enabled':True,'leadDays':[True]}).status_code==422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = post(<starlette.testclient.TestClient object at 0x0000026C07B3EF10>, 'OgxKkRH5bPFsw27DxXHvvD0T3_stu9l9aneflpay_So', 'maturity-settings', {'enabled': True, 'leadDays': [True]})
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_everyday_finance.py::test_payment_uses_selected_account_and_preserves_receipt_snapshot
+FAILED tests/test_everyday_finance.py::test_scheduled_payment_projection_success_and_close_guard
+FAILED tests/test_everyday_finance.py::test_failed_scheduled_bill_has_no_debit_or_automatic_retry_then_explicit_retry
+FAILED tests/test_everyday_finance.py::test_bill_cancel_stale_preview_date_validation_and_owner_scope
+FAILED tests/test_everyday_finance.py::test_two_payment_previews_and_concurrent_confirm_only_debit_once
+FAILED tests/test_everyday_finance.py::test_goal_cash_is_separate_conserved_achieved_and_returned
+FAILED tests/test_everyday_finance.py::test_goal_edit_revisions_concurrent_funding_and_suggestions_are_not_autodebits
+FAILED tests/test_everyday_finance.py::test_maturity_reminders_crossed_dates_once_even_large_jump_and_preserve_payment
+FAILED tests/test_everyday_finance.py::test_closed_contracts_have_no_upcoming_alerts_and_strict_settings
+9 failed, 13 passed, 1 warning in 8.83s

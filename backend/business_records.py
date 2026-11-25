@@ -67,21 +67,10 @@ def parse_remittance_advice(text, deposit_amount):
 
 
 def advice_candidates(text):
-    """Suggest only explicit invoice-to-won pairs from the same line."""
-    candidates = []
-    for line in text.splitlines():
-        references = list(ADVICE_REFERENCE.finditer(line))
-        if references and re.search(r"각각|취소|제외|빼고|말고|않|경우|이면|되면|[0-9][ \t]*만[ \t]*원", line):
-            return []
-        for index, reference in enumerate(references):
-            end = references[index + 1].start() if index + 1 < len(references) else len(line)
-            amounts = list(ADVICE_WON.finditer(line, reference.end(), end))
-            if len(amounts) != 1:
-                return []
-            candidates.append({"invoiceId": reference["invoice"], "amount": int(amounts[0]["amount"].replace(",", ""))})
-    if not 2 <= len(candidates) <= 10 or len({item["invoiceId"] for item in candidates}) != len(candidates):
-        return []
-    return candidates
+    """Keep the existing response shape while sharing explicit-source validation."""
+    from .advice_analysis import analyze
+    result = analyze(text)
+    return [{"invoiceId": row["invoiceId"], "amount": row["amount"]} for row in result["suggestions"]] if result["canApply"] else []
 
 
 def advice_mail_body(encoded):
@@ -118,6 +107,8 @@ def advice_basis(bank, deposit):
     basis = {"depositId": deposit.id, "text": text, "targets": targets, "payer": deposit.body["payer"]}
     if reviewed_lines:
         basis["reviewedAdviceLines"] = reviewed_lines
+    if deposit.body.get("adviceReview"):
+        basis["adviceReview"] = deposit.body["adviceReview"]
     return basis
 
 
@@ -272,6 +263,13 @@ def route(bank, path, data):
             data = {**data, "adviceTargets": parse_remittance_advice(reviewed_lines or source, data["amount"])}
         if reviewed_lines:
             data = {**data, "reviewedAdviceLines": reviewed_lines}
+        if data.get("adviceSourceSHA256"):
+            from .advice_analysis import bind_review
+            require(source and reviewed_lines, "원문과 검토한 배분 항목을 함께 입력해 주세요.")
+            try:
+                data = {**data, "adviceReview": bind_review(source, data["adviceTargets"], data["adviceSourceSHA256"])}
+            except ValueError as error:
+                require(False, str(error))
     return bank.preview(path, {**data, "orgVersion": bank.org().version})
 
 
@@ -286,6 +284,8 @@ def confirm(bank, path, data):
                       body={"payer": data["payer"], "invoice": data["invoice"], "receivedDate": data["receivedDate"], "createdAt": stamp(), "by": bank.user.id,
                             **{field: data[field] for field in ("remittanceAdvice", "reviewedAdviceLines")
                                if data.get(field) and data[field].strip()}})
+        if data.get("adviceReview"):
+            row.body = {**row.body, "adviceReview": data["adviceReview"]}
     bank.s.add(row)
     bank.org().version += 1
     return {"id": row.id, "amount": row.amount, **row.body}

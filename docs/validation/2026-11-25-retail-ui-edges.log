@@ -1,0 +1,1 @@
+{"passed":true,"scope":"Synthetic owned browser; stale notification injection and native HTML input validity; not proof of the earlier intermittent failure cause","desktopPanelPreservedAfterStaleMobileEvent":true,"nativeInvoicePatternRejectsInvalidAndAcceptsValid":true}

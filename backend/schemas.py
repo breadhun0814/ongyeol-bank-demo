@@ -21,13 +21,25 @@ class Login(Input):
     username: Identifier | None = None
 
 
-class TransferInput(Input):
+class TransferFields(Input):
     recipient: Name
     amount: Money
 
 
-class ScheduleInput(TransferInput):
+class ScheduleInput(TransferFields):
     days: Days
+
+
+class TransferInput(TransferFields):
+    sourceAccountId: Identifier | None = None
+    memo: Annotated[str, Field(strict=True, max_length=40)] = ""
+    senderName: Annotated[str, Field(strict=True, max_length=20)] = ""
+    payeeId: Identifier | None = None
+
+
+class TransferLimitInput(Input):
+    perTransfer: Money
+    daily: Money
 
 
 class IdInput(Input):
@@ -54,6 +66,7 @@ class RemittanceDraftInput(Input):
 
 
 class RecurringInput(TransferInput):
+    sourceAccountId: None = None
     unit: Literal["day", "week", "month"]
     interval: Annotated[StrictInt, Field(ge=1, le=12)]
     firstDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
@@ -209,9 +222,16 @@ class TicketInput(Input):
 
 
 class StatementInput(Input):
+    accountId: Identifier | None = None
     kind: Literal["balance", "transactions", "term-deposit"]
     month: Annotated[str, Field(pattern=r"^(?:\d{4}-(?:0[1-9]|1[0-2]))?$")] = ""
     depositId: Identifier | None = None
+
+    @model_validator(mode='after')
+    def checking_scope(self):
+        if self.kind=='term-deposit' and self.accountId is not None:
+            raise ValueError('Term deposit certificates use depositId.')
+        return self
 
 
 class ReplyInput(IdInput):
@@ -250,10 +270,50 @@ class SavingsOpenInput(Input):
     amount: Money
 
 
+class ProductIdInput(Input):
+    productId: Identifier
+
+
+class ProductCatalogInput(Input):
+    query: Annotated[str, Field(strict=True, max_length=80)] = ""
+    kind: Literal["all", "deposit", "installment"] = "all"
+    months: Annotated[StrictInt, Field(ge=1, le=24)] | None = None
+    goal: Literal["목돈", "단기", "장기", "여행", "습관"] | None = None
+    amount: Money | None = None
+    sort: Literal["recommended", "rate", "base-rate", "term"] = "recommended"
+    benefit: Literal["all", "none", "bonus"] = "all"
+    favoritesOnly: StrictBool = False
+
+
+class ProductCompareInput(Input):
+    productIds: list[Identifier] = Field(min_length=2, max_length=3)
+    amount: Money | None = None
+
+
+class ProductCalculateInput(SavingsOpenInput):
+    earlyDays: Annotated[StrictInt, Field(ge=0, le=800)] | None = None
+
+
+class ProductFavoriteInput(ProductIdInput):
+    saved: StrictBool
+
+
+class SavingsNicknameInput(Input):
+    id: Identifier
+    revision: Annotated[StrictInt, Field(ge=1)]
+    nickname: Annotated[str, Field(strict=True, max_length=40)]
+
+
 class CardPaymentInput(Input):
     merchant: Name
     amount: Money
     category: Literal["food", "transport", "shopping", "living", "other"]
+
+
+class CardBenefitInput(Input):
+    amount: Money
+    category: Literal["food", "transport", "shopping", "living", "other"]
+    productId: Identifier | None = None
 
 
 class CardReissueInput(Input):
@@ -263,15 +323,24 @@ class CardReissueInput(Input):
 class PayeeInput(Input):
     name: Name
     alias: Annotated[str, Field(strict=True, max_length=40)] = ""
+    bankName: Annotated[str, Field(strict=True, max_length=40)] = ""
+    accountNumber: Annotated[str, Field(strict=True, max_length=40)] = ""
+    memo: Annotated[str, Field(strict=True, max_length=40)] = ""
+
+
+class PayeeUpdateInput(PayeeInput):
+    id: Identifier
+    revision: Annotated[StrictInt, Field(ge=1)]
 
 
 class LedgerInput(Input):
+    accountId: Identifier | None = None
     fromDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None = None
     toDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None = None
     minAmount: Annotated[StrictInt, Field(ge=0, le=100000000)] | None = None
     maxAmount: Annotated[StrictInt, Field(ge=0, le=100000000)] | None = None
     name: Annotated[str, Field(strict=True, max_length=40)] = ""
-    kind: Literal["all", "transfer", "card", "savings"] = "all"
+    kind: Literal["all", "transfer", "card", "savings", "own", "bill", "goal"] = "all"
     direction: Literal["all", "debit", "credit"] = "all"
     offset: Annotated[StrictInt, Field(ge=0, le=100000)] = 0
     version: Annotated[StrictInt, Field(gt=0)] | None = None
@@ -350,6 +419,7 @@ class DepositInput(Input):
     receivedDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
     remittanceAdvice: Annotated[str, Field(strict=True, max_length=1200)] = ""
     reviewedAdviceLines: Annotated[str, Field(strict=True, max_length=1200)] = ""
+    adviceSourceSHA256: Annotated[str, Field(strict=True, pattern=r"^(?:[a-f0-9]{64})?$")] = ""
 
 
 class AIChatInput(ChatInput):
@@ -367,6 +437,14 @@ class AIRetryInput(Input):
 
 
 INPUTS = {
+    "account-overview": Empty, "transfer-limit-preview": TransferLimitInput, "transfer-limit-confirm": IdInput,
+    "payee-update": PayeeUpdateInput,
+    "card-products": Empty, "card-benefit-quote": CardBenefitInput,
+    "card-product-preview": ProductIdInput, "card-product-confirm": IdInput,
+    "savings-account-detail": IdInput, "savings-nickname-update": SavingsNicknameInput,
+    "product-catalog": ProductCatalogInput, "product-detail": ProductIdInput,
+    "product-compare": ProductCompareInput, "product-calculate": ProductCalculateInput,
+    "product-favorite": ProductFavoriteInput,
     "transfer-query": TransferQueryInput,
     "ai-ticket-draft": ReplyDraftInput,
     "stt-list": Empty, "stt-create": AudioTranscriptInput, "stt-audio": IdInput, "stt-retry": IdInput, "stt-ticket-audio": IdInput,
@@ -381,6 +459,7 @@ INPUTS = {
     "invoice-preview": InvoiceInput, "invoice-confirm": IdInput,
     "deposit-preview": DepositInput, "deposit-confirm": IdInput,
     "advice-candidates": AdviceCandidatesInput,
+    "advice-analyze": AdviceCandidatesInput,
     "advice-mail": AdviceMailInput,
     "financial-summary": FinancialSummaryInput,
     "preferences-update": PreferenceInput, "notifications-read": NoticeReadInput, "notifications-read-all": Empty, "login-history": Empty,
@@ -413,3 +492,6 @@ INPUTS = {
     "ai-status": Empty, "ai-list": Empty, "ai-evaluation": Empty, "ai-chat": AIChatInput,
     "ai-resume": AIResumeInput, "ai-retry": AIRetryInput,
 }
+
+from .everyday_schemas import INPUTS as EVERYDAY_INPUTS, CONFIRMS as EVERYDAY_CONFIRMS, READ_ONLY as EVERYDAY_READ_ONLY
+INPUTS.update(EVERYDAY_INPUTS)

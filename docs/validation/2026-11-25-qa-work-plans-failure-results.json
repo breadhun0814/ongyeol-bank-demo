@@ -1,0 +1,153 @@
+{
+  "startedAt": "2026-11-25T02:21:09.398Z",
+  "localAIRequested": true,
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "id": "javascript",
+      "label": "JavaScript 문법",
+      "status": "passed",
+      "elapsedMs": 55,
+      "exitCode": 0,
+      "log": "test-results/check-javascript.log"
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript 검사",
+      "status": "passed",
+      "elapsedMs": 1271,
+      "exitCode": 0,
+      "log": "test-results/check-typescript.log"
+    },
+    {
+      "id": "build",
+      "label": "Vite 프로덕션 빌드",
+      "status": "passed",
+      "elapsedMs": 992,
+      "exitCode": 0,
+      "log": "test-results/check-build.log"
+    },
+    {
+      "id": "launchers",
+      "label": "Windows 로컬 AI 실행기·명시 다운로드",
+      "status": "passed",
+      "elapsedMs": 2420,
+      "exitCode": 0,
+      "log": "test-results/check-launchers.log"
+    },
+    {
+      "id": "python",
+      "label": "Python 전체 회귀",
+      "status": "passed",
+      "elapsedMs": 120927,
+      "exitCode": 0,
+      "log": "test-results/check-python.log"
+    },
+    {
+      "id": "migrations",
+      "label": "이전 스키마 업그레이드·왕복",
+      "status": "passed",
+      "elapsedMs": 4993,
+      "exitCode": 0,
+      "log": "test-results/check-migrations.log"
+    },
+    {
+      "id": "restart",
+      "label": "원장 프로세스 재시작",
+      "status": "passed",
+      "elapsedMs": 9210,
+      "exitCode": 0,
+      "log": "test-results/check-restart.log"
+    },
+    {
+      "id": "ai-restart",
+      "label": "AI 승인 프로세스 재시작 · 규칙 대체",
+      "status": "passed",
+      "elapsedMs": 9792,
+      "exitCode": 0,
+      "log": "test-results/check-ai-restart.log"
+    },
+    {
+      "id": "extended-restart",
+      "label": "0.5 신규 업무 실제 재시작",
+      "status": "passed",
+      "elapsedMs": 9151,
+      "exitCode": 0,
+      "log": "test-results/check-extended-restart.log"
+    },
+    {
+      "id": "work-restart",
+      "label": "저장 업무·반복 이체 재시작",
+      "status": "passed",
+      "elapsedMs": 9609,
+      "exitCode": 0,
+      "log": "test-results/check-work-restart.log"
+    },
+    {
+      "id": "runtime-backup",
+      "label": "오프라인 백업·새 경로 복원·승인·첨부",
+      "status": "passed",
+      "elapsedMs": 16636,
+      "exitCode": 0,
+      "log": "test-results/check-runtime-backup.log"
+    },
+    {
+      "id": "smoke",
+      "label": "기존 11개 은행 시연",
+      "status": "passed",
+      "elapsedMs": 17512,
+      "exitCode": 0,
+      "log": "test-results/check-smoke.log"
+    },
+    {
+      "id": "ownership",
+      "label": "소유권·문의 배정",
+      "status": "passed",
+      "elapsedMs": 13039,
+      "exitCode": 0,
+      "log": "test-results/check-ownership.log"
+    },
+    {
+      "id": "design",
+      "label": "은행 디자인·상담·반응형",
+      "status": "passed",
+      "elapsedMs": 10970,
+      "exitCode": 0,
+      "log": "test-results/check-design.log"
+    },
+    {
+      "id": "recurring",
+      "label": "반복 이체",
+      "status": "passed",
+      "elapsedMs": 10089,
+      "exitCode": 0,
+      "log": "test-results/check-recurring.log"
+    },
+    {
+      "id": "chat-drafts",
+      "label": "상담 작성문·은행 입력 유지·계정 분리",
+      "status": "passed",
+      "elapsedMs": 98458,
+      "exitCode": 0,
+      "log": "test-results/check-chat-drafts.log"
+    },
+    {
+      "id": "print",
+      "label": "보고서 원문·인쇄 PDF·미확정 입력 제외",
+      "status": "passed",
+      "elapsedMs": 9897,
+      "exitCode": 0,
+      "log": "test-results/check-print.log"
+    },
+    {
+      "id": "work-plans",
+      "label": "복합 업무·양식",
+      "status": "failed",
+      "elapsedMs": 36913,
+      "exitCode": 1,
+      "log": "test-results/check-work-plans.log"
+    }
+  ],
+  "finishedAt": "2026-11-25T02:27:31.395Z",
+  "passed": false
+}

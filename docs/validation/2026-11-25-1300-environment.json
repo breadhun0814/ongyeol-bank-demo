@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-11-25T03:46:48.911734+00:00",
+  "baseCommit": "47d0226d3d3d33449f3f40eeafaab644e8dba8b1",
+  "branch": "codex/continuation-2026-11-25",
+  "python": "3.13.15",
+  "node": "v24.22.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "ollama": {
+    "version": "0.40.17",
+    "models": [
+      {
+        "name": "qwen3-embedding:0.6b",
+        "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+      },
+      {
+        "name": "qwen3:4b",
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+      }
+    ]
+  },
+  "pythonTestsPassed": 301,
+  "groupsPassed": 35,
+  "warnings": 1,
+  "actualAppLocalAI": true,
+  "earlierSyntheticSoakMinutes": 90,
+  "earlierSoakRequests": 16200,
+  "finalSyntheticSoakMinutes": 30,
+  "finalSoakRequests": 5437,
+  "finalSoakAdviceParserVersion": "explicit-remittance-v1.1",
+  "soakScope": "same Windows PC; synthetic isolated runtime; rules fallback; not production load or model accuracy",
+  "soakStartingFingerprint": {
+    "fileCount": 187,
+    "sha256": "326767e472972c3fe2b5ce92a81128d46dcb4516e0eb8701e73e690f370815f2"
+  },
+  "humanReviewPerformed": false,
+  "realIntentLoRAComparisonPerformed": false,
+  "realSTTRerunPerformed": false,
+  "newModelDownloaded": false,
+  "newTrainingPerformed": false,
+  "originalDatabasePreserved": true,
+  "githubUploaded": false,
+  "externalDeploymentPerformed": false
+}

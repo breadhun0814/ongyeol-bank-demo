@@ -10,12 +10,19 @@ from .recurring import base_date, clock_date, occurrence_date
 PRODUCTS = [
     {"id": "DEMO-FIXED-6", "version": 1, "name": "온결 차곡 예금", "months": 6, "annualBps": 300, "earlyBps": 50, "minimum": 10000, "maximum": 10000000},
     {"id": "DEMO-FIXED-12", "version": 1, "name": "온결 한해 예금", "months": 12, "annualBps": 340, "earlyBps": 50, "minimum": 10000, "maximum": 10000000},
+    {"id": "DEMO-FIXED-1", "version": 1, "name": "온결 한달 쉼표 예금", "months": 1, "annualBps": 230, "earlyBps": 30, "minimum": 10000, "maximum": 5000000},
+    {"id": "DEMO-FIXED-3", "version": 1, "name": "온결 짧은 여유 예금", "months": 3, "annualBps": 270, "earlyBps": 40, "minimum": 10000, "maximum": 10000000},
+    {"id": "DEMO-FIXED-24", "version": 1, "name": "온결 내일 준비 예금", "months": 24, "annualBps": 360, "earlyBps": 50, "minimum": 100000, "maximum": 10000000},
 ]
 INSTALLMENT_PRODUCTS = [
     {"id": "DEMO-MONTHLY-3", "kind": "installment", "version": 1, "name": "온결 석달 적금", "months": 3, "annualBps": 280, "earlyBps": 50, "minimum": 10000, "maximum": 1000000},
     {"id": "DEMO-MONTHLY-6", "kind": "installment", "version": 1, "name": "온결 반년 적금", "months": 6, "annualBps": 320, "earlyBps": 50, "minimum": 10000, "maximum": 1000000},
     {"id": "DEMO-MONTHLY-3-COMPLETE", "kind": "installment", "version": 1, "name": "온결 완납 적금", "months": 3,
      "annualBps": 280, "completionBonusBps": 40, "earlyBps": 50, "minimum": 10000, "maximum": 1000000},
+    {"id": "DEMO-MONTHLY-6-TRAVEL", "kind": "installment", "version": 1, "name": "온결 여행 적금", "months": 6, "annualBps": 300, "completionBonusBps": 30, "earlyBps": 50, "minimum": 10000, "maximum": 500000},
+    {"id": "DEMO-MONTHLY-12-START", "kind": "installment", "version": 1, "name": "온결 첫걸음 적금", "months": 12, "annualBps": 330, "completionBonusBps": 20, "earlyBps": 50, "minimum": 1000, "maximum": 300000},
+    {"id": "DEMO-MONTHLY-12-GOAL", "kind": "installment", "version": 1, "name": "온결 목표 적금", "months": 12, "annualBps": 350, "earlyBps": 50, "minimum": 10000, "maximum": 1000000},
+    {"id": "DEMO-MONTHLY-24", "kind": "installment", "version": 1, "name": "온결 든든 미래 적금", "months": 24, "annualBps": 370, "completionBonusBps": 30, "earlyBps": 50, "minimum": 10000, "maximum": 1000000},
 ]
 CONVENTION = "가상 상품·시연 금리. 단리, 실제 경과일/365, 원 미만 버림. 세금·수수료 없이 계산합니다. 모의 만기일에 입출금계좌로 자동 지급합니다."
 INSTALLMENT_CONVENTION = "시연 적금. 첫 납입은 가입 시, 이후 가입일 기준 매달 실행합니다. 잔액 부족 회차는 건너뛰며, 이자는 납입 건별 실제 경과일/365 단리, 원 미만 버림으로 계산합니다."
@@ -60,6 +67,9 @@ def state(bank):
 
 def balance_answer(bank, text):
     import re
+    from .checking import listing as checking_list
+    from .goals import listing as goal_list
+    checking_data, goal_data = checking_list(bank), goal_list(bank)
     data = state(bank)
     active = [row for row in data["deposits"] if row["status"] == "운용 중"]
     checking, installment = "입출금" in text, "적금" in text
@@ -76,8 +86,17 @@ def balance_answer(bank, text):
         scoped = [row for row in active if not (deposit or installment) or (installment and "payments" in row or deposit and "payments" not in row)]
         amount = sum(row["principal"] for row in scoped)
         label = "적금" if installment and not deposit else "예·적금" if any("payments" in row for row in scoped) else "예금"
+        if len(checking_data['accounts'])>1 or goal_data['heldTotal']:
+            include_goals=not (checking or deposit or installment)
+            held=goal_data['heldTotal'] if include_goals else 0
+            return {'text':'현재 전체 입출금 잔액 '+won(checking_data['totalBalance'])+', 운용 중인 가상 '+label+' 원금 '+won(amount)+
+                    (', 목표저축 보관액 '+won(held) if include_goals else ' · 목표저축 보관액 제외')+', 합계 '+won(checking_data['totalBalance']+amount+held)+'입니다. 예상 이자·외화는 포함하지 않습니다.',
+                    'evidence':bank.evidence([*[r['id'] for r in checking_data['accounts']],*[r['id'] for r in scoped]],'로그인 고객 · 원화 자산 원금 범위')}
         return {"text": "현재 입출금 "+won(bank.account().balance)+", 운용 중인 가상 "+label+" 원금 "+won(amount)+", 합계 "+won(bank.account().balance+amount)+"입니다. 예상 이자는 포함하지 않습니다. 외화 잔액은 별도로 조회할 수 있습니다.",
                 "evidence": bank.evidence(["DEMO-CHECKING", *[row["id"] for row in scoped]], "로그인 고객 · 입출금 잔액과 운용 중인 "+label+" 원금 합계")}
+    if len(checking_data['accounts'])>1 or goal_data['heldTotal']:
+        return {'text':'현재 전체 입출금 잔액은 '+won(checking_data['totalBalance'])+'입니다.\n'+'\n'.join(r['name']+' · '+won(r['balance']) for r in checking_data['accounts'] if r['status']=='사용 중')+'\n목표저축 보관액과 예적금 원금은 입출금 잔액에 포함하지 않습니다.',
+                'evidence':bank.evidence([r['id'] for r in checking_data['accounts']],'로그인 고객 · 전체 입출금 잔액')}
     return {"text": "현재 로그인한 고객의 가상 원화 잔액은 "+won(bank.account().balance)+"입니다.",
             "evidence": bank.evidence(["DEMO-CHECKING"], "로그인 고객 · 온결 입출금 · 조회 시점 잔액")}
 

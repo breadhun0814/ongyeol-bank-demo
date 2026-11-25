@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "realCandidatesUnreviewed": 12,
+  "realCandidateHumanLabelsRemainNull": true,
+  "syntheticRoundtripOnly": true,
+  "humanReviewPerformed": false,
+  "equivalentPriorKeyOrderAccepted": true,
+  "changedPriorRejected": true,
+  "pythonPreflightInteroperable": true,
+  "inferencePerformed": false,
+  "scoresCalculated": false,
+  "noHTTPRequests": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ]
+}

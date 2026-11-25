@@ -1,0 +1,24 @@
+..F........F                                                             [100%]
+================================== FAILURES ===================================
+____ test_month_cap_not_reset_by_switch_and_cancel_restores_original_usage ____
+tests\test_card_products.py:64: in test_month_cap_not_reset_by_switch_and_cancel_restores_original_usage
+    limit=ok(bank,token,'card-limit-preview',{'dailyLimit':1000000})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"현재 한도와 같습니다."}
+E   assert 400 == 200
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+_ test_ambiguous_or_conditional_card_change_does_not_approve[\uc628\uacb0 \ubb34\ube0c \uccb4\ud06c\ub85c \ubc14\uafd4\uc918 \ub3c8\uc774 \uc788\uc73c\uba74] _
+tests\test_card_products.py:125: in test_ambiguous_or_conditional_card_change_does_not_approve
+    assert 'proposal' not in result
+E   AssertionError: assert 'proposal' not in {'at': '2026-11-25T04:45:19.839Z', 'id': '02a9f8b2-6932-418d-9932-aa31aec8298f', 'proposal': {'accountVersion': 1, 'ca... 상품입니다. 신용·실물 카드 발급이나 외부 결제는 하지 않습니다. 할인은 승인 시 즉시 반영하며 취소 시 실제 출금액만 돌려줍니다.', ...}, 'proposalKind': 'card-product', ...}
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_card_products.py::test_month_cap_not_reset_by_switch_and_cancel_restores_original_usage
+FAILED tests/test_card_products.py::test_ambiguous_or_conditional_card_change_does_not_approve[\uc628\uacb0 \ubb34\ube0c \uccb4\ud06c\ub85c \ubc14\uafd4\uc918 \ub3c8\uc774 \uc788\uc73c\uba74]
+2 failed, 10 passed, 1 warning in 5.03s

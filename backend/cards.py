@@ -19,10 +19,12 @@ def spent(bank, owner=None):
 
 
 def info(bank, owner=None):
+    from .card_products import summary
     card = profile(bank, owner)
     used = spent(bank, owner)
     return {"dailyLimit": card.daily_limit, "revision": card.revision, **card.body, "todaySpent": used,
-            "todayRemaining": max(0, card.daily_limit-used), "clockDate": clock_date(bank).isoformat(), "locked": bank.account(owner).locked}
+            "todayRemaining": max(0, card.daily_limit-used), "clockDate": clock_date(bank).isoformat(), "locked": bank.account(owner).locked,
+            "benefits": summary(bank,owner)}
 
 
 def state(bank):
@@ -53,14 +55,17 @@ def route(bank, path, data):
     card, account = profile(bank, owner), bank.account(owner)
     snapshot = {"owner": owner, "cardRevision": card.revision, "accountVersion": account.version}
     if path == "card-payment-preview":
+        from .card_products import quote
+        benefit = quote(bank,data['amount'],data['category'])
         require(not account.locked and not card.body["lost"], "잠금 또는 분실 상태에서는 가상 결제를 승인할 수 없습니다.", 409)
-        require(data["amount"] <= account.balance, "가상 잔액이 부족합니다.", 409)
+        require(benefit['netAmount'] <= account.balance, "가상 잔액이 부족합니다.", 409)
         require(spent(bank) + data["amount"] <= card.daily_limit, "모의 날짜의 남은 카드 한도가 부족합니다.", 409)
-        return bank.preview(path, {**data, **snapshot, "day": bank.day(), "balance": account.balance,
+        return bank.preview(path, {**data, **snapshot, **benefit, "day": bank.day(), "balance": account.balance,
                                  "remainingLimit": card.daily_limit-spent(bank)-data["amount"]})
     if path == "card-cancel-preview":
         row = payment(bank, data["id"])
-        return bank.preview(path, {**snapshot, "paymentId": row.id, "merchant": row.body["merchant"], "amount": row.amount, "balance": account.balance})
+        return bank.preview(path, {**snapshot, "paymentId": row.id, "merchant": row.body["merchant"], "amount": row.amount,
+                                  "netAmount":row.body.get('netAmount',row.amount),"discountAmount":row.body.get('discountAmount',0), "balance": account.balance})
     if path == "card-limit-preview":
         require(data["dailyLimit"] >= spent(bank), "오늘 사용한 금액보다 낮게 설정할 수 없습니다.", 409)
         require(data["dailyLimit"] != card.daily_limit, "현재 한도와 같습니다.")
@@ -82,23 +87,29 @@ def confirm(bank, path, data):
     require(card.revision == data["cardRevision"] and account.version == data["accountVersion"], "카드나 계좌 상태가 바뀌었습니다. 다시 미리보기해 주세요.", 409)
     before = info(bank, owner)
     if path == "card-payment-confirm":
+        from .card_products import quote
+        benefit = quote(bank,data['amount'],data['category'])
+        if 'netAmount' not in data:
+            require(benefit['benefitContract']['id']=='CHECK-BASIC','상품이 바뀌었습니다. 결제를 다시 확인해 주세요.',409)
+            data = {**data,**benefit}
+        require(all(benefit[k]==data[k] for k in benefit),'할인 조건이 바뀌었습니다. 다시 미리보기해 주세요.',409)
         require(data["day"] == bank.day() and not account.locked and not card.body["lost"], "카드 상태나 모의 날짜가 변경되었습니다.", 409)
-        require(account.balance >= data["amount"] and spent(bank) + data["amount"] <= card.daily_limit, "잔액이나 카드 한도가 부족합니다.", 409)
-        account.balance -= data["amount"]
+        require(account.balance >= data["netAmount"] and spent(bank) + data["amount"] <= card.daily_limit, "잔액이나 카드 한도가 부족합니다.", 409)
+        account.balance -= data["netAmount"]
         identifier = uid()
         body = {"merchant": data["merchant"], "category": data["category"], "day": bank.day(),
-                "mockDate": clock_date(bank).isoformat(), "status": "승인 완료", "at": stamp()}
+                "mockDate": clock_date(bank).isoformat(), "status": "승인 완료", "at": stamp(), **benefit}
         bank.s.add(CardPayment(id=identifier, owner=owner, amount=data["amount"], body=body))
         action = "가상 결제 승인"
         result = {"id": identifier, "amount": data["amount"], **body}
-        note(bank, owner, data["merchant"] + " · 가상 카드 " + won(data["amount"]) + " 결제 승인")
+        note(bank, owner, data["merchant"] + " · 가상 카드 " + won(data["amount"]) + " 결제 승인 · 할인 "+won(data['discountAmount'])+' · 실제 출금 '+won(data['netAmount']))
     elif path == "card-cancel-confirm":
         row = payment(bank, data["paymentId"])
-        account.balance += row.amount
+        account.balance += row.body.get('netAmount',row.amount)
         row.body = {**row.body, "status": "취소 완료", "cancelledAt": stamp(), "cancelledDay": bank.day(), "cancelledMockDate": clock_date(bank).isoformat()}
         action = "가상 결제 취소"
         result = {"id": row.id, "amount": row.amount, **row.body}
-        note(bank, owner, row.body["merchant"] + " · 가상 카드 " + won(row.amount) + " 취소 반영")
+        note(bank, owner, row.body["merchant"] + " · 가상 카드 " + won(row.amount) + " 취소 · 실제 출금액 "+won(row.body.get('netAmount',row.amount))+' 복구')
     elif path == "card-limit-confirm":
         require(data["day"] == bank.day() and data["dailyLimit"] >= spent(bank), "모의 날짜나 이용 금액이 바뀌었습니다.", 409)
         card.daily_limit = data["dailyLimit"]
@@ -121,7 +132,7 @@ def confirm(bank, path, data):
         note(bank, owner, "가상 체크카드 재발급 완료 · 사용하려면 카드 잠금 해제 필요")
     if path == "card-payment-confirm":
         from .alerts import evaluate
-        evaluate(bank, owner, "card", data["amount"], account.balance+data["amount"], account.balance, "card:"+result["id"])
+        evaluate(bank, owner, "card", data["netAmount"], account.balance+data["netAmount"], account.balance, "card:"+result["id"])
     card.revision += 1
     account.version += 1
     bank.s.flush()

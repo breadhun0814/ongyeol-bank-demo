@@ -53,7 +53,13 @@ async function main() {
     await page.screenshot({path:'test-results/work-plans-mobile.png',fullPage:true});
     assert.deepEqual(errors,[]);
     console.log('PASS: 채팅 복합 업무 분해·순서/금액 편집·승인 복구·3단계 실행·문서·양식 재실행/독립 수정, 320~1440px');
-  } catch(error){const page=browser?.contexts()[0]?.pages()[0];if(page)console.log(await page.locator('body').innerText());throw error;}
+  } catch(error){
+    console.error('원래 업무 양식 검사 실패:',error);
+    const page=browser?.contexts()[0]?.pages()[0];
+    if(page)try{console.log(await page.locator('body').innerText({timeout:2000}));}
+    catch(diagnostic){console.error('추가 화면 진단 실패:',diagnostic.message);}
+    throw error;
+  }
   finally{await browser?.close();await server.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

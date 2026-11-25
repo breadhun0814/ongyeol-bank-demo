@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-25T03:08:35.378Z",
+  "existingOllamaServiceReachable": true,
+  "cliExcludedFromPath": true,
+  "automaticModelDownloadRequested": false,
+  "packageIndexDisabled": true,
+  "source": "after",
+  "serverStarted": true,
+  "actualLocalInference": true,
+  "chatModel": "qwen3:4b",
+  "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "retrieval": "hybrid",
+  "syntheticBalanceUnchanged": true
+}

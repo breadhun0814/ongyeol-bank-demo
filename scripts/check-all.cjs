@@ -1,7 +1,7 @@
 /* All default checks own temporary databases. No user runtime is reset. */
 const {spawnSync}=require('node:child_process');
-const {existsSync,mkdirSync,readFileSync,writeFileSync}=require('node:fs');
-const {createHash}=require('node:crypto');
+const {existsSync,mkdirSync,writeFileSync}=require('node:fs');
+const {fingerprint}=require('./source-fingerprint.cjs');
 const path=require('node:path');
 
 const root=path.resolve(__dirname,'..');
@@ -16,30 +16,36 @@ const checks=[
   ['javascript','JavaScript 문법',node,['--check','app.js']],
   ['typescript','TypeScript 검사',node,['node_modules/typescript/bin/tsc','--noEmit']],
   ['build','Vite 프로덕션 빌드',node,['node_modules/vite/bin/vite.js','build']],
+  ...(process.platform==='win32'?[['launchers','Windows 로컬 AI 실행기·명시 다운로드',node,['scripts/check-launchers.cjs']]]:[]),
   ['python','Python 전체 회귀',python,['-m','pytest','-q','--tb=short']],
   ['migrations','이전 스키마 업그레이드·왕복',python,['scripts/check-migrations.py']],
   ['restart','원장 프로세스 재시작',node,['scripts/check-restart.cjs']],
   ['ai-restart','AI 승인 프로세스 재시작 · 규칙 대체',node,['scripts/check-ai-restart.cjs']],
   ['extended-restart','0.5 신규 업무 실제 재시작',node,['scripts/check-extended-restart.cjs']],
   ['work-restart','저장 업무·반복 이체 재시작',node,['scripts/check-work-restart.cjs']],
+  ['runtime-backup','오프라인 백업·새 경로 복원·승인·첨부',node,['scripts/check-runtime-backup.cjs']],
+  ['everyday-restart','복수 계좌·납부·목표·만기 알림 재시작/복원',node,['scripts/check-everyday-restart.cjs']],
   ...[['smoke','기존 11개 은행 시연','smoke.cjs'],['ownership','소유권·문의 배정','tests/ownership-ui.cjs'],
       ['design','은행 디자인·상담·반응형','tests/design-ui.cjs'],['recurring','반복 이체','tests/recurring-ui.cjs'],
+      ['chat-drafts','상담 작성문·은행 입력 유지·계정 분리','tests/chat-drafts-ui.cjs'],
+      ['products','금융상품몰·비교·계산·계약·가입 상담','tests/products-ui.cjs'],
+      ['card-products','카드 상품·할인·실제 출금·취소·상담','tests/card-products-ui.cjs'],
+      ['account-services','계좌 상세·즉시 한도·수취인·메모·확인증','tests/account-services-ui.cjs'],
+      ['everyday','복수 계좌·납부·목표저축·만기 알림·반응형','tests/everyday-ui.cjs'],
+      ['print','보고서 원문·인쇄 PDF·미확정 입력 제외','tests/print-ui.cjs'],
       ['work-plans','복합 업무·양식','tests/work-plans-ui.cjs'],['reconciliation','규칙·정산 정정','tests/reconciliation-ui.cjs'],
       ['business','기업 복수 청구서·입금·업무 양식','tests/business-ui.cjs'],['savings','가상 예금 가입·해지·만기','tests/savings-ui.cjs'],['cards','카드 업무','tests/cards-ui.cjs'],['ledger','거래 필터·즐겨찾기','tests/ledger-ui.cjs'],
+      ['advice-analysis','기업 원문 배분 근거·수정·보고서','tests/advice-analysis-ui.cjs'],
       ['preferences','설정·알림·로그인 이력','tests/preferences-ui.cjs'],['recovery','응답 유실·재승인 복구 · 규칙 대체','tests/recovery-ui.cjs'],
       ['personal-tools','거래 표시·소비 분류·맞춤 알림','tests/personal-tools-ui.cjs'],['attachments','일반 문의·첨부·배정 다운로드','tests/attachments-ui.cjs'],
       ['evidence-request','문의 자료 보완 요청·제출','tests/evidence-request-ui.cjs'],
-      ['voice-evidence','검토한 공유 전사 상담 근거','tests/voice-evidence-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
+      ['voice-evidence','검토한 공유 전사 상담 근거','tests/voice-evidence-ui.cjs'],['intent-review','후보 검토 양식·평가 사전검사','tests/intent-review-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
   ...(process.argv.includes('--local-ai')?[['local-ai','실제 Ollama·임베딩·Qdrant 화면',node,['tests/local-ai-ui.cjs']],['local-ai-extensions','실제 로컬 AI의 새 계좌·기업·카드 범위',node,['tests/local-ai-extensions-ui.cjs']]]:[])
 ];
+if(process.argv.includes('--local-ai'))checks.push(['product-ai','실제 로컬 AI 상품 상담·비교·가입',node,['scripts/check-product-ai.cjs']]);
 mkdirSync('test-results',{recursive:true});
 const report={startedAt:new Date().toISOString(),localAIRequested:process.argv.includes('--local-ai'),node:process.version,checks:[]};
-const listed=spawnSync('git',['ls-files','-c','-o','--exclude-standard','-z'],{cwd:root,encoding:'utf-8',windowsHide:true});
-if(listed.status===0){
-  const files=listed.stdout.split('\0').filter(file=>/\.(py|js|cjs|mjs|ts|tsx|css|html|json)$/.test(file)&&existsSync(file)).sort();
-  const hash=createHash('sha256');for(const file of files){hash.update(file+'\0');hash.update(readFileSync(file));}
-  report.sourceFingerprint={algorithm:'sha256 filename+NUL+bytes, sorted source/config/data files',fileCount:files.length,value:hash.digest('hex')};
-}
+report.sourceFingerprint=fingerprint(root);
 function save(){writeFileSync('test-results/check-all-results.json',JSON.stringify(report,null,2)+'\n','utf-8');}
 save();
 for(const [id,label,command,args] of checks){

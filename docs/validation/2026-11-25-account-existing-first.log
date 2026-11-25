@@ -1,0 +1,15 @@
+......................F.........................                         [100%]
+================================== FAILURES ===================================
+_____________________ test_request_shape_errors_and_docs ______________________
+tests\test_api.py:325: in test_request_shape_errors_and_docs
+    assert 'TransferInput' in schema['components']['schemas']
+E   AssertionError: assert 'TransferInput' in {'AIChatInput': {'additionalProperties': False, 'properties': {'parentId': {'anyOf': [{'maxLength': 100, 'minLength': ...ength': 1, 'pattern': '\\S', 'title': 'Text', ...}}, 'required': ['text'], 'title': 'AdviceCandidatesInput', ...}, ...}
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_request_shape_errors_and_docs - AssertionError...
+1 failed, 47 passed, 1 warning in 15.46s

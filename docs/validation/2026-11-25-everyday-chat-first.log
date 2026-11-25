@@ -1,0 +1,18 @@
+.......................F                                                 [100%]
+================================== FAILURES ===================================
+_____ test_ai_graph_new_tools_cancel_stale_refresh_and_rule_mode_honesty ______
+tests\test_everyday_finance.py:253: in test_ai_graph_new_tools_cancel_stale_refresh_and_rule_mode_honesty
+    assert p['status']=='awaiting' and p['operation']=='own-move-confirm'
+E   AssertionError: assert ('clarify' == 'awaiting'
+E     
+E     - awaiting
+E     + clarify)
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_everyday_finance.py::test_ai_graph_new_tools_cancel_stale_refresh_and_rule_mode_honesty
+1 failed, 23 passed, 1 warning in 9.45s

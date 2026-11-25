@@ -329,3 +329,54 @@ class TicketAttachment(Base):
     filename: Mapped[str] = mapped_column(String)
     content: Mapped[bytes] = mapped_column(LargeBinary)
     body: Mapped[dict] = mapped_column(JSON)
+
+
+class CheckingAccount(Base):
+    __tablename__ = "checking_accounts"
+    __table_args__ = (CheckConstraint("balance >= 0"),)
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    balance: Mapped[int] = mapped_column(Integer)
+    version: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class CashEntry(Base):
+    __tablename__ = "cash_entries"
+    __table_args__ = (CheckConstraint("amount > 0"),)
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class BillInvoice(Base):
+    __tablename__ = "bill_invoices"
+    __table_args__ = (UniqueConstraint("owner", "reference"), CheckConstraint("amount > 0"))
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    reference: Mapped[str] = mapped_column(String)
+    amount: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class SavingsGoal(Base):
+    __tablename__ = "savings_goals"
+    __table_args__ = (CheckConstraint("balance >= 0"), CheckConstraint("target > 0"))
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    balance: Mapped[int] = mapped_column(Integer)
+    target: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class MaturityReminder(Base):
+    __tablename__ = "maturity_reminders"
+    __table_args__ = (UniqueConstraint("deposit_id", "lead_days"),)
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    deposit_id: Mapped[str] = mapped_column(ForeignKey("term_deposits.id"), index=True)
+    lead_days: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)

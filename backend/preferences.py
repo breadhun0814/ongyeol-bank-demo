@@ -22,7 +22,7 @@ def route(bank, path, data):
         row = bank.s.get(AccountPreference, bank.owner)
         previous = view(bank)
         changes = [*previous.get("changes", []), {"at": stamp(), "by": bank.user.id, "before": {k: previous[k] for k in ("accountAlias", "notifications")}, "after": data}][-20:]
-        body = {**data, "changes": changes}
+        body = {**previous, **data, "changes": changes}
         if row:
             row.body = body
         else:

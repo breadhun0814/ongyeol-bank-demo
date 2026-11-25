@@ -1,47 +1,61 @@
-# 다른 컴퓨터에서 실행하고 개발 이어가기 · 0.5
+# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-25
 
-2026-11-24 GitHub 전달 체크포인트다. 저장소는 비공개이며 권한 있는 GitHub 계정으로 받아야 한다. 소스·합성 화면·평가 실패/결과·검증 기록을 포함한다. 이전 PC의 원장·세션·문의 첨부 원본·AI 캐시·모델·가상환경은 GitHub에 없다.
+기준은 비공개 저장소 **breadhun0814/ongyeol-bank-demo**의 `main`, 확인용 태그 **handoff-2026-11-25-everyday**, 앱 **0.5.0**이다. 기능·코드 지도·검증 경계는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-25.md), 새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
 
-## 1. 복제와 현재 버전 확인
+## 1. 준비와 복제
 
-Git과 Python 3.13을 준비하고 PowerShell에서 실행한다. 아래 예는 새 작업 폴더에서 시작한다. 이미 저장소에 수정한 파일이 있다면 먼저 상태를 확인하고 보존한다.
+Git과 Python 3.13을 준비한다. 최소 Python은 3.12이며 현재 PC는 3.13.15다. 화면을 먼저 실행하는 데 Node·GPU·유료 API 키는 필요하지 않다. 개발 빌드와 화면 자동 검사를 하려면 Node 24·pnpm 11.25.0·Chrome이 추가로 필요하다. 첫 의존성 설치와 모델 다운로드에는 인터넷이 필요하다.
 
 ```powershell
 git clone https://github.com/breadhun0814/ongyeol-bank-demo.git
 Set-Location .\ongyeol-bank-demo
-git branch --show-current
-git log -1 --oneline
 git status --short
+git log -1 --oneline
+git show --no-patch --oneline handoff-2026-11-25-everyday
 python --version
 ```
 
-기준 브랜치는 `main`, 앱 버전은 package.json의 `0.5.0`이다. 이미 복제한 작업 폴더에 수정 사항이 없다면 `git pull --ff-only origin main`으로 갱신한다. 저장소 루트의 `CONTINUE_PROMPT.md`를 다음 작업자에게 전달한다. `AI_Banking_Codex_Prompt.md`는 전체 요구사항이며 현재 구현 범위와 남은 작업은 `HANDOFF.md`와 `PLAN.md`에서 확인한다.
+비공개 저장소 권한이 있는 본인 GitHub 계정으로 인증한다. 404·권한 오류라면 계정과 저장소 접근 권한을 먼저 확인하며 공개 저장소로 바꾸지 않는다. 기존 작업 폴더가 있으면 `git status`부터 확인하고 수정/미추적 파일을 보존한다. 깨끗한 기존 복제본만 `git pull --ff-only origin main`으로 갱신한다. 충돌하거나 다른 PC에서 수정한 파일이 있으면 덮어쓰지 말고 별도 폴더에 복제해 비교한다.
 
-로컬에서만 추가한 변경을 받았다면 소스 ZIP을 별도의 새 폴더에 푼다. ZIP의 `SOURCE_MANIFEST.json`에는 기준 커밋과 포함 파일별 SHA-256이 있다. ZIP으로 받은 폴더에는 Git 이력이 없으므로 위 Git 명령 대신 매니페스트에서 기준 커밋을 확인한다. 기존 개발 폴더에 ZIP을 덮어쓰지 않는다. 합성 데모를 먼저 시작하고, 기존 원장이 필요할 때만 아래 DB 이전 절차를 사용한다.
+개발은 새 브랜치에서 한다. 아래 이름이 이미 있으면 새 이름을 고른다.
 
-## 2. 먼저 모델 없이 실행
+```powershell
+git switch -c codex/continue-other-pc
+```
+
+main이 태그보다 앞서 있으면 후속 변경을 보존한다. 태그 시점만 별도로 재현할 때는 새 폴더/브랜치를 사용한다. 코드가 없는 예전 로컬 ZIP을 최신 main 위에 덮어쓰지 않는다.
+
+## 2. 규칙 기반으로 먼저 실행
+
+기존 DB가 있다면 시작 전에 [백업·새 경로 복원](RUNTIME_BACKUP.md)을 읽고 원본을 보존한다. 새 복제본에는 실행 DB가 없으며 첫 시작에 합성 DB를 만든다. 이전 DB를 삭제하거나 초기 시연 데이터로 덮어쓰지 않는다.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:BANK_DB = Join-Path $PWD 'bank-api.sqlite'
 $env:BANK_AI_MODE = 'off'
+$env:PORT = '4173'
 .\.venv\Scripts\python.exe -m backend
 ```
 
-브라우저에서 `http://127.0.0.1:4173/`을 연다. Python 고정 의존성의 최소 버전은 3.12이며 이번 PC에서는 3.13.18에서도 확인했다. 첫 설치에는 인터넷이 필요하다. Git에는 `dist/`가 없지만 서버가 원본 index.html·app.js·style.css를 제공하므로 이 절차로 실행할 수 있다. 첫 실행은 새 `bank-api.sqlite`에 합성 계정을 만든다. 비밀번호는 모두 `demo-bank`이며 화면 역할 선택기가 입력한다.
+`http://127.0.0.1:4173/`을 연다. `dist/`가 없어도 `index.html`·`app.js`·`style.css`를 직접 제공한다. 역할 선택기에서 개인/개인2·기업/기업2·직원/직원2·관리자를 전환한다. 시연 비밀번호는 모두 `demo-bank`이며 UI가 입력한다. 서버 종료는 Ctrl+C다. 4173이 사용 중이면 시작 전 `$env:PORT='4174'`로 바꾸며 다른 서비스는 종료하지 않는다.
 
-`Start-Demo.ps1`도 가상환경 생성·설치와 서버 시작을 수행한다. 스크립트 실행이 제한된 환경에서는 아래처럼 해당 자식 프로세스에만 실행 정책을 지정한다. PC의 영구 실행 정책을 변경하지 않는다.
+실행기 대안은 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Demo.ps1`이다. 영구 실행 정책을 바꾸지 않는다. `.env`는 자동으로 읽지 않으므로 `.env.example`을 참고해 필요한 `$env:`를 설정한다. 이 PC의 4180 미리보기와 옛 절대 경로는 새 PC의 실행 주소/경로가 아니다.
 
-```powershell
-$env:BANK_AI_MODE = 'off'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Demo.ps1
-```
+## 3. 새 기능 확인
 
-`.env`는 자동으로 읽지 않는다. `.env.example`을 참고해 PowerShell `$env:`로 설정한다. 4173을 이미 사용하면 `$env:PORT = '4174'`처럼 변경하고 표시된 주소를 연다. 서버는 Ctrl+C로 종료한다.
+홈 상단의 **입출금계좌 관리 → 납부 → 목표저축 → 만기 알림**을 연다.
 
-## 3. 로컬 AI 사용
+1. 계좌를 0원으로 추가하고 연결 계좌에서 소액을 옮긴다. 확정 전 무출금·양쪽 잔액·전체 합계·계좌별 내역/증명서를 확인한다.
+2. 가상 청구서 3종을 명시적으로 불러와 선택 계좌에서 납부한다. 예약은 관리자의 모의 날짜 진행으로 실행하며 잔액 부족 실패 후 자동 재시도하지 않는다.
+3. 목표를 0원으로 만들고 모으기·꺼내기를 확인한다. 보관액을 입출금 잔액이나 전체 자산에 중복 집계하지 않는다.
+4. 예적금 가입 뒤 만기 30/7/1일 전 설정과 모의 날짜의 도달 기록을 확인한다. 문자·푸시나 실제 시계의 예약 실행이 아니다.
 
-Ollama를 설치·실행하고 `ollama list`로 모델을 확인한다. 다음 두 모델이 없을 때만 내려받는다. 가중치는 GitHub에 들어 있지 않으며 설치 시간과 용량은 새 PC 환경에 따라 다르다.
+기본 계좌 변경은 새 즉시 이체의 초기 선택만 바꾼다. 카드·예적금·기존 예약/반복 이체·맞춤 잔액 알림은 원래 연결 계좌를 사용한다. 상세·채팅 문장은 [생활 금융 안내](EVERYDAY_BANKING.md), 상품 12종·카드 4종은 [상품](PRODUCT_BANKING.md)·[카드/이체](CARD_ACCOUNT_SERVICES.md)를 따른다.
+
+## 4. 무료 로컬 AI
+
+기존 은행 서버를 종료하고 Ollama 서비스를 실행한다. 준비된 모델이 있으면 다시 내려받지 않는다. 없는 모델만 아래 `pull`로 준비한다.
 
 ```powershell
 ollama list
@@ -50,49 +64,63 @@ ollama pull qwen3-embedding:0.6b
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LocalAI.ps1
 ```
 
-기존 서버를 종료한 뒤 시작한다. 이 실행기는 local 모드를 지정한다. 유료 API 키·Docker가 필요하지 않다. 모델/서비스가 준비되지 않으면 앱은 규칙 대체와 사유를 표시하며 유료 API로 전환하지 않는다. AI 채팅의 처리 기록에서 실제 local 추론과 rules 경로를 구분한다. 자세한 시연·실패 기록은 `LOCAL_AI.md`를 따른다.
+Ollama 서비스와 모델이 이미 준비돼 있다면 CLI 없는 PATH에서도 실행기를 사용할 수 있다. 명시적으로 모델 받기를 요청하지 않으면 실행기가 임의 다운로드하지 않는다. 모델이 없거나 서비스에 연결되지 않으면 규칙 대체와 사유를 표시한다. 실제 local 추론·rules·서버 계산을 처리 기록에서 구분한다. 새 생활 금융 네 기능은 AI 선택 시에도 rules 도구 경로와 영속 승인 그래프이며 모델 추출로 표시하지 않는다.
 
-## 4. 개발 빌드와 검사
+유료 API 키·Docker는 필요하지 않다. 모델 가중치·GPU 설치·실제 STT·LoRA 학습은 GitHub 복제로 준비되지 않는다. 실제 음성과 학습은 [별도 STT 안내](LOCAL_STT_NEXT.md)를 따른다. 독립 의도 평가 후보 12개는 미검토이며 [평가 절차](INTENT_EVALUATION.md)에 따라 사람이 정답을 확정하기 전 점수를 만들지 않는다.
 
-2026-11-24 로컬 재현에서 작업본의 추적 파일과 무시하지 않는 새 소스만 별도 폴더에 복사했다. Python 3.13.18, Node 24.22.3과 pnpm 11.25.0을 사용했고, 비어 있던 패키지 저장 폴더에 잠금 파일대로 Node 패키지 24개를 내려받았다. 그 시점 소스에서 원본 HTML 시연 11개, 빌드 후 기본 검사 26묶음, Python 184개가 통과했다. 이 검사는 같은 PC의 새 환경에서 진행했다. [검증 기록](../VALIDATION.md)
+## 5. 개발 빌드와 검증
 
-개발 PC에서는 Node 24.22.3·pnpm 11.25.0·Chrome을 사용했다. Node 24와 pnpm을 준비한 뒤 실행한다. pnpm이 없으면 Node의 npm으로 `npm install --global pnpm@11.25.0`을 실행할 수 있다.
+Node·pnpm·Chrome을 준비한 뒤 별도 터미널의 저장소 루트에서 실행한다. pnpm이 없으면 `npm install --global pnpm@11.25.0`으로 준비할 수 있다.
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm run build
-.\.venv\Scripts\python.exe -m pytest -q
 $env:BANK_CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 Remove-Item Env:BANK_URL -ErrorAction SilentlyContinue
+Remove-Item Env:BANK_TEST_AI_MODE -ErrorAction SilentlyContinue
 node scripts/check-all.cjs
 ```
 
-Chrome 경로가 다르면 실제 설치 경로를 지정한다. 모델 준비 후 `node scripts/check-all.cjs --local-ai`로 실제 AI 두 묶음을 포함한다. 모델 미사용 검사는 25묶음, 실제 모델 포함은 27묶음이다. 결과와 새 로그는 `test-results/`에 저장되며 Git에서 제외한다. 통합 검사는 별도 임시 DB를 사용한다.
+Chrome 설치 경로가 다르면 실제 경로를 지정한다. Windows 기본 구성은 38묶음·Python 384개다. Ollama/두 모델이 준비되면 `node scripts/check-all.cjs --local-ai`로 실제 모델 회귀 3묶음을 더해 41묶음을 실행한다. Windows 실행기 검사는 다른 운영체제에서 제외한다. 각 검사는 자체 임시 합성 DB를 사용하며 `test-results/check-all-results.json`과 개별 로그를 만든다. 사용자 DB를 초기화해 검사하지 않는다.
 
-개발 PC의 기존 결과는 `VALIDATION.md`와 `docs/validation/`에 보존했다. Python 161개·실제 AI 포함 27묶음, 업그레이드·새 가상환경·별도 빌드·Windows 시작기·프로세스 종료 복구 기록이 있다. 이것은 **다른 물리 PC의 설치나 독립 사용자의 수동 평가 결과가 아니다.** 로그의 옛 절대 경로는 측정 당시 위치이며 새 PC에서 그대로 실행할 경로가 아니다.
+특정 새 기능만 확인할 때는 `.\.venv\Scripts\python.exe -m pytest -q tests/test_checking.py tests/test_everyday_finance.py`, `node tests/everyday-ui.cjs`, `node scripts/check-everyday-restart.cjs`를 쓴다. 재시작 검사는 실제 서버 3회와 CLI 백업·한글 새 경로 복원을 포함한다.
 
-## 5. 기존 원장·대화를 함께 옮길 때만
+현재 PC의 최종 통과·실패·사용 모델·실행 환경과 새 PC의 직접 실행 결과를 구분해 기록한다. 같은 PC의 새 체크아웃/새 가상환경 검사는 다른 물리 PC 설치 완료나 독립 사용자 평가가 아니다. [검증 기록](../VALIDATION.md)을 읽고 실제 출력으로 결과를 갱신한다.
 
-코드 개발만 이어갈 때는 새 합성 DB로 시작해도 된다. 이전 시연의 거래·세션·첨부·AI 승인까지 보존하려는 경우 다음 순서를 따른다. 이 자료는 GitHub에 올리지 않고 별도로 전달한다.
+## 6. 기존 DB·대화까지 옮길 때만
 
-1. 이전 PC의 은행 서버를 종료한다. 사용한 `BANK_DB` 파일과 `ai-cache/`를 함께 백업한다. 실행 중인 SQLite/내장 Qdrant 폴더를 복사하지 않는다.
-2. 새 PC에서도 서버를 종료한다. 백업 DB를 **기존 파일과 다른 경로**로 복사하고 `$env:BANK_DB`를 해당 파일로 지정한다. 다른 DB를 덮어쓰지 않는다.
-3. AI 캐시는 `ai-cache/<DB 절대 경로의 SHA256 앞 16자리>/`에 있다. 아래 명령을 각 PC의 프로젝트 루트에서 실행하면 현재 `BANK_DB`에 대응하는 위치를 알 수 있다. 기본 DB를 사용했다면 BANK_DB가 비어 있어도 된다.
+코드만 개발할 때는 새 합성 DB로 충분하다. 잔액·거래·문의·첨부·음성·AI 대기 승인까지 옮길 때는 양쪽 서버를 종료하고 [오프라인 백업 절차](RUNTIME_BACKUP.md)를 따른다.
 
 ```powershell
-$bankCacheKey = .\.venv\Scripts\python.exe -c "import os,hashlib; from pathlib import Path; print(hashlib.sha256(str(Path(os.environ.get('BANK_DB','bank-api.sqlite')).resolve()).encode()).hexdigest()[:16])"
-Join-Path (Join-Path $PWD 'ai-cache') $bankCacheKey
+# 이전 PC: 실제 사용한 DB 경로를 지정하고 서버를 먼저 종료
+.\.venv\Scripts\python.exe scripts/runtime-backup.py create --database .\bank-api.sqlite --output .\transfer.ongyeol-runtime.zip --confirm-stopped
+.\.venv\Scripts\python.exe scripts/runtime-backup.py verify --input .\transfer.ongyeol-runtime.zip
 ```
 
-4. 이전 PC에서 찾은 캐시 폴더의 **내용 전체**(checkpoints.sqlite·qdrant 등)를 새 PC에서 계산한 캐시 폴더에 복사한다. 새 대상 폴더가 이미 있으면 충돌 원인을 확인하고 합치거나 덮어쓰지 않는다. PC/폴더 경로가 달라지면 해시가 달라지므로 이전 이름 그대로만 복사해서는 AI 승인 복구에 충분하지 않다.
-5. 새 DB와 캐시가 준비된 뒤 서버를 시작한다. Alembic이 스키마를 업그레이드한다. 이전 DB·캐시 백업은 그대로 보존하고 계좌 잔액·거래·대기 업무를 확인한다. 세션은 발급 뒤 24시간, 미리보기는 10분이므로 만료된 경우 다시 로그인하거나 새 승인을 받아야 한다. 모델 가중치는 별도로 준비한다.
+실행 데이터 ZIP을 소스와 별도로 안전하게 전달한다. 암호화하지 않은 개인정보일 수 있으므로 GitHub에 올리지 않는다. 새 PC에서도 서버를 시작하기 전에 아직 없는 DB 경로로 복원한다.
 
-같은 DB나 Qdrant를 여러 서버/워커가 동시에 열지 않는다. 내장 저장은 단일 서버 기준이며 원장과 AI 체크포인트를 하나의 파일처럼 취급하지 않는다. 데이터가 없는데 기억으로 이전 거래나 상담 원문을 다시 만들지 않는다.
+```powershell
+New-Item -ItemType Directory -Path .\restored-demo
+.\.venv\Scripts\python.exe scripts/runtime-backup.py verify --input .\transfer.ongyeol-runtime.zip
+.\.venv\Scripts\python.exe scripts/runtime-backup.py restore --input .\transfer.ongyeol-runtime.zip --database .\restored-demo\bank-api.sqlite
+$env:BANK_DB = (Resolve-Path .\restored-demo\bank-api.sqlite).Path
+$env:BANK_AI_MODE = 'off'
+.\.venv\Scripts\python.exe -m backend
+```
 
-이 전달 준비에서 같은 PC의 서로 다른 한글·공백 경로로 합성 DB와 기본 해시 캐시를 복사했다. 기존 세션·대기 LangGraph 승인을 복구하고, 승인 재시도에도 이체가 한 번만 반영되며 원본 DB가 유지되는 것을 확인했다. 결과는 `validation/path-relocation-results.json`이다. 물리적으로 다른 PC에서 설치·복구를 완료했다는 뜻은 아니다.
+기존 DB/캐시와 합치거나 덮어쓰지 않는다. 도구가 새 절대 경로의 해시 캐시로 체크포인트·Qdrant를 복원한다. 서버 시작 시 필요한 Alembic 업그레이드를 수행한다. 원본 백업은 보존한다. 내장 저장은 한 DB당 단일 서버다. `.lock` 파일을 지워 잠금을 우회하지 않는다. 세션 24시간·미리보기 10분의 만료는 연장되지 않으므로 만료 시 다시 로그인/재승인한다. NTFS 등 하드 링크를 지원하는 로컬 경로를 사용한다.
 
-## 6. 다음 구현과 주의할 경계
+## 7. 자주 막히는 경우
 
-현재 기능·권한·정수 원장·승인·멱등성은 `HANDOFF.md`, 남은 순서는 `PLAN.md`를 따른다. 현재 로컬 후속 변경에는 기업 배분 추천, 정기 적금, 공개 문서 개정에 따른 정정 안내와 실제 음성 전사·문의 구간 공유가 포함된다. 음성의 별도 학습 환경 및 검토·비교 단계는 [로컬 음성 문서](LOCAL_STT_NEXT.md)에 기록한다.
+| 상황 | 확인할 것 |
+|---|---|
+| GitHub 404·복제 실패 | 비공개 저장소 권한이 있는 본인 계정인지 확인 |
+| `python` 없음/설치 실패 | Python 3.13과 실제 경로·인터넷·설치 로그 확인. 이전 PC의 가상환경을 복사해 재사용하지 않음 |
+| 주소가 열리지 않음 | 서버 터미널 오류·표시된 포트 확인. 다른 프로세스가 쓰는 포트는 새 포트로 변경 |
+| 모델 없이 AI가 규칙으로 나옴 | 먼저 정상 대체인지 처리 사유 확인. Ollama 서비스·모델 이름·기능 확인 |
+| 새 메뉴가 안 보임 | 현재 Git 커밋과 브라우저 새로고침 확인. 오래된 `dist/`를 쓰면 `pnpm run build`로 재빌드 |
+| 원장/캐시 사용 중 | 해당 DB의 기존 서버를 정상 종료. 잠금 파일·DB를 삭제하지 않음 |
+| 이전 승인이 거절됨 | 만료·잔액·설정·계약 버전 변경 여부 확인 후 새 미리보기로 재승인 |
+| 화면 검사가 실행되지 않음 | pnpm 잠금 설치·Chrome 실제 경로·BANK_URL 해제 확인 |
 
-기존 14개 확장 문장은 보정에 사용한 개발 자료다. 사람 정답 검토 도구는 `human-review.html`이며 기본 정답은 비어 있다. 사람이 검토해도 이 자료를 독립 시험으로 다시 쓰지 않는다. 별도로 준비한 [새 합성 후보 JSON](../evaluation/intent-review-candidates-2026-11-24.json)은 같은 양식에서 불러올 수 있다. 후보 12개는 사람 검토와 시험 자료 확정 전이다. 최초 실패와 중간 결과를 보존하고 새 평가·학습 결과를 꾸며 쓰지 않는다. 앞으로 GitHub에 추가 업로드하거나 외부 배포할 때는 사용자의 해당 요청을 확인한다.
+다음 작업은 [PLAN.md](../PLAN.md)를 따른다. 운영 보안·부하·독립 사람 검토·다른 물리 PC 설치와 실은행 연동을 완료했다고 가정하지 않는다. 새 PC에서 받은 소스를 보존하고 별도 브랜치에서 수정한다. 향후 추가 GitHub 업로드·외부 배포는 그때 사용자의 요청을 확인한다.

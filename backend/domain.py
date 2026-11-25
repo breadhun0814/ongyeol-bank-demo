@@ -24,8 +24,9 @@ CONFIRMS["work-confirm"] = "work-preview"
 CONFIRMS.update({f"{kind}-confirm": f"{kind}-preview" for kind in ("invoice", "deposit")})
 CONFIRMS.update({f"savings-{action}-confirm": f"savings-{action}-preview" for action in ("open", "close")})
 CONFIRMS.update({"rule-disable-confirm": "rule-disable-preview", "settlement-correction-confirm": "settlement-correction-preview"})
-CARD_ACTIONS = ("limit", "lost", "replacement", "payment", "cancel")
+CARD_ACTIONS = ("limit", "lost", "replacement", "payment", "cancel", "product")
 CONFIRMS.update({f"card-{action}-confirm": f"card-{action}-preview" for action in (*CARD_ACTIONS, "reissue")})
+CONFIRMS['transfer-limit-confirm']='transfer-limit-preview'
 ALLOWED = {
     "personal": {"state", "chat", "ticket", "receipt", "statement", "transfer-preview", "transfer-confirm",
                  "schedule-preview", "schedule-confirm", "cancel-preview", "cancel-confirm", "card-preview", "card-confirm"},
@@ -44,7 +45,7 @@ ALLOWED["personal"].update({"recurring-history", *[f"recurring{suffix}-{stage}" 
 ALLOWED["personal"].update({"work-create", "work-update", "work-list", "work-parse", "work-get", "work-preview", "work-confirm", "work-cancel", "template-save", "template-run", "template-update", "template-delete"})
 ALLOWED["business"].update({p for p in ALLOWED["personal"] if p.startswith(("work-", "template-"))})
 ALLOWED["business"].update({f"{kind}-{stage}" for kind in ("invoice", "deposit") for stage in ("preview", "confirm")})
-ALLOWED["business"].update({"advice-candidates", "advice-mail"})
+ALLOWED["business"].update({"advice-candidates", "advice-mail", "advice-analyze"})
 ALLOWED["business"].update({"rule-disable-preview", "rule-disable-confirm", "rule-match-preview", "settlement-correction-preview", "settlement-correction-confirm"})
 ALLOWED["personal"].update({f"card-{action}-{stage}" for action in CARD_ACTIONS for stage in ("preview", "confirm")})
 ALLOWED["admin"].update({"card-reissue-preview", "card-reissue-confirm", "policy-publish-preview", "policy-publish-confirm"})
@@ -52,6 +53,10 @@ ALLOWED["personal"].update({"payee-create", "payee-delete", "ledger-search"})
 ALLOWED["personal"].update({"transaction-details", "transaction-annotate"})
 ALLOWED["personal"].update({"preferences-update", "notifications-read", "notifications-read-all", "login-history"})
 ALLOWED["personal"].add("financial-summary")
+ALLOWED['personal'].update({'account-overview','transfer-limit-preview','transfer-limit-confirm','payee-update'})
+ALLOWED["personal"].update({"card-products", "card-benefit-quote"})
+ALLOWED["personal"].update({"savings-account-detail", "savings-nickname-update"})
+ALLOWED["personal"].update({"product-catalog", "product-detail", "product-compare", "product-calculate", "product-favorite"})
 ALLOWED["personal"].update({"remittance-draft-create", "remittance-draft-get", "remittance-draft-preview", "remittance-draft-confirm"})
 ALLOWED["personal"].add("attachment-replace")
 ALLOWED["personal"].add("transfer-query")
@@ -60,8 +65,16 @@ for _role in ("personal", "staff", "admin"):
     ALLOWED[_role].add("stt-ticket-audio")
 ALLOWED["personal"].update({"alert-list", "alert-create", "alert-update", "alert-delete"})
 ALLOWED["personal"].update({f"savings-{action}-{stage}" for action in ("open", "close") for stage in ("preview", "confirm")})
-READ_ONLY = {"state", "receipt", "statement", "work-list", "work-get", "work-parse", "recurring-history", "advice-candidates", "advice-mail",
+READ_ONLY = {"state", "receipt", "statement", "work-list", "work-get", "work-parse", "recurring-history", "advice-candidates", "advice-mail", "advice-analyze",
              "ledger-search", "transaction-details", "login-history", "financial-summary", "alert-list", "attachment-read", "remittance-draft-get", "stt-list", "stt-audio", "stt-ticket-audio"}
+READ_ONLY.update({"product-catalog", "product-detail", "product-compare", "product-calculate"})
+READ_ONLY.add("savings-account-detail")
+READ_ONLY.update({"card-products", "card-benefit-quote"})
+READ_ONLY.add('account-overview')
+from .schemas import EVERYDAY_INPUTS, EVERYDAY_CONFIRMS, EVERYDAY_READ_ONLY
+CONFIRMS.update(EVERYDAY_CONFIRMS)
+ALLOWED["personal"].update(EVERYDAY_INPUTS)
+READ_ONLY.update(EVERYDAY_READ_ONLY)
 
 
 class DomainError(Exception):
@@ -193,14 +206,23 @@ class Banking:
         from .models import RecurringPlan
         if self.role == "personal":
             a = self.account()
+            from .checking import listing as checking_list
+            from .goals import listing as goal_list
+            from .maturity_alerts import evaluate as maturity_evaluate
+            maturity_evaluate(self, owner=self.owner)
+            from .account_services import overview as account_overview
             from .foreign_exchange import state as foreign_state
             from .savings import state as savings_state
+            checking_data, goal_data, savings_data = checking_list(self), goal_list(self), savings_state(self)
             notification_items = notifications(self)
-            return {"balance": a.balance, "locked": a.locked, "transfers": self.transfers(),
+            return {"balance": a.balance, "locked": a.locked, "transfers": self.transfers(), 'accountOverview':account_overview(self),
                     "notices": [n["text"] for n in notification_items], "messages": self.history(),
                     "schedules": [transfer_body(t) for t in self.rows(Schedule)], "day": self.day(),
                     "clockDate": clock_date(self).isoformat(), "recurringPlans": [plan_view(p) for p in sorted(self.rows(RecurringPlan), key=lambda p: (p.body["status"] != "진행 중", p.body["createdAt"]), reverse=False)],
-                    "card": card_state(self), "savings": savings_state(self), "foreignExchange": foreign_state(self),
+                    "card": card_state(self), "savings": savings_data, "foreignExchange": foreign_state(self),
+                    "checking": checking_data, "goals":goal_data,
+                    "portfolio":{"checkingTotal":checking_data['totalBalance'],"goalHeld":goal_data['heldTotal'],"termPrincipal":savings_data['activePrincipal'],
+                                 "totalAssets":checking_data['totalBalance']+goal_data['heldTotal']+savings_data['activePrincipal']},
                     "payees": payees(self), "ledger": ledger_search(self, {}), "accountVersion": a.version,
                     "preferences": preference_view(self), "notifications": notification_items,
                     "tickets": [{k: v for k, v in self.ticket_body(t).items() if k in {"id", "subject", "status", "reply", "assignee", "attachments", "attachmentRevision", "transferId", "at", "voiceShare", "evidenceRequest"}} for t in self.visible_tickets()]}
@@ -233,16 +255,26 @@ class Banking:
         return {"id": preview.id, **body}
 
     def execute_transfer(self, data, owner=None):
+        from .recurring import clock_date
+        from .checking import owned, PRIMARY, touch, view as checking_view
         owner = owner or self.owner
-        account = self.account(owner)
+        source_id = data.get('sourceAccountId') or PRIMARY
+        account = owned(self, source_id, owner=owner)
+        source_snapshot = checking_view(self, source_id) if owner == self.owner else None
         require(account.balance >= data["amount"], "가상 잔액이 부족합니다.", 409)
         account.balance -= data["amount"]
-        account.version += 1
+        if owner == self.owner: touch(self, account)
+        else: account.version += 1
         entry = Transfer(id=uid(), owner=owner, amount=data["amount"],
-                         body={"recipient": data["recipient"], "at": stamp(), "status": "처리 완료", "recipientStatus": "미확인"})
+                         body={"recipient": data["recipient"], "at": stamp(), "status": "처리 완료", "recipientStatus": "미확인",
+                               **{k:data[k] for k in ('memo','senderName','payeeSnapshot') if data.get(k)},
+                               'mockDate':data.get('mockDate',clock_date(self).isoformat()),
+                               'transferType':data.get('transferType','instant'), 'sourceAccountId':source_id,
+                               **({'sourceAccount':source_snapshot} if source_snapshot else {})})
         self.s.add(entry)
         from .alerts import evaluate
-        evaluate(self, owner, "transfer", data["amount"], account.balance+data["amount"], account.balance, "transfer:"+entry.id)
+        if source_id == PRIMARY:
+            evaluate(self, owner, "transfer", data["amount"], account.balance+data["amount"], account.balance, "transfer:"+entry.id)
         self.notify(owner, data["recipient"] + "님에게 " + won(data["amount"]) + " 이체 완료")
         return transfer_body(entry)
 
@@ -287,6 +319,21 @@ class Banking:
         return result
 
     def confirm(self, path, data):
+        if path.startswith('bill-'):
+            from .bill_payments import confirm
+            return confirm(self,path,data)
+        if path.startswith('goal-'):
+            from .goals import confirm
+            return confirm(self,path,data)
+        if path.startswith(('checking-', 'own-move-')):
+            from .checking import confirm
+            return confirm(self, path, data)
+        if path=='transfer-limit-confirm':
+            from .account_services import confirm
+            return confirm(self,data)
+        if path == "card-product-confirm":
+            from .card_products import confirm
+            return confirm(self, data)
         if path == "remittance-draft-confirm":
             from .foreign_exchange import confirm_draft
             return confirm_draft(self, data)
@@ -309,7 +356,11 @@ class Banking:
             from .recurring import confirm
             return confirm(self, path, data)
         if path == "transfer-confirm":
-            require(self.account().balance == data["balance"] and self.account().version == data["version"], "잔액이 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
+            from .account_services import confirm_transfer
+            from .checking import owned, PRIMARY
+            confirm_transfer(self,data)
+            source = owned(self, data.get('sourceAccountId') or PRIMARY)
+            require(source.balance == data["balance"] and self.account().version == data["version"], "잔액이 바뀌었습니다. 다시 미리보기를 생성해 주세요.", 409)
             entry = self.execute_transfer(data)
             if data.get("fromChat"):
                 self.message("가상 이체가 처리되었습니다. 수취 확인은 미확인입니다.", transferId=entry["id"], evidence=self.evidence([entry["id"]], "입출금계좌 · 가상 이체"))
@@ -346,6 +397,18 @@ class Banking:
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path.startswith('bill-'):
+            from .bill_payments import route
+            return route(self,path,data)
+        if path.startswith('goal-'):
+            from .goals import route
+            return route(self,path,data)
+        if path.startswith('maturity-'):
+            from .maturity_alerts import route
+            return route(self,path,data)
+        if path.startswith(('checking-', 'own-move-')):
+            from .checking import route
+            return route(self, path, data)
         if path == "policy-publish-preview":
             from .policy_updates import preview
             return preview(self, data)
@@ -366,6 +429,18 @@ class Banking:
             return (request_evidence if path == "ticket-evidence-request" else submit_evidence)(self, data)
         if path.startswith("alert-"):
             from .alerts import route
+            return route(self, path, data)
+        if path in {'account-overview','transfer-limit-preview'}:
+            from .account_services import route
+            return route(self,path,data)
+        if path in {"card-products", "card-benefit-quote", "card-product-preview"}:
+            from .card_products import route
+            return route(self, path, data)
+        if path.startswith("product-"):
+            from .products import route
+            return route(self, path, data)
+        if path in {"savings-account-detail", "savings-nickname-update"}:
+            from .savings_management import route
             return route(self, path, data)
         if path.startswith("savings-"):
             from .savings import route
@@ -409,8 +484,12 @@ class Banking:
             self.message("이체 조회 조건을 직접 수정했습니다.", user=True)
             return self.message(**self.transfer_list_result(data, self.transfers(), previous), directFilterEdit=True)
         if path == "transfer-preview":
-            require(data["amount"] <= self.account().balance, "받는 분과 금액을 확인해 주세요. 가상 잔액은 " + won(self.account().balance) + "입니다.")
-            return self.preview(path, {**data, "balance": self.account().balance, "version": self.account().version})
+            from .account_services import prepare_transfer
+            from .checking import owned
+            data=prepare_transfer(self,data)
+            source = owned(self, data['sourceAccountId'])
+            require(data["amount"] <= source.balance, "출금 계좌의 가상 잔액은 " + won(source.balance) + "입니다.")
+            return self.preview(path, {**data, "balance": source.balance, "version": self.account().version})
         if path == "schedule-preview":
             return self.preview(path, {"recipient": data["recipient"], "amount": data["amount"], "day": self.day() + data["days"]})
         if path == "cancel-preview":
@@ -442,14 +521,26 @@ class Banking:
             if data["kind"] == "term-deposit":
                 from .savings import certificate
                 return certificate(self, data.get("depositId"))
-            document = {"kind": data["kind"], "issuedAt": stamp(), "account": "온결 입출금", "currency": "KRW", "version": self.account().version}
+            from .checking import PRIMARY, view as checking_view, owned as checking_owned
+            from .models import CheckingAccount
+            account_id=data.get('accountId')
+            account=checking_owned(self,account_id,allow_closed=True) if account_id else self.account()
+            label=checking_view(self,account_id,True)['name'] if account_id else '온결 입출금'
+            if not account_id and data['kind']=='transactions' and self.rows(CheckingAccount):
+                label='전체 입출금계좌'
+            document = {"kind": data["kind"], "issuedAt": stamp(), "account": label, "currency": "KRW", "version": account.version,
+                        **({'accountId':account_id,'demoAccountNumber':checking_view(self,account_id,True)['number']} if account_id else {})}
             if data["kind"] == "balance":
-                return {**document, "balance": self.account().balance}
+                return {**document, "balance": account.balance}
             transfers = [t for t in self.transfers() if not data["month"] or datetime.fromisoformat(t["at"].replace("Z", "+00:00")).astimezone(SEOUL).strftime("%Y-%m") == data["month"]]
+            if account_id: transfers=[t for t in transfers if t.get('sourceAccountId',PRIMARY)==account_id]
             return {**document, "month": data["month"], "transfers": transfers, "total": sum(t["amount"] for t in transfers)}
         if path == "clock":
             from .recurring import advance
+            from .maturity_alerts import evaluate
+            from .recurring import base_date
             day = self.day() + data["days"]
+            evaluate(self, base_date(self)+timedelta(days=day))
             advance(self, day)
             clock = self.s.get(Meta, "clock")
             clock.body = {**clock.body, "day": day}
@@ -503,6 +594,9 @@ class Banking:
         if path == "advice-candidates":
             from .business_records import advice_candidates
             return {"targets": advice_candidates(data["text"])}
+        if path == "advice-analyze":
+            from .advice_analysis import analyze
+            return analyze(data["text"])
         if path == "advice-mail":
             from .business_records import advice_mail_body
             return advice_mail_body(data["payload"])
@@ -522,6 +616,45 @@ class Banking:
         scope_warning = financial_scope_warning(text, self.role)
         if scope_warning:
             return self.message(scope_warning, status="미조회")
+        from .everyday_chat import chat as everyday_chat
+        if everyday_answer := everyday_chat(self,text):
+            if request := everyday_answer.pop('_everydayRequest',None):
+                previous = next((m for m in reversed(self.history()) if not m.get('user')), {})
+                if old_id := previous.get('everydayPreviewId'):
+                    old = self.s.get(Preview,old_id)
+                    if old and old.user_id == self.user.id: old.expires=0
+                proposal=self.dispatch(request['operation'],request['data'])
+                everyday_answer.update(proposal=proposal,proposalKind='everyday',proposalOperation=request['operation'].replace('-preview','-confirm'),everydayPreviewId=proposal['id'])
+            return self.message(**everyday_answer)
+        from .account_services import chat as account_chat
+        if account_answer:=account_chat(self,text):
+            if request:=account_answer.pop('_limitRequest',None):
+                account_answer.update(proposal=self.dispatch('transfer-limit-preview',request),proposalKind='transfer-limit')
+            return self.message(**account_answer)
+        from .card_products import chat as card_chat
+        if card_answer := card_chat(self, text):
+            card_answer.pop("cardMode", None)
+            card_answer.pop("cardExtraction", None)
+            if request := card_answer.pop("_cardProductRequest", None):
+                card_answer.update(proposal=self.dispatch("card-product-preview", request), proposalKind="card-product")
+            return self.message(**card_answer)
+        from .savings_management import chat as savings_chat
+        if savings_answer := savings_chat(self, text):
+            return self.message(**savings_answer)
+        from .products import chat as product_chat
+        if product_answer := product_chat(self, text):
+            product_answer.pop("productMode", None)
+            product_answer.pop("productExtraction", None)
+            if request := product_answer.pop("_openRequest", None):
+                previous = next((m for m in reversed(self.history()) if not m.get("user")), {}).get("productContext", {})
+                proposal = self.dispatch("savings-open-preview", request)
+                if previous.get("previewId") and re.search("바꿔|변경|수정", text):
+                    old = self.s.get(Preview, previous["previewId"])
+                    if old and old.user_id == self.user.id and old.kind == "savings-open-preview":
+                        old.expires = 0
+                product_answer.update(proposal=proposal, proposalKind="savings-open")
+                product_answer["productContext"]["previewId"] = proposal["id"]
+            return self.message(**product_answer)
         from .foreign_exchange import BALANCE_REQUEST, balance_answer as foreign_balance, remittance_chat_answer
         from .savings import CERTIFICATE_REQUEST, INSTALLMENT_BALANCE_REQUEST, balance_answer, certificate_answer
         if request := CERTIFICATE_REQUEST.fullmatch(text.strip()):
@@ -561,14 +694,25 @@ class Banking:
             return self.message(**self.transfer_receipt(text, selected, transfers))
         if re.search(r"이체\s*내역|^(그중|그대로|받는 분|금액)", normalize_transfer_followup(text)):
             return self.message(**self.transfer_search(text, transfers))
+        if '메모' in text and re.search('이체|보내',text):
+            from .account_services import metadata
+            from .ai.workflow import money_in_text,invalid_money_literal,recipient_literals
+            base=text[:text.index('메모')].strip().rstrip(',; ')
+            amounts,names=money_in_text(base),recipient_literals(base)
+            if len(amounts)!=1 or len(names)!=1 or invalid_money_literal(base,amounts) or not re.fullmatch(r'[가-힣]{2,8}(?:에게|한테)\s*[0-9,]+\s*(?:만|천)?\s*원\s*(?:이체(?:해\s*줘)?|보내\s*줘|보내고)',base):
+                return self.message('받는 분과 정수 원화 금액, 마지막 메모를 지정해 주세요. 예: 홍길동에게 5만 원 이체 메모 "회비"')
+            proposal=self.dispatch('transfer-preview',{'recipient':names[0],'amount':amounts[0],**metadata(text),'fromChat':True})
+            return self.message('받는 분·금액·이체 메모를 확인해 주세요.',proposal=proposal)
         if "이체" in text:
             fields = re.fullmatch(r"([가-힣]{2,8})에게\s+([1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)원\s+이체(?:해\s*줘)?[.!]?", text)
             if not fields:
                 return self.message("받는 분과 원화 금액을 알려 주세요. 예를 들어 “홍길동에게 50,000원 이체해 줘”라고 입력할 수 있습니다.")
             amount = int(fields[2].replace(",", ""))
-            if not 0 < amount <= min(100000000, self.account().balance):
-                return self.message("이체 가능 금액을 확인해 주세요. 가상 잔액은 " + won(self.account().balance) + "입니다.", evidence=self.evidence([], "입출금계좌 · 이체 가능 금액"))
-            proposal = self.preview("transfer-preview", {"recipient": fields[1], "amount": amount, "balance": self.account().balance, "version": self.account().version, "fromChat": True})
+            from .checking import default_id, owned
+            source=owned(self,default_id(self))
+            if not 0 < amount <= min(100000000, source.balance):
+                return self.message("기본 출금 계좌의 이체 가능 금액을 확인해 주세요. 가상 잔액은 " + won(source.balance) + "입니다.", evidence=self.evidence([], "기본 출금 계좌 · 이체 가능 금액"))
+            proposal = self.dispatch("transfer-preview", {"recipient": fields[1], "amount": amount, "fromChat": True})
             return self.message("받는 분과 금액을 확인해 주세요.", proposal=proposal)
         return self.message("“지난달 월세 찾아줘” 또는 “이체확인증 발급”으로 조회할 수 있습니다.", status="미조회")
 

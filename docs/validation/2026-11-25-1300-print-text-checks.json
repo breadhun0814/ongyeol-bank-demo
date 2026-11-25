@@ -1,0 +1,35 @@
+{
+  "print-report-desktop": {
+    "pages": 3,
+    "allInvoiceEvidencePresent": true,
+    "unconfirmedInputExcluded": true,
+    "footersOnEveryPage": true,
+    "pageCharacters": [
+      984,
+      730,
+      170
+    ],
+    "normalizedPageSHA256": [
+      "e63ba93a2f68e6c04b480a1450d2e4a174080f90a22eb2c9ba3691f1260fe817",
+      "944c90ce926fe564b8a0dd0ff73c06419cf60001a22b29b1062fc226977e3b2d",
+      "b594ee952000264b292a560dfd06d8be46bfb34c500fba21b9cffdd071d306c5"
+    ]
+  },
+  "print-report-mobile-modal": {
+    "pages": 3,
+    "allInvoiceEvidencePresent": true,
+    "unconfirmedInputExcluded": true,
+    "footersOnEveryPage": true,
+    "pageCharacters": [
+      984,
+      730,
+      170
+    ],
+    "normalizedPageSHA256": [
+      "e63ba93a2f68e6c04b480a1450d2e4a174080f90a22eb2c9ba3691f1260fe817",
+      "944c90ce926fe564b8a0dd0ff73c06419cf60001a22b29b1062fc226977e3b2d",
+      "b594ee952000264b292a560dfd06d8be46bfb34c500fba21b9cffdd071d306c5"
+    ]
+  },
+  "sameTextPerPage": true
+}

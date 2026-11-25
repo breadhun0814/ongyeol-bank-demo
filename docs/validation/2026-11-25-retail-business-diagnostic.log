@@ -1,0 +1,79 @@
+BROWSER Failed to load resource: the server responded with a status of 404 (Not Found)
+BROWSER ACTION page:기록 등록 width 1440 chat true
+BROWSER ACTION BUTTON width 1440 chat true
+BROWSER Pattern attribute value INV-[A-Z0-9][A-Z0-9-]{0,35} is not a valid regular expression: Uncaught SyntaxError: Invalid regular expression: /INV-[A-Z0-9][A-Z0-9-]{0,35}/v: Invalid character class
+BROWSER ACTION invoice-confirm width 1440 chat true
+BROWSER ACTION BUTTON width 1440 chat true
+BROWSER ACTION deposit-confirm width 1440 chat true
+BROWSER ACTION page:내 업무 width 1440 chat true
+BROWSER ACTION work-new width 1440 chat true
+BROWSER ACTION BUTTON width 1440 chat true
+BROWSER ACTION work-preview:b6ce3979-4eb6-4ff9-8d8e-79fcc8ab5337 width 1440 chat true
+BROWSER ACTION work-confirm:45d1d17e-ce7e-4fb6-8b78-254e634b8dd0 width 1440 chat true
+BROWSER ACTION work-preview:b6ce3979-4eb6-4ff9-8d8e-79fcc8ab5337 width 1440 chat true
+BROWSER ACTION work-confirm:e1c5f0fd-4a50-45f4-9382-b8d41b299de3 width 1440 chat true
+BROWSER ACTION work-preview:b6ce3979-4eb6-4ff9-8d8e-79fcc8ab5337 width 1440 chat true
+BROWSER ACTION work-confirm:b96b8e6c-0a27-4d33-8ffd-455ac293495e width 1440 chat true
+BROWSER ACTION BUTTON width 1440 chat true
+BROWSER ACTION page:기록 등록 width 1440 chat true
+BROWSER ACTION BUTTON width 1440 chat true
+BROWSER ACTION deposit-confirm width 1440 chat true
+BROWSER ACTION page:내 업무 width 1440 chat true
+BROWSER ACTION template-run:18a18ee9-801a-4860-9dc2-e4323edf2e02 width 1440 chat true
+BROWSER ACTION work-preview:977f412a-aa97-48f6-8a80-4c4f482f4788 width 1440 chat true
+BROWSER ACTION work-confirm:e944271e-3ade-4ebb-a248-46220c1c9a63 width 1440 chat true
+BROWSER ACTION work-preview:977f412a-aa97-48f6-8a80-4c4f482f4788 width 1440 chat true
+BROWSER ACTION work-confirm:a854d515-c939-4fe4-8b7b-c386022bf3fd width 1440 chat true
+BROWSER ACTION work-preview:977f412a-aa97-48f6-8a80-4c4f482f4788 width 1440 chat true
+BROWSER ACTION work-confirm:dea0f1be-832b-43e2-8995-9f8060f51eee width 1440 chat true
+BROWSER ACTION page:0ca1de2c-3e7a-42c2-a283-8930d0006e4a width 1440 chat true
+BROWSER MQL false width 1440
+BEFORE LIST { width: 1440, chat: true, classes: '' }
+BROWSER ACTION page:홈 width 1440 chat true
+AFTER LIST { width: 1440, chat: true, classes: '' }
+BROWSER ACTION chat-close width 1440 chat true
+BROWSER MQL true width 320
+BROWSER MQL true width 390
+BROWSER ACTION page:기록 등록 width 390 chat false
+BROWSER KEY Delete
+BROWSER ACTION BUTTON width 390 chat false
+BROWSER ACTION deposit-confirm width 390 chat false
+BROWSER ACTION page:홈 width 390 chat false
+BROWSER ACTION INPUT width 390 chat false
+BROWSER ACTION BUTTON width 390 chat false
+BROWSER ACTION match-confirm width 390 chat false
+BROWSER ACTION page:내 업무 width 390 chat false
+BROWSER ACTION work-new width 390 chat false
+BROWSER ACTION BUTTON width 390 chat false
+BROWSER ACTION work-edit:800b67a3-0d9f-4dfc-b1a9-2796540b71c1 width 390 chat false
+BROWSER ACTION BUTTON width 390 chat false
+BROWSER ACTION work-edit:800b67a3-0d9f-4dfc-b1a9-2796540b71c1 width 390 chat false
+BROWSER ACTION work-editor-close width 320 chat false
+BROWSER ACTION page:내 업무 width 320 chat false
+BROWSER ACTION work-new width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION work-preview:523f9eca-92d3-4546-9830-101c169c8ac0 width 320 chat false
+BROWSER ACTION work-confirm:5f9840de-4fa0-4aaa-a8c1-0977007e103b width 320 chat false
+BROWSER ACTION work-preview:523f9eca-92d3-4546-9830-101c169c8ac0 width 320 chat false
+BROWSER ACTION work-confirm:f0d17700-7bc0-4ffb-867a-eb32e5bb5308 width 320 chat false
+BROWSER ACTION work-preview:523f9eca-92d3-4546-9830-101c169c8ac0 width 320 chat false
+BROWSER ACTION work-confirm:ff8a216c-c86c-4dd5-8156-86c29917b578 width 320 chat false
+BROWSER ACTION page:기록 등록 width 320 chat false
+BROWSER ACTION SUMMARY width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION SUMMARY width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION BUTTON width 320 chat false
+BROWSER ACTION deposit-confirm width 320 chat false
+BROWSER ACTION page:홈 width 320 chat false
+BROWSER ACTION advice-match-preview:D-490635CDDBAC width 320 chat false
+BROWSER ACTION SUMMARY width 320 chat false
+BROWSER ACTION batch-match-confirm width 320 chat false
+BROWSER ACTION page:b0e522fa-2d6d-42b0-ac16-b0376a40ef62 width 320 chat false
+BROWSER ACTION SUMMARY width 320 chat false
+BROWSER ACTION page:ec869294-76d3-4de9-b681-7f1218917c45 width 320 chat false
+BROWSER ACTION page:홈 width 320 chat false
+BROWSER ACTION page:ec869294-76d3-4de9-b681-7f1218917c45 width 320 chat false
+PASS: 기업 등록·업무 양식·단일 및 일괄 승인·청구서별 보고서·320~1440px

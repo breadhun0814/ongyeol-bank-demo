@@ -1,7 +1,7 @@
 import hashlib
 import logging
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, ExitStack
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -14,6 +14,7 @@ from .schemas import INPUTS, Login
 from .ai.workflow import LocalAssistant
 from .transcription import LocalTranscription
 from .policy_updates import activate_due
+from .runtime import runtime_lease
 
 
 def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None):
@@ -21,16 +22,16 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
 
     @asynccontextmanager
     async def lifespan(app):
-        migrate(engine)
-        seed(engine)
-        app.state.assistant = LocalAssistant(engine, config=ai_config, provider=ai_provider, cache_dir=ai_cache_dir)
-        app.state.transcription = LocalTranscription(engine)
-        try:
+        with ExitStack() as resources:
+            resources.callback(engine.dispose)
+            resources.enter_context(runtime_lease(engine.url.database))
+            migrate(engine)
+            seed(engine)
+            app.state.assistant = LocalAssistant(engine, config=ai_config, provider=ai_provider, cache_dir=ai_cache_dir)
+            resources.callback(app.state.assistant.close)
+            app.state.transcription = LocalTranscription(engine)
+            resources.callback(app.state.transcription.close)
             yield
-        finally:
-            app.state.transcription.close()
-            app.state.assistant.close()
-            engine.dispose()
 
     app = FastAPI(title="온결은행 가상 API", version="0.5.0", lifespan=lifespan)
     app.state.engine = engine

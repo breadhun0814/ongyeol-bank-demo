@@ -1,0 +1,7 @@
+locator.innerText: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('body')[22m
+
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-print-qa-2026-11-25\tests\work-plans-ui.cjs:56:111) {
+  name: 'TimeoutError'
+}

@@ -45,6 +45,10 @@ class Answer(Input):
 
 
 class State(TypedDict, total=False):
+    everydayRequest: dict
+    accountRequest: dict
+    cardProductRequest: dict
+    productRequest: dict
     batchMatch: dict
     adviceMatch: dict
     runId: str
@@ -196,7 +200,8 @@ class LocalAssistant:
         self.config = config or AIConfig.from_env()
         self.provider = provider or OllamaProvider(self.config)
         if cache_dir is None and engine.url.database != ":memory:":
-            cache_dir = ROOT / "ai-cache" / hashlib.sha256(str(Path(engine.url.database).resolve()).encode()).hexdigest()[:16]
+            from ..runtime import cache_path
+            cache_dir = cache_path(engine.url.database)
         self.cache_dir = Path(cache_dir) if cache_dir else None
         if self.cache_dir:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -264,7 +269,7 @@ class LocalAssistant:
         for name in ["analyze", "retrieve", "prepare", "approval", "execute", "respond"]:
             graph.add_node(name, getattr(self, name))
         graph.add_edge(START, "analyze")
-        graph.add_conditional_edges("analyze", lambda s: "retrieve" if s["intent"]["intent"] == "policy" else "prepare" if s["intent"]["intent"] in {"transfer", "card", "settlement"} else "respond")
+        graph.add_conditional_edges("analyze", lambda s: "prepare" if s.get('everydayRequest') or s.get("productRequest") or s.get('cardProductRequest') or s.get('accountRequest') else "retrieve" if s["intent"]["intent"] == "policy" else "prepare" if s["intent"]["intent"] in {"transfer", "card", "settlement"} else "respond")
         graph.add_edge("retrieve", "respond")
         graph.add_conditional_edges("prepare", lambda s: "approval" if s.get("proposal") else "respond")
         graph.add_conditional_edges("approval", lambda s: "execute" if s["approved"] else "respond")
@@ -291,6 +296,45 @@ class LocalAssistant:
                         "output": result, "status": "done" if result.get("evidence") else "clarify",
                         "trace": self.event(state, "고객 검토·공유 전사 범위 확인", start)}
         if state["role"] == "personal":
+            from sqlalchemy.orm import Session
+            from ..products import chat as product_chat
+            from ..savings_management import chat as savings_chat
+            from ..card_products import chat as card_chat
+            from ..account_services import chat as account_chat
+            # Inference uses a read session, never the bank's BEGIN IMMEDIATE lock.
+            with Session(self.engine) as session:
+                bank = self.actor(session, state)
+                from ..everyday_chat import chat as everyday_chat
+                if everyday_answer := everyday_chat(bank,state['text']):
+                    request=everyday_answer.pop('_everydayRequest',None)
+                    return {'intent':Intent(intent='clarify').model_dump(),'mode':'rules','warning':None,
+                            **({'everydayRequest':request,'status':'preparing'} if request else {'output':everyday_answer,'status':'done'}),
+                            'trace':self.event(state,'명시적 계좌·납부·목표저축·만기 알림 도구 경로',start)}
+                account_answer=account_chat(bank,state['text'])
+                if account_answer:
+                    request=account_answer.pop('_limitRequest',None)
+                    return {'intent':Intent(intent='clarify').model_dump(),'mode':'rules','warning':None,
+                            **({'accountRequest':request,'status':'preparing'} if request else {'output':account_answer,'status':'done'}),
+                            'trace':self.event(state,'계좌 상세·가상 즉시 이체 한도 조회',start)}
+                provider = self.provider if self.config.mode != 'off' else None
+                card_answer = card_chat(bank,state['text'],provider)
+                product_answer = None if card_answer else savings_chat(bank, state["text"]) or product_chat(bank, state["text"], provider)
+            if card_answer:
+                mode=card_answer.pop('cardMode','rules')
+                extraction=card_answer.pop('cardExtraction',None)
+                request=card_answer.pop('_cardProductRequest',None)
+                return {'intent':Intent(intent='clarify').model_dump(),'mode':mode,'warning':None,
+                        'modelDigest':self.provider.status().get('chatDigest') if mode=='local' else None,
+                        **({'cardProductRequest':request,'status':'preparing'} if request else {'output':card_answer,'status':'done'}),
+                        'trace':self.event(state,'가상 카드 상품·할인 원본 조건 조회',start,extracted=extraction)}
+            if product_answer:
+                mode = product_answer.pop("productMode", "rules")
+                extraction = product_answer.pop("productExtraction", None)
+                request = product_answer.pop("_openRequest", None)
+                return {"intent": Intent(intent="clarify").model_dump(), "mode": mode, "warning": None,
+                        "modelDigest": self.provider.status().get("chatDigest") if mode == "local" else None,
+                        **({"productRequest": request, "status": "preparing"} if request else {"output": product_answer, "status": "done"}),
+                        "trace": self.event(state, "가상 상품 원본 조회·정수 계산·가입 조건 확인", start, extracted=extraction, documentIds=[p["documentId"] for p in product_answer.get("products", [])])}
             from ..foreign_exchange import BALANCE_REQUEST, balance_answer as foreign_balance, remittance_chat_answer
             from ..savings import CERTIFICATE_REQUEST, INSTALLMENT_BALANCE_REQUEST, balance_answer, certificate_answer
             if re.fullmatch(
@@ -352,6 +396,10 @@ class LocalAssistant:
             mode, warning = "rules", "로컬 모델을 사용하지 못해 규칙 기반으로 처리했습니다."
         raw = intent.model_dump()
         literal = literal_request(state["text"], state["role"])
+        if state['role']=='personal' and '메모' in state['text']:
+            base_literal=literal_request(state['text'].split('메모',1)[0].strip().rstrip(',; '),state['role'])
+            if base_literal and base_literal.intent=='transfer':
+                literal=base_literal
         if not literal and state["role"] == "personal" and state.get("priorIntent", {}).get("intent") == "transfer" and re.match(r"(?:받는\s*(?:분|사람)|수취인|금액)", state["text"]) and re.search("바꿔|변경", state["text"]):
             names, amounts = recipient_literals(state["text"]), money_in_text(state["text"])
             prior = state["priorIntent"]
@@ -426,7 +474,15 @@ class LocalAssistant:
             scope_warning = financial_scope_warning(state["text"], bank.role, for_execution=True)
             if scope_warning:
                 return {"proposal": {}, "output": {"text": scope_warning}, "status": "clarify"}
-            if kind == "settlement" and state.get("adviceMatch"):
+            if state.get('everydayRequest'):
+                operation,data=state['everydayRequest']['operation'],state['everydayRequest']['data']
+            elif state.get('accountRequest'):
+                operation,data='transfer-limit-preview',state['accountRequest']
+            elif state.get('cardProductRequest'):
+                operation,data='card-product-preview',state['cardProductRequest']
+            elif state.get("productRequest"):
+                operation, data = "savings-open-preview", state["productRequest"]
+            elif kind == "settlement" and state.get("adviceMatch"):
                 operation, data = "advice-match-preview", state["adviceMatch"]
             elif kind == "settlement" and state.get("batchMatch"):
                 operation, data = "batch-match-preview", state["batchMatch"]
@@ -441,7 +497,8 @@ class LocalAssistant:
                 unchanged_request = not amounts and not recipients and not re.fullmatch(r"(?:같은\s*조건|그대로)(?:으로)?\s*다시\s*(?:보내\s*줘|이체해\s*줘)", state["text"])
                 if not allowed or not grounded or invalid_amount or unspecified_change or unchanged_request or len(amounts) > 1 or len(recipients) > 1 or len(re.findall(r"[가-힣]{2,8}(?:에게|한테)", state["text"])) > 1 or re.search(r"달러|USD|유로|EUR|엔화|JPY|CNY|위안|[$€¥￥]|\d+\s*엔", state["text"], re.I):
                     return {"proposal": {}, "output": {"text": "받는 분과 정수 원화 금액을 확인해 주세요. 예: 홍길동에게 5만 원 보내줘."}, "status": "clarify"}
-                operation, data = "transfer-preview", {"recipient": intent["recipient"], "amount": intent["amount"]}
+                from ..account_services import metadata
+                operation, data = "transfer-preview", {"recipient": intent["recipient"], "amount": intent["amount"], **metadata(state['text'])}
             elif kind == "card":
                 if bank.role != "personal" or intent["locked"] is None:
                     return {"proposal": {}, "status": "clarify", "output": {"text": "개인 고객에서 카드 잠금 또는 해제를 지정해 주세요."}}
@@ -484,7 +541,16 @@ class LocalAssistant:
             output = {"text": "요청을 취소했습니다. 원장은 변경하지 않았습니다."}
         elif "result" in output:
             result = output.pop("result")
-            if state["operation"] == "transfer-confirm":
+            if state['operation'].startswith(('own-move-', 'bill-', 'goal-', 'checking-')):
+                output.update(text='승인한 가상 업무를 처리했습니다. '+('예약 납부를 등록했으며 아직 출금하지 않았습니다.' if result.get('status')=='예약 중' else '계좌와 거래내역에서 결과를 확인할 수 있습니다.'),
+                              everydayPage='납부' if state['operation'].startswith('bill-') else '목표저축' if state['operation'].startswith('goal-') else '입출금계좌 관리')
+            elif state['operation']=='transfer-limit-confirm':
+                output.update(text='가상 즉시 이체 한도를 1회 '+won(result['limits']['perTransfer'])+' / 하루 '+won(result['limits']['daily'])+'으로 변경했습니다.')
+            elif state['operation']=='card-product-confirm':
+                output.update(text=result['product']['name']+' 가상 카드 상품을 적용했습니다. 과거 결제 조건은 보존했습니다.',cardProductContext={'productIds':[result['product']['id']]})
+            elif state["operation"] == "savings-open-confirm":
+                output.update(text=result["contract"]["name"]+" 가상 가입 완료 · 첫 출금 "+won(result["principal"])+" · 모의 만기 "+result["maturityDate"], depositId=result["id"], productContext={"productIds": [result["contract"]["id"]]})
+            elif state["operation"] == "transfer-confirm":
                 output.update(text=result["recipient"] + "님에게 가상 이체 " + won(result["amount"]) + " 처리 완료 · 수취 확인 미확인", transferId=result["id"])
             elif state["operation"] == "match-confirm":
                 output["text"] = "가상 정산을 확정했습니다. 남은 미수금 " + won(result["remaining"])
@@ -683,6 +749,10 @@ class LocalAssistant:
                                "warning": state.get("warning"), "trace": state.get("trace", []), "retrieval": state.get("retrieval"), "localOnly": True}}
             if awaiting:
                 response.update(text="가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.", proposal=state["proposal"], operation=state["operation"])
+                if state["operation"] == "savings-open-confirm":
+                    response['productContext'] = {'productIds': [state['proposal']['contract']['id']], 'amount': state['proposal']['amount'], 'approvalPending': True}
+                if state['operation']=='card-product-confirm':
+                    response['cardProductContext']={'productIds':[state['proposal']['productContract']['id']]}
             if response.get("evidence"):
                 response["evidence"]["model"] = response["ai"]["model"] + " · " + response.get("answerMode", "근거 검색")
         except Exception as error:

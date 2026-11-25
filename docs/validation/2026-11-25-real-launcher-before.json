@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-11-25T02:09:02.758Z",
+  "existingOllamaServiceReachable": true,
+  "cliExcludedFromPath": true,
+  "automaticModelDownloadRequested": false,
+  "packageIndexDisabled": true,
+  "source": "before",
+  "oldLauncherBlockedExistingService": true,
+  "serverStarted": false
+}

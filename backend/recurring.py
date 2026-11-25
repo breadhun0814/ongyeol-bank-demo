@@ -123,8 +123,12 @@ def advance(bank, day):
     from .models import TermDeposit
     from .savings import installment_date, pay_installment, payout
     deposits = [row for row in bank.s.scalars(select(TermDeposit)) if row.body["status"] == "운용 중"]
+    from .models import BillInvoice
+    from .bill_payments import execute_scheduled
+    bills = [r for r in bank.s.scalars(select(BillInvoice)) if r.body['status']=='예약 중' and (date.fromisoformat(r.body['scheduledDate'])-base_date(bank)).days <= day]
     while True:
         due = [(r.body["day"], 0, r.id, r) for r in schedules]
+        due += [((date.fromisoformat(r.body['scheduledDate'])-base_date(bank)).days, 3, r.id, r) for r in bills]
         due += [(r.body["maturityDay"], -1, r.id, r) for r in deposits if r.body["maturityDay"] <= day]
         for deposit in deposits:
             payments = deposit.body.get("payments")
@@ -136,6 +140,10 @@ def advance(bank, day):
         if not due:
             break
         due_day, kind, _, row = min(due, key=lambda item: item[:3])
+        if kind == 3:
+            execute_scheduled(bank,row,base_date(bank)+timedelta(days=due_day))
+            bills.remove(row)
+            continue
         if kind == -1:
             payout(bank, row, date.fromisoformat(row.body["maturityDate"]), automatic=True)
             deposits.remove(row)
@@ -143,7 +151,8 @@ def advance(bank, day):
         if kind == 2:
             pay_installment(bank, row, base_date(bank) + timedelta(days=due_day))
             continue
-        params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"]}
+        params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"],
+                  'transferType':'scheduled','mockDate':(base_date(bank)+timedelta(days=due_day)).isoformat()}
         success = bank.account(row.owner).balance >= params["amount"]
         entry = bank.execute_transfer(params, row.owner) if success else None
         status = "처리 완료" if success else "실패 · 잔액 부족"

@@ -5,11 +5,14 @@ bank-api.sqlite*
 *.sqlite*
 *.db
 .venv/
+.venv-*/
 __pycache__/
 .pytest_cache/
 *.pyc
 test-results/
 ai-cache/
+.*.ongyeol.lock
+*.ongyeol-runtime.zip
 *.log
 .env
 .env.*
@@ -17,3 +20,9 @@ ai-cache/
 # Checked-in synthetic validation evidence; runtime logs remain ignored.
 !docs/validation/*.log
 .venv-stt/
+*.zip
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth

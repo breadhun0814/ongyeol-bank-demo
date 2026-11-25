@@ -1,6 +1,9 @@
 # Preserve measured data and evidence hashes across Git checkouts.
+* text=auto eol=lf
 evaluation/*.json -text whitespace=cr-at-eol
 docs/validation/* -text whitespace=cr-at-eol
+# Raw stdout/stderr includes intentional spaces; preserve it instead of formatting evidence.
+docs/validation/*.log -text -whitespace
 Start-*.ps1 -text whitespace=cr-at-eol
 docs/human-review.html -text whitespace=cr-at-eol
 화면미리보기.html -text whitespace=cr-at-eol

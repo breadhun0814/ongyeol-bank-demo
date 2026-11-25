@@ -1,0 +1,42 @@
+PASS JavaScript 문법 · 39ms
+PASS TypeScript 검사 · 936ms
+PASS Vite 프로덕션 빌드 · 753ms
+PASS Windows 로컬 AI 실행기·명시 다운로드 · 1745ms
+PASS Python 전체 회귀 · 96839ms
+PASS 이전 스키마 업그레이드·왕복 · 2699ms
+PASS 원장 프로세스 재시작 · 6399ms
+PASS AI 승인 프로세스 재시작 · 규칙 대체 · 6449ms
+PASS 0.5 신규 업무 실제 재시작 · 6948ms
+PASS 저장 업무·반복 이체 재시작 · 7236ms
+PASS 오프라인 백업·새 경로 복원·승인·첨부 · 7613ms
+PASS 복수 계좌·납부·목표·만기 알림 재시작/복원 · 11442ms
+PASS 기존 11개 은행 시연 · 9603ms
+PASS 소유권·문의 배정 · 6856ms
+PASS 은행 디자인·상담·반응형 · 5233ms
+PASS 반복 이체 · 4621ms
+PASS 상담 작성문·은행 입력 유지·계정 분리 · 4421ms
+PASS 금융상품몰·비교·계산·계약·가입 상담 · 6758ms
+PASS 카드 상품·할인·실제 출금·취소·상담 · 4787ms
+PASS 계좌 상세·즉시 한도·수취인·메모·확인증 · 4902ms
+PASS 복수 계좌·납부·목표저축·만기 알림·반응형 · 8213ms
+PASS 보고서 원문·인쇄 PDF·미확정 입력 제외 · 3867ms
+PASS 복합 업무·양식 · 5030ms
+PASS 규칙·정산 정정 · 6220ms
+PASS 기업 복수 청구서·입금·업무 양식 · 8620ms
+PASS 가상 예금 가입·해지·만기 · 7497ms
+PASS 카드 업무 · 4987ms
+PASS 거래 필터·즐겨찾기 · 4381ms
+PASS 기업 원문 배분 근거·수정·보고서 · 4773ms
+PASS 설정·알림·로그인 이력 · 4233ms
+PASS 응답 유실·재승인 복구 · 규칙 대체 · 4745ms
+PASS 거래 표시·소비 분류·맞춤 알림 · 4598ms
+PASS 일반 문의·첨부·배정 다운로드 · 4847ms
+PASS 문의 자료 보완 요청·제출 · 3875ms
+PASS 검토한 공유 전사 상담 근거 · 3685ms
+PASS 후보 검토 양식·평가 사전검사 · 1276ms
+PASS 최대 길이 콘텐츠·문자 표시 · 3649ms
+PASS 금융 요약·계획 예측·복합 조회 · 4331ms
+PASS 실제 Ollama·임베딩·Qdrant 화면 · 11131ms
+PASS 실제 로컬 AI의 새 계좌·기업·카드 범위 · 8798ms
+PASS 실제 로컬 AI 상품 상담·비교·가입 · 7471ms
+PASS: 41개 검사 묶음 · 실제 로컬 AI 포함 · test-results/check-all-results.json

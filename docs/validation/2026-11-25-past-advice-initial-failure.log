@@ -1,0 +1,52 @@
+......FF......................FFFF....                                   [100%]
+================================== FAILURES ===================================
+_ test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets[INV-205 \uc774\uc804: \ubc30\ubd84\uc561 100\uc6d0 / \uc774\ubc88 \ubc30\ubd84\uc561 1,650\uc6d0\nINV-206 \uae30\uc874: \ubc30\ubd84\uc561 200\uc6d0 / \uc774\ubc88 \ubc30\ubd84\uc561 700\uc6d0-methods6] _
+tests\test_advice_analysis.py:26: in test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets
+    assert result["canApply"] and result["requiresReview"]
+E   assert (False)
+_ test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets[INV-205\n\uae30\uc874: \ubc30\ubd84\uc561 100\uc6d0\n\uc774\ubc88 \ubc30\ubd84\uc561 1,650\uc6d0\nINV-206\n\uc774\uc804: \ubc30\ubd84\uc561 200\uc6d0\n\uc774\ubc88 \ubc30\ubd84\uc561 700\uc6d0-methods7] _
+tests\test_advice_analysis.py:26: in test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets
+    assert result["canApply"] and result["requiresReview"]
+E   assert (False)
+_ test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\uc874: \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uc774\uc804: \ubc30\ubd84\uc561 700\uc6d0] _
+tests\test_advice_analysis.py:68: in test_ambiguous_conditional_or_unsupported_source_is_never_applied
+    assert advice_candidates(source) == []
+E   AssertionError: assert [{'amount': 5...': 'INV-206'}] == []
+E     
+E     Left contains 2 more items, first extra item: {'amount': 500, 'invoiceId': 'INV-205'}
+E     Use -v to get more diff
+_ test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\uc874\uff1a \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uacfc\uac70=\ubc30\ubd84\uc561 700\uc6d0] _
+tests\test_advice_analysis.py:68: in test_ambiguous_conditional_or_unsupported_source_is_never_applied
+    assert advice_candidates(source) == []
+E   AssertionError: assert [{'amount': 5...': 'INV-206'}] == []
+E     
+E     Left contains 2 more items, first extra item: {'amount': 500, 'invoiceId': 'INV-205'}
+E     Use -v to get more diff
+_ test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\ubc30\ubd84\uc561 500\uc6d0\nINV-206 \ub204\uc801\ubc30\ubd84\uc561 700\uc6d0] _
+tests\test_advice_analysis.py:68: in test_ambiguous_conditional_or_unsupported_source_is_never_applied
+    assert advice_candidates(source) == []
+E   AssertionError: assert [{'amount': 5...': 'INV-206'}] == []
+E     
+E     Left contains 2 more items, first extra item: {'amount': 500, 'invoiceId': 'INV-205'}
+E     Use -v to get more diff
+_ test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uc9c0\ub09c \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uc774\ubbf8: \uc815\uc0b0\uc561 700\uc6d0] _
+tests\test_advice_analysis.py:68: in test_ambiguous_conditional_or_unsupported_source_is_never_applied
+    assert advice_candidates(source) == []
+E   AssertionError: assert [{'amount': 5...': 'INV-206'}] == []
+E     
+E     Left contains 2 more items, first extra item: {'amount': 500, 'invoiceId': 'INV-205'}
+E     Use -v to get more diff
+============================== warnings summary ===============================
+..\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_advice_analysis.py::test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets[INV-205 \uc774\uc804: \ubc30\ubd84\uc561 100\uc6d0 / \uc774\ubc88 \ubc30\ubd84\uc561 1,650\uc6d0\nINV-206 \uae30\uc874: \ubc30\ubd84\uc561 200\uc6d0 / \uc774\ubc88 \ubc30\ubd84\uc561 700\uc6d0-methods6]
+FAILED tests/test_advice_analysis.py::test_explicit_evidence_supports_tables_blocks_and_original_unicode_offsets[INV-205\n\uae30\uc874: \ubc30\ubd84\uc561 100\uc6d0\n\uc774\ubc88 \ubc30\ubd84\uc561 1,650\uc6d0\nINV-206\n\uc774\uc804: \ubc30\ubd84\uc561 200\uc6d0\n\uc774\ubc88 \ubc30\ubd84\uc561 700\uc6d0-methods7]
+FAILED tests/test_advice_analysis.py::test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\uc874: \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uc774\uc804: \ubc30\ubd84\uc561 700\uc6d0]
+FAILED tests/test_advice_analysis.py::test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\uc874\uff1a \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uacfc\uac70=\ubc30\ubd84\uc561 700\uc6d0]
+FAILED tests/test_advice_analysis.py::test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uae30\ubc30\ubd84\uc561 500\uc6d0\nINV-206 \ub204\uc801\ubc30\ubd84\uc561 700\uc6d0]
+FAILED tests/test_advice_analysis.py::test_ambiguous_conditional_or_unsupported_source_is_never_applied[INV-205 \uc9c0\ub09c \ubc30\ubd84\uc561 500\uc6d0\nINV-206 \uc774\ubbf8: \uc815\uc0b0\uc561 700\uc6d0]
+6 failed, 32 passed, 1 warning in 4.87s

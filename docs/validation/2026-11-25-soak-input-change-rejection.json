@@ -1,0 +1,230 @@
+{
+  "startedAt": "2026-11-25T01:36:24.997Z",
+  "requestedMinutes": 0.3,
+  "intervalMs": 200,
+  "scope": "same Windows PC; synthetic isolated runtime; rules fallback; not production load or model accuracy",
+  "sourceFingerprint": {
+    "fileCount": 183,
+    "sha256": "8c9d09312a34c3d56a246fa41170cdd428071485a0b026ab0dc31a679d37ec58"
+  },
+  "status": "failed",
+  "requests": 194,
+  "expectedRejections": 2,
+  "iterations": 24,
+  "restarts": [
+    {
+      "label": "quarter restart",
+      "elapsedMs": 4319,
+      "at": "2026-11-25T01:36:40.396Z"
+    },
+    {
+      "label": "offline backup and relocation",
+      "elapsedMs": 5894,
+      "at": "2026-11-25T01:36:46.450Z"
+    },
+    {
+      "label": "restored runtime restart",
+      "elapsedMs": 4124,
+      "at": "2026-11-25T01:36:50.738Z"
+    }
+  ],
+  "checks": {
+    "duplicateTransfers": 3,
+    "staleApprovals": 1,
+    "cardRoundtrips": 1,
+    "corporateBatches": 1,
+    "projectionClockMatches": 3,
+    "otherCustomerChecks": 24
+  },
+  "snapshots": [],
+  "updatedAt": "2026-11-25T01:36:51.137Z",
+  "latency": {
+    "login": {
+      "count": 5,
+      "p50Ms": 12.19,
+      "p95Ms": 81.87,
+      "p99Ms": 81.87,
+      "maxMs": 81.87
+    },
+    "state": {
+      "count": 94,
+      "p50Ms": 20.74,
+      "p95Ms": 71.97,
+      "p99Ms": 95.24,
+      "maxMs": 95.24
+    },
+    "recurring-preview": {
+      "count": 1,
+      "p50Ms": 12.76,
+      "p95Ms": 12.76,
+      "p99Ms": 12.76,
+      "maxMs": 12.76
+    },
+    "recurring-confirm": {
+      "count": 1,
+      "p50Ms": 17.13,
+      "p95Ms": 17.13,
+      "p99Ms": 17.13,
+      "maxMs": 17.13
+    },
+    "savings-open-preview": {
+      "count": 1,
+      "p50Ms": 15.83,
+      "p95Ms": 15.83,
+      "p99Ms": 15.83,
+      "maxMs": 15.83
+    },
+    "savings-open-confirm": {
+      "count": 1,
+      "p50Ms": 17.16,
+      "p95Ms": 17.16,
+      "p99Ms": 17.16,
+      "maxMs": 17.16
+    },
+    "ai-chat": {
+      "count": 1,
+      "p50Ms": 84.56,
+      "p95Ms": 84.56,
+      "p99Ms": 84.56,
+      "maxMs": 84.56
+    },
+    "ledger-search": {
+      "count": 24,
+      "p50Ms": 40.78,
+      "p95Ms": 70.95,
+      "p99Ms": 104.1,
+      "maxMs": 104.1
+    },
+    "financial-summary": {
+      "count": 28,
+      "p50Ms": 41.75,
+      "p95Ms": 73.84,
+      "p99Ms": 76.44,
+      "maxMs": 76.44
+    },
+    "transfer-preview": {
+      "count": 5,
+      "p50Ms": 12.41,
+      "p95Ms": 14.61,
+      "p99Ms": 14.61,
+      "maxMs": 14.61
+    },
+    "transfer-confirm": {
+      "count": 8,
+      "p50Ms": 15.03,
+      "p95Ms": 28.24,
+      "p99Ms": 28.24,
+      "maxMs": 28.24
+    },
+    "card-payment-preview": {
+      "count": 1,
+      "p50Ms": 13.66,
+      "p95Ms": 13.66,
+      "p99Ms": 13.66,
+      "maxMs": 13.66
+    },
+    "card-payment-confirm": {
+      "count": 1,
+      "p50Ms": 18.87,
+      "p95Ms": 18.87,
+      "p99Ms": 18.87,
+      "maxMs": 18.87
+    },
+    "card-cancel-preview": {
+      "count": 1,
+      "p50Ms": 12.68,
+      "p95Ms": 12.68,
+      "p99Ms": 12.68,
+      "maxMs": 12.68
+    },
+    "card-cancel-confirm": {
+      "count": 2,
+      "p50Ms": 15.73,
+      "p95Ms": 21.64,
+      "p99Ms": 21.64,
+      "maxMs": 21.64
+    },
+    "invoice-preview": {
+      "count": 2,
+      "p50Ms": 12.11,
+      "p95Ms": 14.43,
+      "p99Ms": 14.43,
+      "maxMs": 14.43
+    },
+    "invoice-confirm": {
+      "count": 2,
+      "p50Ms": 12.89,
+      "p95Ms": 13.49,
+      "p99Ms": 13.49,
+      "maxMs": 13.49
+    },
+    "advice-analyze": {
+      "count": 1,
+      "p50Ms": 11.19,
+      "p95Ms": 11.19,
+      "p99Ms": 11.19,
+      "maxMs": 11.19
+    },
+    "deposit-preview": {
+      "count": 1,
+      "p50Ms": 14.51,
+      "p95Ms": 14.51,
+      "p99Ms": 14.51,
+      "maxMs": 14.51
+    },
+    "deposit-confirm": {
+      "count": 1,
+      "p50Ms": 12.04,
+      "p95Ms": 12.04,
+      "p99Ms": 12.04,
+      "maxMs": 12.04
+    },
+    "advice-match-preview": {
+      "count": 1,
+      "p50Ms": 13.7,
+      "p95Ms": 13.7,
+      "p99Ms": 13.7,
+      "maxMs": 13.7
+    },
+    "batch-match-confirm": {
+      "count": 2,
+      "p50Ms": 20.9,
+      "p95Ms": 26.04,
+      "p99Ms": 26.04,
+      "maxMs": 26.04
+    },
+    "clock": {
+      "count": 3,
+      "p50Ms": 24.35,
+      "p95Ms": 32.27,
+      "p99Ms": 32.27,
+      "maxMs": 32.27
+    },
+    "ai-list": {
+      "count": 3,
+      "p50Ms": 5.72,
+      "p95Ms": 6.73,
+      "p99Ms": 6.73,
+      "maxMs": 6.73
+    },
+    "ai-resume": {
+      "count": 3,
+      "p50Ms": 44.62,
+      "p95Ms": 46.6,
+      "p99Ms": 46.6,
+      "maxMs": 46.6
+    },
+    "ai-retry": {
+      "count": 1,
+      "p50Ms": 57.92,
+      "p95Ms": 57.92,
+      "p99Ms": 57.92,
+      "maxMs": 57.92
+    }
+  },
+  "runtimeRelocated": true,
+  "renewedApprovalAfterLongWait": true,
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: 검사 시작 뒤 소스가 바뀌었습니다. 이 결과를 새 소스의 검증으로 쓰지 마세요.\n+ actual - expected\n\n  {\n+   fileCount: 184,\n+   sha256: '65c4d547ec89e695cc51fa64a54c99144a1faa51ca1472f02962fa052784623e'\n-   fileCount: 183,\n-   sha256: '8c9d09312a34c3d56a246fa41170cdd428071485a0b026ab0dc31a679d37ec58'\n  }\n\n    at main (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\ongyeol-bank-2026-11-25\\scripts\\check-soak.cjs:68:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+  "finishedAt": "2026-11-25T01:36:51.137Z"
+}

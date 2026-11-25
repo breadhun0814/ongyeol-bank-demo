@@ -1,0 +1,57 @@
+{"at":"2026-11-25T05:10:28.353Z","iterations":31,"requests":241,"expectedRejections":3}
+{"at":"2026-11-25T05:11:28.424Z","iterations":61,"requests":425,"expectedRejections":3}
+{"at":"2026-11-25T05:12:28.565Z","iterations":91,"requests":613,"expectedRejections":4}
+{"at":"2026-11-25T05:13:28.658Z","iterations":121,"requests":802,"expectedRejections":6}
+{"at":"2026-11-25T05:14:29.033Z","iterations":151,"requests":1002,"expectedRejections":7}
+{"at":"2026-11-25T05:15:30.683Z","iterations":182,"requests":1179,"expectedRejections":7}
+{"at":"2026-11-25T05:16:30.776Z","iterations":212,"requests":1368,"expectedRejections":9}
+{"at":"2026-11-25T05:17:30.912Z","iterations":242,"requests":1556,"expectedRejections":10}
+{"at":"2026-11-25T05:18:31.000Z","iterations":272,"requests":1740,"expectedRejections":10}
+{"at":"2026-11-25T05:19:31.862Z","iterations":301,"requests":1946,"expectedRejections":13}
+{"at":"2026-11-25T05:20:32.107Z","iterations":332,"requests":2123,"expectedRejections":13}
+{"at":"2026-11-25T05:21:32.343Z","iterations":362,"requests":2307,"expectedRejections":13}
+{"at":"2026-11-25T05:22:32.459Z","iterations":392,"requests":2495,"expectedRejections":14}
+{"at":"2026-11-25T05:23:32.522Z","iterations":422,"requests":2684,"expectedRejections":16}
+{"at":"2026-11-25T05:24:32.634Z","iterations":452,"requests":2884,"expectedRejections":17}
+{"at":"2026-11-25T05:25:32.749Z","iterations":482,"requests":3056,"expectedRejections":17}
+{"at":"2026-11-25T05:26:32.867Z","iterations":512,"requests":3245,"expectedRejections":19}
+{"at":"2026-11-25T05:27:32.979Z","iterations":542,"requests":3433,"expectedRejections":20}
+{"at":"2026-11-25T05:28:33.055Z","iterations":572,"requests":3617,"expectedRejections":20}
+{"at":"2026-11-25T05:29:34.349Z","iterations":602,"requests":3828,"expectedRejections":23}
+{"at":"2026-11-25T05:30:34.441Z","iterations":632,"requests":4000,"expectedRejections":23}
+{"at":"2026-11-25T05:31:34.626Z","iterations":662,"requests":4184,"expectedRejections":23}
+{"at":"2026-11-25T05:32:34.896Z","iterations":692,"requests":4372,"expectedRejections":24}
+{"at":"2026-11-25T05:33:35.047Z","iterations":722,"requests":4561,"expectedRejections":26}
+{"at":"2026-11-25T05:34:35.173Z","iterations":752,"requests":4761,"expectedRejections":27}
+{"at":"2026-11-25T05:35:35.256Z","iterations":782,"requests":4933,"expectedRejections":27}
+{"at":"2026-11-25T05:36:35.336Z","iterations":812,"requests":5122,"expectedRejections":29}
+{"at":"2026-11-25T05:37:35.432Z","iterations":842,"requests":5310,"expectedRejections":30}
+{"at":"2026-11-25T05:38:35.592Z","iterations":872,"requests":5494,"expectedRejections":30}
+{"at":"2026-11-25T05:39:36.063Z","iterations":902,"requests":5705,"expectedRejections":33}
+{"at":"2026-11-25T05:40:36.211Z","iterations":932,"requests":5877,"expectedRejections":33}
+{"at":"2026-11-25T05:41:36.417Z","iterations":962,"requests":6061,"expectedRejections":33}
+{"at":"2026-11-25T05:42:36.606Z","iterations":992,"requests":6249,"expectedRejections":34}
+{"at":"2026-11-25T05:43:36.790Z","iterations":1022,"requests":6438,"expectedRejections":36}
+{"at":"2026-11-25T05:44:36.968Z","iterations":1052,"requests":6638,"expectedRejections":37}
+{"at":"2026-11-25T05:45:37.060Z","iterations":1082,"requests":6810,"expectedRejections":37}
+{"at":"2026-11-25T05:46:37.181Z","iterations":1112,"requests":6999,"expectedRejections":39}
+{"at":"2026-11-25T05:47:37.337Z","iterations":1142,"requests":7187,"expectedRejections":40}
+{"at":"2026-11-25T05:48:37.400Z","iterations":1172,"requests":7371,"expectedRejections":40}
+AssertionError [ERR_ASSERTION]: 검사 시작 뒤 소스가 바뀌었습니다. 이 결과를 새 소스의 검증으로 쓰지 마세요.
++ actual - expected
+
+  {
+    fileCount: 178,
++   sha256: 'acdad15654b48573463ad680cce598b36be6137933a4bab60db2f49df4051dbb'
+-   sha256: '0142b29a12a61498c058583d15a9e02f6b2d5af1939eb6538019118db7e3ac0f'
+  }
+
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\scripts\check-soak.cjs:92:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Object],
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

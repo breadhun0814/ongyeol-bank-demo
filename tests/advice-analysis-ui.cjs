@@ -1,0 +1,55 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.BANK_PLAYWRIGHT||'@playwright/test');
+const {mkdirSync}=require('node:fs');
+const {startTestServer}=require('../scripts/test-server.cjs');
+
+async function main(){
+ const server=await startTestServer();let browser;
+ try{
+  browser=await chromium.launch({headless:true,executablePath:process.env.BANK_CHROME});
+  const page=await browser.newPage({baseURL:server.url,viewport:{width:1440,height:1050}});page.setDefaultTimeout(15000);
+  const errors=[];page.on('pageerror',error=>{errors.push(error.message);console.error('PAGE ERROR:',error.message);});
+  const login=await page.request.post('/api/login',{data:{role:'business',password:'demo-bank'}}),token=(await login.json()).token;
+  async function post(name,data={}){const response=await page.request.post('/api/'+name,{data,headers:{Authorization:'Bearer '+token}});assert.equal(response.status(),200,await response.text());return response.json();}
+  async function click(name){await page.getByRole('button',{name,exact:true}).click();await page.locator('#notice').waitFor({state:'hidden'});}
+  for(const invoiceId of ['INV-PROOF1','INV-PROOF2']){const proposal=await post('invoice-preview',{invoiceId,customer:'합성 표 거래처',amount:1000,due:'2026-12-31'});await post('invoice-confirm',{id:proposal.id});}
+  await page.goto('/');await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();await page.locator('#role').selectOption('business');
+  await page.getByRole('heading',{name:'기업 입금 대조',exact:true}).waitFor();await click('청구서·입금 등록');
+  const source='📨 가상 송금 안내 <img src=x onerror="window.__adviceInjected=1">\n청구서 번호\t배분액(원)\t청구액\nINV-PROOF1\t500\t1000\nINV-PROOF2\t700\t1000';
+  async function fill(){const form=page.locator('form[data-form="deposit"]');await form.getByLabel('입금자',{exact:true}).fill('합성 표 거래처');await form.getByLabel('입금 금액 (원)',{exact:true}).fill('1500');await form.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill(source);await form.getByText('원문의 배분 항목 직접 입력',{exact:true}).click();await click('원문에서 배분 후보 찾기');return form;}
+  let form=await fill();let proof=form.locator('[data-advice-proof]');
+  assert.equal(await form.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),'INV-PROOF1=500\nINV-PROOF2=700');
+  assert.equal(await proof.locator('.advice-proof-item').count(),2);assert.match(await proof.innerText(),/표의 배분액 열 · 3행/);
+  await proof.getByText('표 머리글 확인',{exact:true}).first().click();await proof.locator('.advice-proof-item').first().locator('details blockquote').waitFor();
+  mkdirSync('test-results',{recursive:true});await proof.screenshot({path:'test-results/advice-proof-desktop.png'});
+  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'advice overflow '+width);}
+  await page.setViewportSize({width:390,height:844});await proof.screenshot({path:'test-results/advice-proof-mobile.png'});
+  assert.equal(await page.getByRole('dialog').count(),0,'bank editing should not open the mobile chat');
+  await form.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill('조건: 확인되면 지급합니다.\n'+source);
+  await form.locator('[data-advice-proof]').waitFor({state:'detached'});assert.equal(await form.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),'');
+  await click('원문에서 배분 후보 찾기');await form.getByText('배분 후보를 찾지 못했습니다.',{exact:false}).waitFor();
+  await form.getByLabel('가상 송금 안내 (선택)',{exact:true}).fill(source);await click('원문에서 배분 후보 찾기');
+  await form.getByLabel('검토한 배분 항목',{exact:true}).fill('INV-PROOF1=400\nINV-PROOF2=700');
+  const manual=page.waitForResponse(response=>response.url().endsWith('/api/deposit-preview'));await click('입금 등록 미리보기');
+  const manualResult=await (await manual).json();assert.equal(manualResult.adviceReview,undefined);
+  assert.equal((await post('state')).deposits.filter(row=>row.payer==='합성 표 거래처').length,0);
+  await page.reload();await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();await page.locator('#role').selectOption('business');
+  await page.getByRole('heading',{name:'기업 입금 대조',exact:true}).waitFor();await click('청구서·입금 등록');
+  form=await fill();const preview=page.waitForResponse(response=>response.url().endsWith('/api/deposit-preview'));await click('입금 등록 미리보기');
+  const previewResult=await (await preview).json();assert.equal(previewResult.adviceReview.selected.length,2);
+  const intake=page.locator('section').filter({has:page.getByRole('heading',{name:'등록 내용을 확인해 주세요',exact:true})});
+  await intake.getByText('가상 송금 안내 원문',{exact:true}).click();await intake.getByRole('heading',{name:'원문에서 확인한 배분 근거',exact:true}).waitFor();
+  assert.equal(await page.locator('#main img').count(),0);assert.equal(await page.evaluate(()=>window.__adviceInjected),undefined);
+  await click('등록 확정');await click('입금 대조');await click('송금 안내로 배분 미리보기');await click('일괄 정산 확정');
+  const state=await post('state'),settled=state.settlements.find(row=>row.invoiceId==='INV-PROOF1');assert.equal(settled.adviceBasis.adviceReview.selected.length,2);
+  await page.locator(`[data-action="page:${settled.id}"]`).click();await page.getByRole('heading',{name:'가상 정산 보고서',exact:true}).waitFor();
+  await page.getByText('가상 송금 안내 원문',{exact:true}).click();assert.match(await page.locator('.receipt .advice-proof').innerText(),/INV-PROOF1/);
+  assert.equal(await page.locator('#main img').count(),0);assert.deepEqual(errors,[]);
+  await click('AI 챗봇');await page.getByLabel('메시지',{exact:true}).fill('전환 중 유지할 합성 질문');
+  await page.setViewportSize({width:1440,height:900});await page.setViewportSize({width:390,height:844});
+  await page.getByRole('dialog',{name:'온결 AI 상담',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('메시지',{exact:true}).inputValue(),'전환 중 유지할 합성 질문');await page.keyboard.press('Escape');
+  console.log('PASS: 표의 배분액·원문 구간·모바일, 원문 변경/직접 수정의 근거 해제, 등록·정산 보고서, HTML 문자 표시');
+ }finally{await browser?.close();await server.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

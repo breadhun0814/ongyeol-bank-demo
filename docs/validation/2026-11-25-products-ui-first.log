@@ -1,0 +1,126 @@
+온결은행
+시연용
+개인뱅킹
+기업뱅킹
+직원 업무
+시연 계정
+개인 고객
+개인 고객 2
+기업 담당자
+기업 담당자 2
+은행 직원
+은행 직원 2
+관리자
+
+개인뱅킹 가상 금융 서비스
+
+나의 금융
+
+내 자산과 금융 업무를 한눈에 확인하세요.
+
+온결 입출금
+KRW
+11월 25일 수요일
+
+가상 원화 잔액
+
+3,850,000원
+가상 이체
+계좌 상세
+확인 후 확정하는 가상 이체
+대표 입출금계좌
+나의 카드
+카드 관리
+온결
+CHECK
+
+가상 체크카드
+
+ONGYEOL
+이용 가능
+계좌 조회
+잔액과 거래 내역
+이체 예약
+예약과 반복 이체 관리
+서류 발급
+증명서와 확인증
+고객 문의
+접수와 답변 확인
+이번 달 이체
+0원
+0건의 가상 이체
+이체 예약
+0건
+모의 0일차 기준
+나의 문의
+0건
+답변 0건
+자주 보내는 분
+저장한 받는 분이 없습니다.
+받는 분 관리
+온결 금융상품
+목표에 맞는 예금과 적금을 찾아보세요
+
+12종 상품의 상세 조건·금리·예상 이자를 비교할 수 있어요.
+
+금융상품몰
+가상 예금
+기간과 금리를 비교해 보세요
+
+모의 가입부터 만기 지급까지 체험할 수 있어요.
+
+상품 비교
+최근 거래
+전체 거래
+
+최근 가상 이체가 없습니다.
+
+이체 후 거래 내역과 확인증을 여기서 확인할 수 있어요.
+첫 이체 시작
+예정 업무
+예약 관리
+예약된 이체가 없습니다.
+
+미리 등록한 이체를 모의 시계로 관리할 수 있어요.
+
+최근 알림
+
+새로운 알림이 없습니다.
+
+온결 AI
+
+가상 업무를 돕는 금융 도우미
+
+응답 방식 · 규칙 기반
+어떤 업무를 도와드릴까요?
+
+계좌 조회와 약관 확인부터
+가상 이체의 확인까지 도와드려요.
+
+잔액증명서
+이체 내역
+월세 확인
+메시지
+보내기
+가상 은행 · 시연용
+AI 평가
+온결은행
+가상 계좌와 거래로 체험하는 금융 서비스
+ONGYEOL BANK
+options is not defined 다시 시도
+홈
+계좌
+이체
+카드
+전체
+AI 챗봇
+locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for locator('#notice') to be hidden
+    2 × locator resolved to visible <div id="notice" role="status">처리 중…</div>
+    26 × locator resolved to visible <div id="notice" role="status">…</div>
+
+    at click (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\tests\products-ui.cjs:13:115)
+    at async main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\tests\products-ui.cjs:17:3) {
+  name: 'TimeoutError'
+}
