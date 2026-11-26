@@ -1,0 +1,12 @@
+{
+  "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
+  "documents": 27,
+  "links": 254,
+  "missing": [],
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846"
+  }
+}

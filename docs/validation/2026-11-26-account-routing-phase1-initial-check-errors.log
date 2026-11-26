@@ -1,0 +1,28 @@
+.F.......F...........................                                    [100%]
+================================== FAILURES ===================================
+___ test_account_projection_matches_real_same_day_execution_without_pooling ___
+tests\test_account_routing.py:43: in test_account_projection_matches_real_same_day_execution_without_pooling
+    projection=ok(bank,token,'financial-forecast',{'horizon':2})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"경로를 찾을 수 없습니다."}
+E   assert 404 == 200
+E    +  where 404 = <Response [404 Not Found]>.status_code
+_______ test_saved_work_and_template_pin_source_despite_default_change ________
+tests\test_account_routing.py:121: in test_saved_work_and_template_pin_source_despite_default_change
+    template=ok(bank,token,'template-save',{'id':plan['id'],'revision':plan['revision'],'name':'출금 계좌 고정 양식'})
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"완료한 업무만 재사용 양식으로 저장할 수 있습니다."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_account_routing.py::test_account_projection_matches_real_same_day_execution_without_pooling
+FAILED tests/test_account_routing.py::test_saved_work_and_template_pin_source_despite_default_change
+2 failed, 35 passed, 1 warning in 16.24s

@@ -1,0 +1,18 @@
+F..................................                                      [100%]
+================================== FAILURES ===================================
+_ test_graph_sync_approval_once_original_source_fact_and_stopping_auto_consent _
+tests\test_bill_connections_ai.py:10: in test_graph_sync_approval_once_original_source_fact_and_stopping_auto_consent
+    assert pending['status']=='awaiting' and pending['ai']['mode']=='rules' and pending['operation']=='bill-sync-confirm'
+E   AssertionError: assert ('failed' == 'awaiting'
+E     
+E     - awaiting
+E     + failed)
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_bill_connections_ai.py::test_graph_sync_approval_once_original_source_fact_and_stopping_auto_consent
+1 failed, 34 passed, 1 warning in 19.70s

@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Overflow combinations: [{"name":"홈","width":320,"textPercent":200,"viewport":320,"document":333,"offenders":[{"tag":"SPAN","cls":"","text":"고객 문의접수와 답변 확인"},{"tag":"STRONG","cls":"","text":"고객 문의"}]},{"name":"금융상품몰","width":320,"textPercent":200,"viewport":320,"document":327,"offenders":[{"tag":"DIV","cls":"form-grid","text":"상품명·목적상품 종류예금·적금 전체목돈 예금매월 적금가입 기간전체 기간1개월3개월6개월12개월24개월저축 목적전체 목적목돈단기장기여행습관가입액·"},{"tag":"LABEL","cls":"","text":"상품명·목적"},{"tag":"INPUT","cls":"","text":""},{"tag":"LABEL","cls":"","text":"상품 종류예금·적금 전체목돈 예금매월 적금"},{"tag":"SELECT","cls":"","text":"예금·적금 전체목돈 예금매월 적금"}]}]
+
+2 !== 0
+
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-readability.cjs:26:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

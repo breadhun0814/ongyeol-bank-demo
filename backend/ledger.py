@@ -13,13 +13,13 @@ def entries(bank):
     for payment in bank.rows(CardPayment):
         b = payment.body
         rows.append({"id": "card:" + payment.id, "sourceId": payment.id, "kind": "card", "direction": "debit", "name": b["merchant"],
-                     "amount": b.get('netAmount',payment.amount), "grossAmount":payment.amount,"discountAmount":b.get('discountAmount',0), "at": b["at"], "status": "승인 완료 · 이후 취소" if b["status"] == "취소 완료" else b["status"], "category": b["category"]})
+                     "amount": b.get('netAmount',payment.amount), "grossAmount":payment.amount,"discountAmount":b.get('discountAmount',0), "at": b["at"], "status": "승인 완료 · 이후 취소" if b["status"] == "취소 완료" else b["status"], "category": b["category"],'accountId':b.get('sourceAccountId') or 'DEMO-CHECKING'})
         if b["status"] == "취소 완료":
             rows.append({"id": "card-cancel:" + payment.id, "sourceId": payment.id, "kind": "card", "direction": "credit", "name": b["merchant"],
-                         "amount": b.get('netAmount',payment.amount), "grossAmount":payment.amount,"discountAmount":b.get('discountAmount',0), "at": b["cancelledAt"], "status": "취소 금액 복구", "category": b["category"]})
+                         "amount": b.get('netAmount',payment.amount), "grossAmount":payment.amount,"discountAmount":b.get('discountAmount',0), "at": b["cancelledAt"], "status": "취소 금액 복구", "category": b["category"],'accountId':b.get('sourceAccountId') or 'DEMO-CHECKING'})
     rows += [{"id": "savings:"+row.id, "sourceId": row.body["depositId"], "kind": "savings", "direction": row.body["direction"],
               "name": row.body["name"], "amount": row.amount, "at": row.body["at"], "status": row.body["status"],
-              "category": "savings", "mockDate": row.body["mockDate"], "interest": row.body["interest"]} for row in bank.rows(SavingsEntry)]
+              "category": "savings", "mockDate": row.body["mockDate"], "interest": row.body["interest"],'accountId':row.body.get('accountId') or 'DEMO-CHECKING'} for row in bank.rows(SavingsEntry)]
     rows += [{"id":"cash:"+r.id, "sourceId":r.id, "amount":r.amount, "category":r.body['kind'], **r.body} for r in bank.rows(CashEntry)]
     annotations = {row.source_key: row for row in bank.rows(TransactionAnnotation)}
     for row in rows:

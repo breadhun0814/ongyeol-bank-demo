@@ -1,0 +1,17 @@
+..............F...........                                               [100%]
+================================== FAILURES ===================================
+__________ test_account_cap_unique_names_strict_input_and_role_scope __________
+tests\test_checking.py:105: in test_account_cap_unique_names_strict_input_and_role_scope
+    assert post(bank, token, 'recurring-preview', {'recipient':'����','amount':1,'unit':'month','interval':1,'firstDate':'2026-12-01','remainingRuns':1,'sourceAccountId':MAIN}).status_code == 422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = post(<starlette.testclient.TestClient object at 0x000002BC1D815AE0>, 'VbjFkzDO5ck9I0-KCJNeBjx5T117rCA6CSLwZw6ck4M', 'recurring-preview', {'amount': 1, 'firstDate': '2026-12-01', 'interval': 1, 'recipient': '����', ...})
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_checking.py::test_account_cap_unique_names_strict_input_and_role_scope
+1 failed, 25 passed, 1 warning in 12.63s

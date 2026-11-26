@@ -1,0 +1,64 @@
+{
+  "startedAt": "2026-11-26T02:39:14.538Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "03e7800e4e0b900e8e81588c39df8056ecb5d2ba0fcd40a9c86472948b98016a"
+  },
+  "scope": "same PC; fresh Unicode source copy; raw HTML with no dist; original Python dependencies/Node packages/Chrome reused; synthetic isolated databases; not a new dependency installation or another physical PC",
+  "checks": [
+    {
+      "id": "python-alerts-bill-sources",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 24867,
+      "log": "fresh-alerts-python-alerts-bill-sources.log"
+    },
+    {
+      "id": "account-alerts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 4742,
+      "log": "fresh-alerts-account-alerts.log"
+    },
+    {
+      "id": "bill-connections",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 6334,
+      "log": "fresh-alerts-bill-connections.log"
+    },
+    {
+      "id": "funding",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 7353,
+      "log": "fresh-alerts-funding.log"
+    },
+    {
+      "id": "products",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 7289,
+      "log": "fresh-alerts-products.log"
+    },
+    {
+      "id": "routing-restart",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 11597,
+      "log": "fresh-alerts-routing-restart.log"
+    },
+    {
+      "id": "bill-restart",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 11159,
+      "log": "fresh-alerts-bill-restart.log"
+    }
+  ],
+  "passed": true,
+  "rawFilesServedExactly": true,
+  "privateSourcePathsRejected": true,
+  "finishedAt": "2026-11-26T02:40:30.806Z"
+}

@@ -25,11 +25,13 @@ def details(bank,row):
                 'amount':payment['amount'] if payment else None,
                 'status':payment['status'] if payment else '납입 예정' if body['status']=='운용 중' else '종료로 미실행'})
     next_payment=next((p for p in schedule if p['status']=='납입 예정'),None)
+    from .checking import view as account_view,PRIMARY
+    source=account_view(bank,body.get('sourceAccountId') or PRIMARY,allow_closed=True)
     return {'account':view(row),'schedule':schedule,'nextPayment':next_payment,
             'paidOccurrences':sum(p['status']=='납입 완료' for p in schedule),
             'missedOccurrences':sum(p['status']=='잔액 부족' for p in schedule),
             'asOf':clock_date(bank).isoformat(),'currentPayout':quote(row,clock_date(bank)) if body['status']=='운용 중' else body['payout'],
-            'fundingAccount':'온결 입출금','automaticReinvestment':False,
+            'fundingAccount':source['name'],'fundingAccountId':source['id'],'sourceAccount':source,'automaticReinvestment':False,
             'scheduleNotice':'예정 납입은 향후 잔액이 충분하다는 보장이 아닙니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.'}
 
 

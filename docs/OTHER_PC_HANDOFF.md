@@ -1,6 +1,8 @@
-# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-25
+# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-26
 
-기준은 비공개 저장소 **breadhun0814/ongyeol-bank-demo**의 `main`, 확인용 태그 **handoff-2026-11-25-everyday**, 앱 **0.5.0**이다. 기능·코드 지도·검증 경계는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-25.md), 새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
+**최신 전달 기준:** 비공개 저장소 `breadhun0814/ongyeol-bank-demo`의 main 및 `handoff-2026-11-26-accounts-bills`, 앱 0.5.0이다. 11월 26일 상품 개정·출금 연결·가상 기관/원본/자동 동의·계좌별 알림·확대 표시를 포함한다. 495개/50묶음은 완료했지만 180분 검사는 사용자 중단으로 미완료다. 정확한 커밋과 범위는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-26.md), 실제 실행/제한은 VALIDATION.md 최상단을 따른다.
+
+기준은 비공개 저장소 **breadhun0814/ongyeol-bank-demo**의 `main`, 확인용 태그 **handoff-2026-11-26-accounts-bills**, 앱 **0.5.0**이다. 기능·코드 지도·검증 경계는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-26.md), 새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
 
 ## 1. 준비와 복제
 
@@ -11,7 +13,7 @@ git clone https://github.com/breadhun0814/ongyeol-bank-demo.git
 Set-Location .\ongyeol-bank-demo
 git status --short
 git log -1 --oneline
-git show --no-patch --oneline handoff-2026-11-25-everyday
+git show --no-patch --oneline handoff-2026-11-26-accounts-bills
 python --version
 ```
 
@@ -51,7 +53,7 @@ $env:PORT = '4173'
 3. 목표를 0원으로 만들고 모으기·꺼내기를 확인한다. 보관액을 입출금 잔액이나 전체 자산에 중복 집계하지 않는다.
 4. 예적금 가입 뒤 만기 30/7/1일 전 설정과 모의 날짜의 도달 기록을 확인한다. 문자·푸시나 실제 시계의 예약 실행이 아니다.
 
-기본 계좌 변경은 새 즉시 이체의 초기 선택만 바꾼다. 카드·예적금·기존 예약/반복 이체·맞춤 잔액 알림은 원래 연결 계좌를 사용한다. 상세·채팅 문장은 [생활 금융 안내](EVERYDAY_BANKING.md), 상품 12종·카드 4종은 [상품](PRODUCT_BANKING.md)·[카드/이체](CARD_ACCOUNT_SERVICES.md)를 따른다.
+기본 계좌 변경은 새 즉시 이체의 초기 선택만 바꾼다. [출금 계좌 연결](AUTOMATIC_ACCOUNTS.md)은 다음 카드 결제/새 가입·예약·반복의 업무별 기본값을 설정하며 기존 계약·예약·환급은 원 계좌를 유지한다. [맞춤 알림](ACCOUNT_ALERTS.md)은 대상 계좌를 별도로 선택한다. [납부 기관 연결](BILL_CONNECTIONS.md)에서 가상 기관·CSV 원본·자동 예약 동의/철회·전체 원본 이력을 확인한다. 상세·채팅 문장은 [생활 금융 안내](EVERYDAY_BANKING.md), 상품 12종·카드 4종은 [상품](PRODUCT_BANKING.md)·[카드/이체](CARD_ACCOUNT_SERVICES.md)를 따른다.
 
 ## 4. 무료 로컬 AI
 
@@ -81,7 +83,7 @@ Remove-Item Env:BANK_TEST_AI_MODE -ErrorAction SilentlyContinue
 node scripts/check-all.cjs
 ```
 
-Chrome 설치 경로가 다르면 실제 경로를 지정한다. Windows 기본 구성은 38묶음·Python 384개다. Ollama/두 모델이 준비되면 `node scripts/check-all.cjs --local-ai`로 실제 모델 회귀 3묶음을 더해 41묶음을 실행한다. Windows 실행기 검사는 다른 운영체제에서 제외한다. 각 검사는 자체 임시 합성 DB를 사용하며 `test-results/check-all-results.json`과 개별 로그를 만든다. 사용자 DB를 초기화해 검사하지 않는다.
+Chrome 설치 경로가 다르면 실제 경로를 지정한다. **11월 25일 게시 소스**의 Windows 기본 구성은 38묶음·Python 384개이며 `node scripts/check-all.cjs --local-ai`는 실제 모델 회귀 3묶음을 더해 41묶음이다. **11월 26일 계좌별 알림까지 포함한 로컬 소스**는 기본 45묶음·Python 495개, `--local-ai`를 붙이면 실제 모델 5묶음을 더해 50묶음이다. 앞선 상품 개정 403개/43묶음·출금 연결 446개/47묶음·기관 482개/49묶음은 각 이전 소스의 기록이다. 실제 실행 여부와 소스별 결과는 VALIDATION.md를 확인한다. Windows 실행기 검사는 다른 운영체제에서 제외한다. 각 검사는 자체 임시 합성 DB를 사용하며 `test-results/check-all-results.json`과 개별 로그를 만든다. 사용자 DB를 초기화해 검사하지 않는다.
 
 특정 새 기능만 확인할 때는 `.\.venv\Scripts\python.exe -m pytest -q tests/test_checking.py tests/test_everyday_finance.py`, `node tests/everyday-ui.cjs`, `node scripts/check-everyday-restart.cjs`를 쓴다. 재시작 검사는 실제 서버 3회와 CLI 백업·한글 새 경로 복원을 포함한다.
 

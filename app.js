@@ -33,8 +33,9 @@ let transcriptJobs=[], transcriptId, transcriptAudio;
 let ticketAudio;
 let financialData,financialFilters={period:'this-month',horizon:30};
 let billsData, maturityData, checkingDetail, goalDetail, billReceipt;
-const everydayPages=['입출금계좌 관리','입출금계좌 내역','납부','납부 확인증','목표저축','목표저축 내역','만기 알림'];
-const everydayLabels={'checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
+let productAdminData,productAdminDetail,fundingData,billConnectionsData,billSource;
+const everydayPages=['납부 기관 연결','청구서 원본','출금 계좌 연결','입출금계좌 관리','입출금계좌 내역','납부','납부 확인증','목표저축','목표저축 내역','만기 알림'];
+const everydayLabels={'bill-connection-open':'납부 기관 연결','bill-connection-update':'납부 기관 조건 변경','bill-connection-stop':'납부 기관 연결 해지','bill-sync':'연결 청구서 불러오기','bill-csv':'CSV 청구서 가져오기','funding-change':'출금 계좌 연결 변경','schedule':'예약 이체','recurring':'반복 이체','checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
 const won = value => Number(value).toLocaleString('ko-KR') + '원';
 const foreignAmount = (minor,currency,digits) => currency+' '+(minor/10**digits).toLocaleString('ko-KR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,7 +64,7 @@ async function api(name, input={}) {
   const body=JSON.stringify(input);
   const signature=token+':'+name+':'+body;
   const mutation=!['login','state','receipt','statement','rule-test','ai-status','ai-list','ai-evaluation','ai-ticket-draft','work-list','work-get','work-parse','recurring-history','ledger-search','advice-candidates','advice-mail','advice-analyze','transaction-details','attachment-read','alert-list','login-history','financial-summary','remittance-draft-get','stt-list','stt-audio','stt-ticket-audio'].includes(name) && !name.endsWith('-preview');
-  const readProduct=['product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','maturity-list'].includes(name);
+  const readProduct=['bill-connections','bill-csv-template','bill-source-read','funding-settings','product-admin-list','product-admin-detail','product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','maturity-list'].includes(name);
   if (mutation && !readProduct && !retryKeys.has(signature)) retryKeys.set(signature,crypto.randomUUID());
   const headers={'Content-Type':'application/json',Authorization:'Bearer '+token};
   if (mutation && !readProduct) headers['Idempotency-Key']=retryKeys.get(signature);
@@ -78,6 +79,7 @@ async function api(name, input={}) {
 }
 async function refresh() {
   state = await api('state');
+  if(role==='admin'&&page==='상품 조건 관리')await refreshProductAdmin();
   if(role==='personal')await refreshEveryday();
   if(ticketAudio&&!state.tickets?.some(ticket=>ticket.id===ticketAudio.id&&ticket.voiceShare?.includeOriginal)){
     URL.revokeObjectURL(ticketAudio.url);ticketAudio=undefined;
@@ -125,6 +127,7 @@ async function login(nextRole) {
   alertData=editingAlert=undefined;
   financialData=undefined;financialFilters={period:'this-month',horizon:30};
   billsData=maturityData=checkingDetail=goalDetail=billReceipt=undefined;
+  productAdminData=productAdminDetail=fundingData=billConnectionsData=billSource=undefined;
   productData=productDetail=productCalculation=productComparison=undefined;
   savingsDetail=undefined;
   cardProductsData=cardBenefitQuote=undefined;
@@ -191,7 +194,7 @@ function messages() {
         <label>최대 금액 (원)<input name="max" type="number" min="0" max="100000000" value="${esc(m.filters.max)}"></label>
         <button>수정한 조건으로 조회</button></form></details>`:'';
     const deposits=m.deposits?.length?`<ul>${m.deposits.map(item=>`<li>${esc(item.id)} · ${won(item.amount)}</li>`).join('')}</ul>`:'';
-    const document=(m.everydayPage?btn('관련 화면 열기','page:'+m.everydayPage):'')+(m.statement?btn(m.statement.contract?.kind==='installment'?'발급한 적금 증명서 열기':m.statement.kind==='term-deposit'?'발급한 예금 증명서 열기':'발급한 잔액증명서 열기','chat-statement:'+m.id):'')+(m.remittanceForm?btn('채팅에서 초안 작성','chat-remittance-start'):'')+(m.remittanceDraftId?btn('저장한 해외송금 초안 열기','remittance-draft:'+m.remittanceDraftId):'')+(m.workPlanId?btn('업무 계획 열기','work-open:'+m.workPlanId):'')+(m.correctionId?btn('정정 보고서','page:'+m.correctionId):'');
+    const document=(m.billSourceId?btn('청구서 답변 원본 열기','everyday-bill-source:'+m.billSourceId):'')+(m.everydayPage?btn('관련 화면 열기','page:'+m.everydayPage):'')+(m.statement?btn(m.statement.contract?.kind==='installment'?'발급한 적금 증명서 열기':m.statement.kind==='term-deposit'?'발급한 예금 증명서 열기':'발급한 잔액증명서 열기','chat-statement:'+m.id):'')+(m.remittanceForm?btn('채팅에서 초안 작성','chat-remittance-start'):'')+(m.remittanceDraftId?btn('저장한 해외송금 초안 열기','remittance-draft:'+m.remittanceDraftId):'')+(m.workPlanId?btn('업무 계획 열기','work-open:'+m.workPlanId):'')+(m.correctionId?btn('정정 보고서','page:'+m.correctionId):'');
     return `<div class="bubble ${m.user?'mine':''} ${prior?'correction':''}"><p>${esc(m.text)}</p>${filters}${edit}${m.type==='ticket-evidence-request'?btn('고객 문의에서 제출','page:고객 문의'):''}${items}${deposits}${details(m.evidence)}${aiDetails(m.ai)}${document}${chatProducts(m)}${m.accountOverview?btn('계좌 상세·이체 한도','page:계좌 상세'):''}${prior?`<details><summary>이전 답변</summary><p>${esc(prior.text)}</p></details>`:''}${m.transferId?`<div class="buttons">${btn('이체확인증','receipt:'+m.transferId)} ${btn('이 거래에 문의','inquire:'+m.transferId)}</div>`:''}</div>`;
   }).join('');
 }
@@ -205,7 +208,7 @@ function aiWorkflows() {
     const label=isEverydayOperation(item.operation)?'AI '+everydayLabel(item.operation)+' 확정':item.operation==='transfer-confirm'?'AI 이체 확정':item.operation==='card-confirm'?'AI 카드 변경 확정':
       item.operation==='batch-match-confirm'?'AI 일괄 정산 확정':item.operation==='savings-open-confirm'?'AI 상품 가입 확정':item.operation==='card-product-confirm'?'AI 카드 상품 변경 확정':item.operation==='transfer-limit-confirm'?'AI 이체 한도 변경 확정':'AI 정산 확정';
     const retryLabel=item.failureKind==='refresh-approval'?'최신 내용으로 다시 확인':'실패 단계 다시 시도';
-    const content=p?(isEverydayOperation(item.operation)?everydayRows(p,item.operation):'')+(item.operation==='transfer-limit-confirm'?transferLimitRows(p):'')+(p.productContract?cardProductRows(p):p.contract?savingsChatRows(p):'')+(p.recipient?row('받는 분',esc(p.recipient))+row('가상 금액',won(p.amount))+transferMetadata(p):'')+
+    const content=p?(isEverydayOperation(item.operation)?everydayRows(p,item.operation):'')+(item.operation==='transfer-limit-confirm'?transferLimitRows(p):'')+(p.productContract?cardProductRows(p):p.contract?savingsChatRows(p):'')+(p.recipient&&!isEverydayOperation(item.operation)?row('받는 분',esc(p.recipient))+row('가상 금액',won(p.amount))+transferMetadata(p):'')+
       (item.operation==='card-confirm'?row('변경 후 카드 상태',p.locked?'잠금':'이용 가능'):'')+
       (p.matches?batchMatchRows(p):p.total&&p.ids?row('대상 청구서',esc(p.invoiceId||'INV-204'))+row('정산 금액',won(p.total))+row('포함 입금',p.ids.map(esc).join(', '))+row('확정 후 미수금',won(p.remaining)):'')+
       (p.balance!==undefined?row(p.contract?'가입 후 입출금 잔액':'이체 후 잔액',won(p.balance-p.amount)):''):'';
@@ -245,10 +248,10 @@ function chatTransfer() {
 }
 function schedules() {
   return panel('예약 이체 · 모의 '+state.day+'일차',
-    '<form data-form="schedule"><label>예약 받는 분<input name="recipient" required maxlength="40"></label><label>예약 금액 (원)<input name="amount" type="number" required min="1"></label><label>며칠 후 실행<input name="days" type="number" required min="1" max="365" value="1"></label><button>예약 이체 미리보기</button></form>'+
-    (pending?.type==='schedule'?row(esc(pending.recipient)+' · 모의 '+pending.day+'일차',won(pending.amount))+btn('예약 확정','schedule-confirm',true):'')+
+    `<form data-form="schedule"><label>출금 계좌<select name="sourceAccountId">${checkingOptions(state.paymentAccounts?.schedule||'DEMO-CHECKING')}</select></label><label>예약 받는 분<input name="recipient" required maxlength="40"></label><label>예약 금액 (원)<input name="amount" type="number" required min="1"></label><label>며칠 후 실행<input name="days" type="number" required min="1" max="365" value="1"></label><button>예약 이체 미리보기</button></form>`+
+    (pending?.type==='schedule'?row(esc(pending.recipient)+' · 모의 '+pending.day+'일차',won(pending.amount))+transferMetadata(pending)+btn('예약 확정','schedule-confirm',true):'')+
     (pending?.type==='cancel'?row(esc(pending.recipient),won(pending.amount))+btn('예약 취소 확정','cancel-confirm',true):'')+
-    (state.schedules.length?state.schedules.map(item=>row(esc(item.recipient)+' · '+won(item.amount)+' · '+item.day+'일차',esc(item.status)+(item.status==='예약 중'?' '+btn('예약 취소','cancel-preview:'+item.id):''))).join(''):'<p class="muted">예약 내역이 없습니다.</p>'));
+    (state.schedules.length?state.schedules.map(item=>row(esc(item.recipient)+' · '+won(item.amount)+' · '+item.day+'일차 · '+esc(checkingName(item.sourceAccountId)),esc(item.status)+(item.status==='예약 중'?' '+btn('예약 취소','cancel-preview:'+item.id):''))).join(''):'<p class="muted">예약 내역이 없습니다.</p>'));
 }
 const repeatLabel=p=>`${p.interval}${{day:'일',week:'주',month:'개월'}[p.unit]}마다`;
 function recurring() {
@@ -256,16 +259,16 @@ function recurring() {
   const tomorrow=new Date(state.clockDate+'T12:00:00Z');tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
   const preview=pending?.type?.startsWith('recurring')?pending:undefined;
   const unitOptions=Object.entries({month:'개월',week:'주',day:'일'}).map(([value,label])=>`<option value="${value}" ${p.unit===value?'selected':''}>${label}</option>`).join('');
-  const form=`<p class="muted">모의 날짜 ${esc(state.clockDate)} 기준 · 관리자의 모의 시계 진행 시 실행됩니다.</p><form data-form="recurring" data-plan-id="${esc(p.id||'')}"><div class="form-grid"><label>받는 분<input name="recipient" required maxlength="40" value="${esc(p.recipient||'')}"></label><label>회차별 금액 (원)<input name="amount" type="number" required min="1" max="100000000" step="1" value="${esc(p.amount||'')}"></label><label>첫 실행일<input name="firstDate" type="date" required min="${tomorrow.toISOString().slice(0,10)}" value="${esc(p.nextDate||tomorrow.toISOString().slice(0,10))}"></label><label>간격<input name="interval" type="number" min="1" max="12" step="1" required value="${p.interval||1}"></label><label>주기<select name="unit">${unitOptions}</select></label><label>앞으로 실행할 횟수<input name="remainingRuns" type="number" min="1" max="60" step="1" required value="${p.remainingRuns||12}"></label></div><p class="form-help">매월 같은 날짜에 실행하며, 해당 날짜가 없는 달은 말일에 실행합니다. 잔액 부족 회차는 재시도하지 않고 다음 회차로 넘어갑니다.</p><div class="buttons"><button class="primary">${p.id?'반복 이체 변경 미리보기':'반복 이체 미리보기'}</button>${p.id?btn('편집 취소','recurring-edit-cancel'):''}</div></form>`;
+  const form=`<p class="muted">모의 날짜 ${esc(state.clockDate)} 기준 · 관리자의 모의 시계 진행 시 실행됩니다.</p><form data-form="recurring" data-plan-id="${esc(p.id||'')}"><div class="form-grid"><label>출금 계좌<select name="sourceAccountId">${checkingOptions(p.sourceAccountId||(p.id?'DEMO-CHECKING':state.paymentAccounts?.recurring||'DEMO-CHECKING'))}</select></label><label>받는 분<input name="recipient" required maxlength="40" value="${esc(p.recipient||'')}"></label><label>회차별 금액 (원)<input name="amount" type="number" required min="1" max="100000000" step="1" value="${esc(p.amount||'')}"></label><label>첫 실행일<input name="firstDate" type="date" required min="${tomorrow.toISOString().slice(0,10)}" value="${esc(p.nextDate||tomorrow.toISOString().slice(0,10))}"></label><label>간격<input name="interval" type="number" min="1" max="12" step="1" required value="${p.interval||1}"></label><label>주기<select name="unit">${unitOptions}</select></label><label>앞으로 실행할 횟수<input name="remainingRuns" type="number" min="1" max="60" step="1" required value="${p.remainingRuns||12}"></label></div><p class="form-help">매월 같은 날짜에 실행하며, 해당 날짜가 없는 달은 말일에 실행합니다. 잔액 부족 회차는 재시도하지 않고 다음 회차로 넘어갑니다.</p><div class="buttons"><button class="primary">${p.id?'반복 이체 변경 미리보기':'반복 이체 미리보기'}</button>${p.id?btn('편집 취소','recurring-edit-cancel'):''}</div></form>`;
   const previewHtml=!preview?'':panel(preview.type==='recurring-stop'?'반복 이체 해지 확인':'반복 이체 내용 확인',
     preview.type==='recurring-stop'?row('받는 분',esc(preview.previous.recipient))+row('해지 후','남은 회차 실행 중지 · 기존 이력 보존')+btn('반복 이체 해지 확정','recurring-stop-confirm',true):
-    (preview.previous?row('변경 전',esc(preview.previous.recipient)+' · '+won(preview.previous.amount)+' · '+repeatLabel(preview.previous)):'')+row('받는 분',esc(preview.recipient))+row('회차별 금액',won(preview.amount))+row('첫 실행일',esc(preview.firstDate))+row('주기',repeatLabel(preview))+row('앞으로 시도할 횟수',preview.remainingRuns+'회')+row('예정 금액 합계',won(preview.estimatedTotal))+'<p class="muted">현재 잔액을 미리 차감하지 않습니다. 실행일의 잔액에 따라 처리 결과가 달라집니다.</p>'+btn(preview.type==='recurring-update'?'반복 이체 변경 확정':'반복 이체 등록 확정',preview.type+'-confirm',true));
-  const plans=(state.recurringPlans||[]).map(item=>`<article class="repeat-plan"><div class="section-heading"><h3>${esc(item.recipient)}</h3><span class="status-tag">${esc(item.status)}</span></div><p class="repeat-amount">${won(item.amount)} <small>· ${repeatLabel(item)}</small></p>${row('다음 실행일',esc(item.nextDate||'실행 종료'))}${row('처리한 회차 / 총 회차',item.processed+' / '+item.totalRuns+'회')}<div class="buttons">${item.status==='진행 중'?btn('변경','recurring-edit:'+item.id)+btn('해지','recurring-stop-preview:'+item.id):''}${btn('실행·변경 이력','recurring-history:'+item.id)}</div></article>`).join('');
+    (preview.previous?row('변경 전',esc(preview.previous.recipient)+' · '+won(preview.previous.amount)+' · '+repeatLabel(preview.previous)):'')+row('받는 분',esc(preview.recipient))+transferMetadata(preview)+row('회차별 금액',won(preview.amount))+row('첫 실행일',esc(preview.firstDate))+row('주기',repeatLabel(preview))+row('앞으로 시도할 횟수',preview.remainingRuns+'회')+row('예정 금액 합계',won(preview.estimatedTotal))+'<p class="muted">현재 잔액을 미리 차감하지 않습니다. 실행일의 잔액에 따라 처리 결과가 달라집니다.</p>'+btn(preview.type==='recurring-update'?'반복 이체 변경 확정':'반복 이체 등록 확정',preview.type+'-confirm',true));
+  const plans=(state.recurringPlans||[]).map(item=>`<article class="repeat-plan"><div class="section-heading"><h3>${esc(item.recipient)}</h3><span class="status-tag">${esc(item.status)}</span></div><p class="repeat-amount">${won(item.amount)} <small>· ${repeatLabel(item)}</small></p>${row('출금 계좌',esc(checkingName(item.sourceAccountId)))}${row('다음 실행일',esc(item.nextDate||'실행 종료'))}${row('처리한 회차 / 총 회차',item.processed+' / '+item.totalRuns+'회')}<div class="buttons">${item.status==='진행 중'?btn('변경','recurring-edit:'+item.id)+btn('해지','recurring-stop-preview:'+item.id):''}${btn('실행·변경 이력','recurring-history:'+item.id)}</div></article>`).join('');
   return panel(p.id?'반복 이체 변경':'새 반복 이체',form)+previewHtml+panel('나의 반복 이체',plans||'<p class="muted">등록한 반복 이체가 없습니다.</p>')+recurringHistory();
 }
 function recurringHistory() {
   const h=planHistory;if(!h)return '';
-  return panel(esc(h.plan.recipient)+' · 실행·변경 이력',`<div class="buttons">${btn('이력 닫기','recurring-history-close')}</div><h3>회차별 처리</h3>${h.executions.length?h.executions.map(e=>`<div class="history-entry">${row(e.occurrence+'회차 · '+esc(e.dueDate),esc(e.status))}${row(esc(e.recipient),won(e.amount))}${e.transferId?btn('이체확인증','receipt:'+e.transferId):'<small>출금되지 않았습니다.</small>'}</div>`).join(''):'<p>아직 실행한 회차가 없습니다.</p>'}${h.beforeOccurrence?btn('이전 회차 더 보기','recurring-history-more:'+h.plan.id):''}<h3>등록·변경·해지</h3>${h.changes.map(c=>`<details class="history-entry"><summary>${esc(c.action)} · ${date(c.at)}</summary>${c.before?row('이전',esc(c.before.recipient)+' · '+won(c.before.amount)+' · '+repeatLabel(c.before)):''}${row('이후',esc(c.after.recipient)+' · '+won(c.after.amount)+' · '+repeatLabel(c.after))}${row('계획 상태',esc(c.after.status))}${row('당시 예정 회차',c.after.remainingRuns+'회')}${row('변경 주체',esc(c.by))}</details>`).join('')}${h.olderChangesOmitted?'<p class="muted">최근 변경 50건을 표시합니다.</p>':''}`);
+  return panel(esc(h.plan.recipient)+' · 실행·변경 이력',`<div class="buttons">${btn('이력 닫기','recurring-history-close')}</div><h3>회차별 처리</h3>${h.executions.length?h.executions.map(e=>`<div class="history-entry">${row(e.occurrence+'회차 · '+esc(e.dueDate),esc(e.status))}${row(esc(e.recipient),won(e.amount))}${row('출금 계좌',esc(e.sourceAccount?.name||checkingName(e.sourceAccountId)))}${e.transferId?btn('이체확인증','receipt:'+e.transferId):'<small>출금되지 않았습니다.</small>'}</div>`).join(''):'<p>아직 실행한 회차가 없습니다.</p>'}${h.beforeOccurrence?btn('이전 회차 더 보기','recurring-history-more:'+h.plan.id):''}<h3>등록·변경·해지</h3>${h.changes.map(c=>`<details class="history-entry"><summary>${esc(c.action)} · ${date(c.at)}</summary>${c.before?row('이전',esc(c.before.recipient)+' · '+won(c.before.amount)+' · '+repeatLabel(c.before)):''}${row('이후',esc(c.after.recipient)+' · '+won(c.after.amount)+' · '+repeatLabel(c.after))}${c.before?row('이전 출금 계좌',esc(c.before.sourceAccount?.name||checkingName(c.before.sourceAccountId))):''}${row('등록 출금 계좌',esc(c.after.sourceAccount?.name||checkingName(c.after.sourceAccountId)))}${row('계획 상태',esc(c.after.status))}${row('당시 예정 회차',c.after.remainingRuns+'회')}${row('변경 주체',esc(c.by))}</details>`).join('')}${h.olderChangesOmitted?'<p class="muted">최근 변경 50건을 표시합니다.</p>':''}`);
 }
 function transferPage() {
   const tabs=`<div class="transfer-tabs" aria-label="이체 종류">${[['instant','즉시 이체'],['schedule','1회 예약'],['recurring','반복 이체'],['payees','받는 분']].map(([id,label])=>`<button data-action="transfer-tab:${id}" type="button" aria-pressed="${transferTab===id}">${label}</button>`).join('')}</div>`;
@@ -277,13 +280,13 @@ function transferPage() {
 const workKinds={'transfer':'가상 이체','card':'카드 잠금·해제','balance-document':'잔액증명서 발급','transactions-document':'이체 거래내역서 발급','balance-query':'잔액 조회','transactions-query':'이체·카드 거래 조회','settlement':'기업 입금 정산','batch-settlement':'여러 청구서 일괄 정산','receivables-query':'기업 미수금 조회','settlement-report':'정산 보고서 확인'};
 const businessKinds=['settlement','batch-settlement','receivables-query','settlement-report'];
 const periods={'all':'전체 기간','this-month':'이번 달','last-month':'지난달'};
-const defaultStep=kind=>kind==='transfer'?{kind,recipient:'',amount:10000}:kind==='card'?{kind,locked:true}:['transactions-document','transactions-query'].includes(kind)?{kind,period:'last-month'}:kind==='settlement'?{kind,invoiceId:selectedInvoiceId||state.invoices[0]?.id,selection:'matching-unprocessed',period:'all'}:kind==='settlement-report'?{kind,sourceStep:1}:{kind};
+const defaultStep=kind=>kind==='transfer'?{kind,recipient:'',amount:10000,sourceAccountId:'DEMO-CHECKING'}:kind==='card'?{kind,locked:true}:['transactions-document','transactions-query'].includes(kind)?{kind,period:'last-month'}:kind==='settlement'?{kind,invoiceId:selectedInvoiceId||state.invoices[0]?.id,selection:'matching-unprocessed',period:'all'}:kind==='settlement-report'?{kind,sourceStep:1}:{kind};
 function stepDescription(d) {
   if(d.kind==='batch-settlement')return [esc(d.depositId),...(d.targets??[]).map(t=>esc(t.invoiceId)+' '+won(t.amount))].filter(Boolean).join(' · ');
   if(d.kind==='settlement')return `${esc(d.invoiceId)} · ${d.selection==='explicit'?esc(d.ids.join(' + ')):periods[d.period]+' · 시작 시점의 번호 일치 미처리 입금'}${d.overrideReason?' · 수동 대조: '+esc(d.overrideReason):''}`;
   if(d.kind==='receivables-query')return '미수금 조회 · '+esc(d.invoiceId||'전체 청구서');
   if(d.kind==='settlement-report')return d.sourceStep?`${d.sourceStep}단계에서 확정한 정산 보고서`:esc(d.settlementId)+' 정산 보고서';
-  return d.kind==='transfer'?`${esc(d.recipient)} · ${won(d.amount)}`:d.kind==='card'?(d.locked?'카드 잠금':'카드 잠금 해제'):['transactions-document','transactions-query'].includes(d.kind)?periods[d.period]+' · '+workKinds[d.kind]:workKinds[d.kind];
+  return d.kind==='transfer'?`${esc(d.recipient)} · ${won(d.amount)} · 출금 ${esc(checkingName(d.sourceAccountId))}`:d.kind==='card'?(d.locked?'카드 잠금':'카드 잠금 해제'):['transactions-document','transactions-query'].includes(d.kind)?periods[d.period]+' · '+workKinds[d.kind]:workKinds[d.kind];
 }
 function captureWorkDraft() {
   const form=document.querySelector('form[data-form="work-editor"]');if(!form||!workDraft)return;
@@ -291,7 +294,7 @@ function captureWorkDraft() {
   workDraft.steps=workDraft.steps.map((old,index)=>{
     if(index<(workDraft.frozen||0))return old;
     const kind=data.get('kind-'+index)||old.kind;
-    if(kind==='transfer')return {kind,recipient:data.get('recipient-'+index)||'',amount:Number(data.get('amount-'+index))};
+    if(kind==='transfer')return {kind,recipient:data.get('recipient-'+index)||'',amount:Number(data.get('amount-'+index)),sourceAccountId:data.get('sourceAccountId-'+index)||'DEMO-CHECKING'};
     if(kind==='card')return {kind,locked:data.get('locked-'+index)==='true'};
     if(['transactions-document','transactions-query'].includes(kind))return {kind,period:data.get('period-'+index)||'all'};
     if(kind==='settlement'){
@@ -320,7 +323,7 @@ function businessWorkFields(s,i){
 function workEditor() {
   if(!workDraft)return panel('새 업무 계획',`<form data-form="work-parse"><label>여러 업무를 한 문장으로 입력<input required name="text" maxlength="500" placeholder="${role==='business'?'INV-204 미처리 입금 정산하고 미수금 알려줘':'홍길동에게 5만원 보내고 카드 잠가줘'}"></label><button>규칙 기반으로 단계 나누기</button></form><p class="muted">${role==='business'?'청구서별 입금 정산·미수금 조회·앞선 정산 보고서를 지원합니다.':'이체·카드 잠금/해제·잔액·거래 조회·서류 발급을 지원합니다.'} 실행 전 단계와 순서를 수정할 수 있습니다.</p>${btn('직접 단계 구성','work-new')}`);
   const d=workDraft;
-  return panel(d.mode==='template'?'앞으로 사용할 양식 수정':d.id?'이번 실행만 수정':'업무 계획 구성',`<p class="muted">${d.mode==='template'?'이미 생성한 업무는 그대로 유지됩니다. 변경한 양식은 다음 실행부터 사용합니다.':'완료한 단계는 보존됩니다. 저장만으로 금융 업무를 실행하지 않습니다.'}</p><form data-form="work-editor"><label>업무 이름<input name="name" required maxlength="60" value="${esc(d.name)}"></label>${d.steps.map((s,i)=>`<fieldset class="work-editor-step" ${i<(d.frozen||0)?'disabled':''}><legend>${i+1}단계 ${i<(d.frozen||0)?'· 완료 보존':''}</legend><label>업무 종류<select name="kind-${i}" data-step-kind="${i}">${Object.entries(workKinds).filter(([value])=>businessKinds.includes(value)===(role==='business')).map(([value,label])=>`<option value="${value}" ${s.kind===value?'selected':''}>${label}</option>`).join('')}</select></label>${businessKinds.includes(s.kind)?businessWorkFields(s,i):s.kind==='transfer'?`<div class="form-grid"><label>받는 분<input name="recipient-${i}" required maxlength="40" value="${esc(s.recipient)}"></label><label>원화 금액<input name="amount-${i}" type="number" min="1" max="100000000" step="1" required value="${s.amount}"></label></div>`:s.kind==='card'?`<label>변경할 상태<select name="locked-${i}"><option value="true" ${s.locked?'selected':''}>잠금</option><option value="false" ${!s.locked?'selected':''}>잠금 해제</option></select></label>`:['transactions-document','transactions-query'].includes(s.kind)?`<label>조회 기간<select name="period-${i}">${Object.entries(periods).map(([value,label])=>`<option value="${value}" ${s.period===value?'selected':''}>${label}</option>`).join('')}</select></label>`:'<p>실행 시점의 잔액을 확인합니다.</p>'}${i>=(d.frozen||0)?`<div class="buttons">${i>(d.frozen||0)?btn('위로','work-up:'+i):''}${i<d.steps.length-1?btn('아래로','work-down:'+i):''}${d.steps.length>1?btn('단계 삭제','work-remove:'+i):''}</div>`:''}</fieldset>`).join('')}<div class="buttons">${d.steps.length<6?btn('단계 추가','work-add'):''}<button class="primary">${d.mode==='template'?'양식 변경 저장':d.id?'이번 업무 변경 저장':'업무 계획 저장'}</button>${btn('편집 닫기','work-editor-close')}</div></form>`);
+  return panel(d.mode==='template'?'앞으로 사용할 양식 수정':d.id?'이번 실행만 수정':'업무 계획 구성',`<p class="muted">${d.mode==='template'?'이미 생성한 업무는 그대로 유지됩니다. 변경한 양식은 다음 실행부터 사용합니다.':'완료한 단계는 보존됩니다. 저장만으로 금융 업무를 실행하지 않습니다.'}</p><form data-form="work-editor"><label>업무 이름<input name="name" required maxlength="60" value="${esc(d.name)}"></label>${d.steps.map((s,i)=>`<fieldset class="work-editor-step" ${i<(d.frozen||0)?'disabled':''}><legend>${i+1}단계 ${i<(d.frozen||0)?'· 완료 보존':''}</legend><label>업무 종류<select name="kind-${i}" data-step-kind="${i}">${Object.entries(workKinds).filter(([value])=>businessKinds.includes(value)===(role==='business')).map(([value,label])=>`<option value="${value}" ${s.kind===value?'selected':''}>${label}</option>`).join('')}</select></label>${businessKinds.includes(s.kind)?businessWorkFields(s,i):s.kind==='transfer'?`<div class="form-grid"><label>출금 계좌<select name="sourceAccountId-${i}">${checkingOptions(s.sourceAccountId||'DEMO-CHECKING')}</select></label><label>받는 분<input name="recipient-${i}" required maxlength="40" value="${esc(s.recipient)}"></label><label>원화 금액<input name="amount-${i}" type="number" min="1" max="100000000" step="1" required value="${s.amount}"></label></div>`:s.kind==='card'?`<label>변경할 상태<select name="locked-${i}"><option value="true" ${s.locked?'selected':''}>잠금</option><option value="false" ${!s.locked?'selected':''}>잠금 해제</option></select></label>`:['transactions-document','transactions-query'].includes(s.kind)?`<label>조회 기간<select name="period-${i}">${Object.entries(periods).map(([value,label])=>`<option value="${value}" ${s.period===value?'selected':''}>${label}</option>`).join('')}</select></label>`:'<p>실행 시점의 잔액을 확인합니다.</p>'}${i>=(d.frozen||0)?`<div class="buttons">${i>(d.frozen||0)?btn('위로','work-up:'+i):''}${i<d.steps.length-1?btn('아래로','work-down:'+i):''}${d.steps.length>1?btn('단계 삭제','work-remove:'+i):''}</div>`:''}</fieldset>`).join('')}<div class="buttons">${d.steps.length<6?btn('단계 추가','work-add'):''}<button class="primary">${d.mode==='template'?'양식 변경 저장':d.id?'이번 업무 변경 저장':'업무 계획 저장'}</button>${btn('편집 닫기','work-editor-close')}</div></form>`);
 }
 function workPage() {
   const p=activeWork;
@@ -488,10 +491,10 @@ function voiceShareForm(job){
 }
 function alertsPage(){
   if(!alertData)return heading('맞춤 알림');
-  const d=editingAlert||{name:'잔액 확인',kind:'balance-below',threshold:100000,sourceKind:'all',enabled:true};
-  const kinds={all:'모든 출금',transfer:'즉시·예약·반복 이체',card:'카드 승인',savings:'예금 가입'};
-  const cards=alertData.rules.map(r=>`<article class="saved-work">${row(esc(r.name),r.enabled?'사용 중':'중지')}<p>${r.kind==='balance-below'?'입출금 잔액이 '+won(r.threshold)+' 이상에서 미만이 될 때':kinds[r.sourceKind]+' · 한 건 '+won(r.threshold)+' 이상'}</p><div class="buttons">${btn('조건 수정','alert-edit:'+r.id)}${btn(r.enabled?'알림 중지':'알림 켜기','alert-toggle:'+r.id)}${btn('알림 삭제','alert-delete:'+r.id)}</div></article>`).join('');
-  return heading('맞춤 알림')+panel(d.id?'알림 조건 수정':'새 알림 조건',`<form data-form="alert"><label>알림 이름<input name="name" required maxlength="40" value="${esc(d.name)}"></label><label>알림 종류<select name="kind" id="alert-kind" aria-label="알림 종류"><option value="balance-below" ${d.kind==='balance-below'?'selected':''}>잔액이 기준 미만으로 내려갈 때</option><option value="large-outgoing" ${d.kind==='large-outgoing'?'selected':''}>한 번의 출금이 기준 이상일 때</option></select></label><label>기준 금액 (원)<input name="threshold" type="number" required min="1" max="100000000" step="1" value="${d.threshold}"></label>${d.kind==='large-outgoing'?`<label>적용할 출금<select name="sourceKind" aria-label="적용할 출금">${Object.entries(kinds).map(([value,label])=>`<option value="${value}" ${d.sourceKind===value?'selected':''}>${label}</option>`).join('')}</select></label>`:''}<label class="toggle-label"><input name="enabled" type="checkbox" ${d.enabled?'checked':''}> 알림 사용</label><p class="form-help">저장 이후 확정되는 가상 거래에 적용합니다. 잔액 알림은 기준 이상에서 미만으로 내려가는 순간에만 발생합니다. 앱 알림을 끄면 발생 이력만 보존합니다.</p><div class="buttons"><button class="primary">${d.id?'알림 조건 변경 저장':'알림 조건 저장'}</button>${editingAlert?btn('편집 닫기','alert-editor-close'):''}</div></form>`)+panel('저장한 맞춤 알림',cards||'<p class="muted">저장한 알림이 없습니다.</p>')+panel('최근 발생 이력',alertData.events.length?alertData.events.map(e=>`<article class="history-entry"><strong>${esc(e.name)}</strong><p>${esc(e.text)}</p><small>${date(e.at)} · ${e.noticeCreated?'앱 알림 생성':'앱 알림 꺼짐 · 발생 기록만 저장'}</small></article>`).join(''):'<p class="muted">알림 조건에 해당하는 새 거래가 없습니다.</p>');
+  const d=editingAlert||{name:'잔액 확인',kind:'balance-below',threshold:100000,sourceKind:'all',accountId:'DEMO-CHECKING',enabled:true};
+  const kinds={all:'모든 출금',transfer:'즉시·예약·반복 이체',card:'카드 승인',savings:'예적금 가입·납입',bill:'청구서 납부',goal:'목표저축 모으기',own:'내 계좌 이동'};
+  const cards=alertData.rules.map(r=>`<article class="saved-work">${row(esc(r.name),r.enabled?'사용 중':'중지')}${row('대상 계좌',esc(r.account?.name||checkingName(r.accountId)))}<p>${r.kind==='balance-below'?'입출금 잔액이 '+won(r.threshold)+' 이상에서 미만이 될 때':kinds[r.sourceKind]+' · 한 건 '+won(r.threshold)+' 이상'}</p><div class="buttons">${btn('조건 수정','alert-edit:'+r.id)}${r.account?.status==='해지 완료'?'<small>계좌 해지로 중지 · 조건 수정에서 새 계좌를 선택해 주세요.</small>':btn(r.enabled?'알림 중지':'알림 켜기','alert-toggle:'+r.id)}${btn('알림 삭제','alert-delete:'+r.id)}</div>${alertChangeRows(r)}</article>`).join('');
+  return heading('맞춤 알림')+panel(d.id?'알림 조건 수정':'새 알림 조건',`<form data-form="alert"><label>대상 입출금계좌<select name="accountId" required>${alertAccountOptions(d.accountId)}</select></label><label>알림 이름<input name="name" required maxlength="40" value="${esc(d.name)}"></label><label>알림 종류<select name="kind" id="alert-kind" aria-label="알림 종류"><option value="balance-below" ${d.kind==='balance-below'?'selected':''}>잔액이 기준 미만으로 내려갈 때</option><option value="large-outgoing" ${d.kind==='large-outgoing'?'selected':''}>한 번의 출금이 기준 이상일 때</option></select></label><label>기준 금액 (원)<input name="threshold" type="number" required min="1" max="100000000" step="1" value="${d.threshold}"></label>${d.kind==='large-outgoing'?`<label>적용할 출금<select name="sourceKind" aria-label="적용할 출금">${Object.entries(kinds).map(([value,label])=>`<option value="${value}" ${d.sourceKind===value?'selected':''}>${label}</option>`).join('')}</select></label>`:''}<label class="toggle-label"><input name="enabled" type="checkbox" ${d.enabled?'checked':''}> 알림 사용</label><p class="form-help">저장 이후 확정되는 가상 거래에 적용합니다. 잔액 알림은 기준 이상에서 미만으로 내려가는 순간에만 발생합니다. 앱 알림을 끄면 발생 이력만 보존합니다.</p><div class="buttons"><button class="primary">${d.id?'알림 조건 변경 저장':'알림 조건 저장'}</button>${editingAlert?btn('편집 닫기','alert-editor-close'):''}</div></form>`)+panel('저장한 맞춤 알림',cards||'<p class="muted">저장한 알림이 없습니다.</p>')+panel('최근 발생 이력',alertData.events.length?alertData.events.map(e=>`<article class="history-entry"><strong>${esc(e.name)}</strong>${row('발생 계좌',esc(e.account?.name||checkingName(e.accountId)))}<p>${esc(e.text)}</p><small>${date(e.at)} · ${e.noticeCreated?'앱 알림 생성':'앱 알림 꺼짐 · 발생 기록만 저장'}</small></article>`).join(''):'<p class="muted">알림 조건에 해당하는 새 거래가 없습니다.</p>');
 }
 function transactionEditor(){
   const t=transactionDetail;
@@ -583,10 +586,10 @@ function savingsApproval(){
   const p=pending;
   if(!p||!['savings-open','savings-close','chat-savings-open'].includes(p.type))return '';
   const open=p.type!=='savings-close';
-  return panel(open?'예금 가입 내용을 확인해 주세요':'중도 해지 영향을 확인해 주세요',row('가상 상품',esc(p.contract?.name||p.name))+row(open&&p.contract.kind==='installment'?'월 납입액 (가입 시 첫 납입)':'원금',won(open?p.amount:p.principal))+(open?row('모의 만기일',esc(p.maturityDate))+row('가입 시 연 금리',rate(p.contract.annualBps))+completionBonus(p.contract)+bonusInterestEstimate(p)+row(p.contract.kind==='installment'?'전 회차 납입 시 예상 이자':'만기 예상 이자',won(p.estimatedInterest))+row('가입 후 입출금 잔액',won(p.balance-p.amount)):row('중도 해지 연 금리',rate(p.appliedBps))+row('경과 일수',p.days+'일')+row('지급 이자',won(p.interest))+row('원금·이자 지급 합계',won(p.payout))+row('지급 후 입출금 잔액',won(p.balance+p.payout)))+`<p class="form-help">${esc(p.convention)}${!open?' 중도 해지하면 가입 시 금리보다 낮은 중도 해지 금리를 적용합니다.':''}</p><div class="buttons">${btn(open?'가상 예금 가입 확정':'가상 예금 해지 확정',(open?'savings-open':'savings-close')+'-confirm',true)}${btn('미리보기 닫기','dismiss-preview')}</div>`);
+  return panel(open?'예금 가입 내용을 확인해 주세요':'중도 해지 영향을 확인해 주세요',row('가상 상품',esc(p.contract?.name||p.name))+transferMetadata(p)+row(open&&p.contract.kind==='installment'?'월 납입액 (가입 시 첫 납입)':'원금',won(open?p.amount:p.principal))+(open?row('모의 만기일',esc(p.maturityDate))+row('가입 시 연 금리',rate(p.contract.annualBps))+completionBonus(p.contract)+bonusInterestEstimate(p)+row(p.contract.kind==='installment'?'전 회차 납입 시 예상 이자':'만기 예상 이자',won(p.estimatedInterest))+row('가입 후 입출금 잔액',won(p.balance-p.amount)):row('중도 해지 연 금리',rate(p.appliedBps))+row('경과 일수',p.days+'일')+row('지급 이자',won(p.interest))+row('원금·이자 지급 합계',won(p.payout))+row('지급 후 입출금 잔액',won(p.balance+p.payout)))+`<p class="form-help">${esc(p.convention)}${!open?' 중도 해지하면 가입 시 금리보다 낮은 중도 해지 금리를 적용합니다.':''}</p><div class="buttons">${btn(open?'가상 예금 가입 확정':'가상 예금 해지 확정',(open?'savings-open':'savings-close')+'-confirm',true)}${btn('미리보기 닫기','dismiss-preview')}</div>`);
 }
 function savingsChatRows(p){
-  return row('가입 상품',esc(p.contract.name))+row(p.contract.kind==='installment'?'매달 납입액·첫 출금':'가입 원금',won(p.amount))+row('모의 만기일',esc(p.maturityDate))+row('기본 연 금리',rate(p.contract.annualBps))+completionBonus(p.contract)+bonusInterestEstimate(p)+row('만기 유지·전 회차 납입 시 예상 이자',won(p.estimatedInterest))+`<p class="form-help">${esc(p.convention)}</p>`;
+  return productVersionInfo(p.contract)+transferMetadata(p)+row('가입 상품',esc(p.contract.name))+row(p.contract.kind==='installment'?'매달 납입액·첫 출금':'가입 원금',won(p.amount))+row('모의 만기일',esc(p.maturityDate))+row('기본 연 금리',rate(p.contract.annualBps))+completionBonus(p.contract)+bonusInterestEstimate(p)+row('만기 유지·전 회차 납입 시 예상 이자',won(p.estimatedInterest))+`<p class="form-help">${esc(p.convention)}</p>`;
 }
 const options=(values,selected)=>Object.entries(values).map(([value,label])=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`).join('');
 function productButtons(product){
@@ -614,7 +617,7 @@ function transferMetadata(p){
   return (p.sourceAccount?row('출금 계좌',esc(p.sourceAccount.name)+' · '+esc(p.sourceAccount.number)):'')+(p.payeeSnapshot?.bankName?row('저장한 시연 은행·계좌',esc(p.payeeSnapshot.bankName)+' · '+esc(p.payeeSnapshot.accountNumber)):'')+(p.senderName?row('보내는 분 표시',esc(p.senderName)):'')+(p.memo?row('이체 메모',esc(p.memo)):'');
 }
 function cardProductRows(p){
-  return row('현재 가상 상품',esc(p.previousProduct.name))+row('변경할 가상 상품',esc(p.productContract.name))+row('연회비','0원')+row('할인율',rate(p.productContract.rateBps))+row('월 할인 한도',won(p.productContract.monthlyCap))+`<p>기존 가상 체크카드에 상품을 적용하며, 과거 결제의 조건·할인과 월 사용 한도는 보존합니다. 실물 카드 발급은 하지 않습니다.</p>`;
+  return row('현재 가상 상품',esc(p.previousProduct.name)+' · v'+p.previousProduct.version)+row('신규 적용 조건','v'+p.productContract.version+' · '+esc(p.productContract.effectiveDate||'초기 시연 조건'))+row('변경할 가상 상품',esc(p.productContract.name))+row('연회비','0원')+row('할인율',rate(p.productContract.rateBps))+row('월 할인 한도',won(p.productContract.monthlyCap))+`<p>기존 가상 체크카드에 상품을 적용하며, 과거 결제의 조건·할인과 월 사용 한도는 보존합니다. 실물 카드 발급은 하지 않습니다.</p>`;
 }
 function cardProductApproval(p){
   return panel('카드 상품 변경 내용을 확인해 주세요',cardProductRows(p)+`<div class="buttons">${btn('가상 카드 상품 변경 확정','card-product-confirm',true)}${btn('미리보기 닫기','dismiss-preview')}</div>`);
@@ -624,10 +627,10 @@ function cardProductsPage(){
   const d=cardProductsData;
   return heading('가상 체크카드 상품')+`<div class="buttons">${btn('나의 카드로 돌아가기','page:카드')}${btn('예금·적금 상품몰','page:상품몰')}</div><section class="mall-hero"><div><span class="status-tag">온결 가상 카드 4종</span><h2>자주 쓰는 곳에서<br>혜택을 확인하세요.</h2><p>연회비와 전월 실적 조건 없이, 업종별 즉시 할인을 비교하세요.</p></div><div class="mall-hero-summary"><strong>${won(state.card.benefits.totalDiscount)}</strong><span>이번 모의 달 취소 제외 할인 합계</span></div></section>`+
     (pending?.type==='card-product'?cardProductApproval(pending):'')+
-    `<div class="mall-grid">${d.products.map(p=>`<article class="bank-product" data-card-product-id="${esc(p.id)}"><span class="product-kind">가상 체크카드 · 연회비 0원</span><h2>${esc(p.name)}</h2><p>${esc(p.summary)}</p>${row('할인율',rate(p.rateBps))}${row('월 할인 한도',won(p.monthlyCap))}${row('대상 업종',p.categories.map(c=>cardCategories[c]).join(' · ')||'별도 할인 없음')}${row('할인 대상 최소 결제',won(p.minimumPayment))}<details><summary>상세 조건 보기</summary>${p.terms.map(t=>`<p>${esc(t)}</p>`).join('')}<small>${esc(p.documentId)}</small></details><form data-form="card-benefit" data-product="${esc(p.id)}"><label>예상 결제금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required></label><label>가맹점 분류<select name="category">${options(cardCategories,'food')}</select></label><button>이 카드 혜택 계산</button></form>${cardBenefitQuote?.product.id===p.id?`<div class="product-estimate">${row('가상 결제금액',won(cardBenefitQuote.grossAmount))}${row('예상 즉시 할인',won(cardBenefitQuote.discountAmount))}${row('실제 출금 예상',won(cardBenefitQuote.netAmount))}<p>${esc(cardBenefitQuote.benefitReason)} · 조회·계산만 하며 결제하지 않습니다.</p></div>`:''}${p.id===state.card.benefits.product.id?'<p class="product-eligible">현재 이용 중인 상품</p>':btn('이 카드로 변경 미리보기','card-product-preview:'+p.id,true)}</article>`).join('')}</div><p class="form-help">${esc(d.notice)}</p>`;
+    `<div class="mall-grid">${d.products.map(p=>`<article class="bank-product" data-card-product-id="${esc(p.id)}"><span class="product-kind">가상 체크카드 · 연회비 0원</span><h2>${esc(p.name)}</h2>${productVersionInfo(p)}<p>${esc(p.summary)}</p>${row('할인율',rate(p.rateBps))}${row('월 할인 한도',won(p.monthlyCap))}${row('대상 업종',p.categories.map(c=>cardCategories[c]).join(' · ')||'별도 할인 없음')}${row('할인 대상 최소 결제',won(p.minimumPayment))}<details><summary>상세 조건 보기</summary>${p.terms.map(t=>`<p>${esc(t)}</p>`).join('')}<small>${esc(p.documentId)}</small></details><form data-form="card-benefit" data-product="${esc(p.id)}"><label>예상 결제금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required></label><label>가맹점 분류<select name="category">${options(cardCategories,'food')}</select></label><button>이 카드 혜택 계산</button></form>${cardBenefitQuote?.product.id===p.id?`<div class="product-estimate">${row('가상 결제금액',won(cardBenefitQuote.grossAmount))}${row('예상 즉시 할인',won(cardBenefitQuote.discountAmount))}${row('실제 출금 예상',won(cardBenefitQuote.netAmount))}<p>${esc(cardBenefitQuote.benefitReason)} · 조회·계산만 하며 결제하지 않습니다.</p></div>`:''}${!p.availableForNew?'<p class="product-unavailable">현재 신규 적용 중지</p>':p.id===state.card.benefits.product.id&&p.version===state.card.benefits.product.version?'<p class="product-eligible">현재 이용 중인 상품</p>':btn('이 카드로 변경 미리보기','card-product-preview:'+p.id,true)}</article>`).join('')}</div><p class="form-help">${esc(d.notice)}</p>`;
 }
 function productCard(product){
-  return `<article class="bank-product" data-product-id="${esc(product.id)}"><div><span class="product-kind">${product.kind==='installment'?'매월 모으는 적금':'목돈을 맡기는 예금'} · ${product.months}개월</span><h2>${esc(product.name)}</h2><p>${esc(product.summary)}</p></div><div class="product-rate-block"><span>조건 충족 시 최고 연</span><strong>${rate(product.maximumAnnualBps)}</strong><small>기본 연 ${rate(product.annualBps)}${product.completionBonusBps?' · 완납 우대 포함':''}</small></div>${row(product.kind==='installment'?'월 납입액':'가입 금액',won(product.minimum)+' ~ '+won(product.maximum))}${productButtons(product)}</article>`;
+  return `<article class="bank-product" data-product-id="${esc(product.id)}"><div><span class="product-kind">${product.kind==='installment'?'매월 모으는 적금':'목돈을 맡기는 예금'} · ${product.months}개월</span><h2>${esc(product.name)}</h2>${productVersionInfo(product)}<p>${esc(product.summary)}</p></div><div class="product-rate-block"><span>조건 충족 시 최고 연</span><strong>${rate(product.maximumAnnualBps)}</strong><small>기본 연 ${rate(product.annualBps)}${product.completionBonusBps?' · 완납 우대 포함':''}</small></div>${row(product.kind==='installment'?'월 납입액':'가입 금액',won(product.minimum)+' ~ '+won(product.maximum))}${productButtons(product)}</article>`;
 }
 function productMall(){
   const d=productData;
@@ -646,10 +649,10 @@ function productDetailPage(){
   const d=productDetail;
   if(!d)return heading('상품 상세');
   const p=d.product,installment=p.kind==='installment';
-  return heading(esc(p.name))+`<div class="buttons">${btn('상품몰로 돌아가기','page:상품몰')}${btn('이 상품 AI에게 질문','product-chat:'+p.id)}</div>`+
+  return heading(esc(p.name))+productVersionInfo(p)+`<div class="buttons">${btn('상품몰로 돌아가기','page:상품몰')}${btn('이 상품 AI에게 질문','product-chat:'+p.id)}</div>`+
     `<section class="product-detail-banner"><span class="status-tag">${installment?'매월 정액 적금':'일시 예치 예금'} · ${esc(p.goal)}</span><h2>${esc(p.summary)}</h2><div class="product-rate-block"><span>조건 충족 시 최고 연</span><strong>${rate(p.maximumAnnualBps)}</strong><small>기본 연 ${rate(p.annualBps)} · ${p.months}개월</small></div>${productButtons(p)}</section>`+
     `<div class="product-detail-columns"><section><h2>가입 전에 확인하세요</h2>${p.terms.map((text,i)=>`<div class="product-term-item"><h3>${['가입 대상','가입 금액·기간','기본·중도 해지 금리','우대조건','납입 방식','만기 지급','이자 계산 기준','시연 상품 안내'][i]}</h3><p>${esc(text)}</p></div>`).join('')}<small>상품 설명 ${esc(p.documentId)} · 조회 ${date(d.asOf)}</small></section>`+
-    `<section><h2>이자 계산·가입 준비</h2><p>계산과 미리보기만으로는 잔액이 바뀌지 않습니다.</p><form data-form="product-calculate"><label>${installment?'매달 납입할 금액 (원)':'맡길 금액 (원)'}<input name="amount" type="number" min="${p.minimum}" max="${p.maximum}" required step="1" value="${productDraft.amount||''}" placeholder="${Math.max(p.minimum,100000)}"></label><label>중도 해지 비교 일수 (선택)<input name="earlyDays" type="number" min="0" max="800" step="1" value="${productDraft.earlyDays??''}" placeholder="30"></label><button>예상 이자 계산</button></form>${productEstimate(productCalculation)}<form data-form="product-join"><label>${installment?'가입할 월 납입액 (원)':'가입할 금액 (원)'}<input name="amount" type="number" min="${p.minimum}" max="${p.maximum}" step="1" required value="${productDraft.amount||''}"></label><label class="product-consent"><input type="checkbox" name="terms" required>상품 설명과 우대·미납·중도 해지 조건을 확인했습니다.</label><button class="primary">가입 내용 미리보기</button></form><p class="form-help">첫 출금 가능 잔액 ${won(state.balance)}. 이후 별도 확정 버튼으로 가입합니다.</p></section></div>`+(pending?.type==='savings-open'?savingsApproval():'');
+    `<section><h2>이자 계산·가입 준비</h2><p>계산과 미리보기만으로는 잔액이 바뀌지 않습니다.</p><form data-form="product-calculate">${savingsSourceSelect(productDraft.sourceAccountId)}<label>${installment?'매달 납입할 금액 (원)':'맡길 금액 (원)'}<input name="amount" type="number" min="${p.minimum}" max="${p.maximum}" required step="1" value="${productDraft.amount||''}" placeholder="${Math.max(p.minimum,100000)}"></label><label>중도 해지 비교 일수 (선택)<input name="earlyDays" type="number" min="0" max="800" step="1" value="${productDraft.earlyDays??''}" placeholder="30"></label><button>예상 이자 계산</button></form>${productEstimate(productCalculation)}<form data-form="product-join">${savingsSourceSelect(productDraft.sourceAccountId)}<label>${installment?'가입할 월 납입액 (원)':'가입할 금액 (원)'}<input name="amount" type="number" min="${p.minimum}" max="${p.maximum}" step="1" required value="${productDraft.amount||''}"></label><label class="product-consent"><input type="checkbox" name="terms" required ${productDraft.termsAcknowledged?'checked':''}>상품 설명과 우대·미납·중도 해지 조건을 확인했습니다.</label><button class="primary" ${!p.availableForNew?'disabled':''}>가입 내용 미리보기</button>${!p.availableForNew?'<p class="product-unavailable">현재 신규 가입을 중지한 상품입니다.</p>':''}</form><p class="form-help"><span data-funding-balance>선택한 계좌 출금 가능 잔액 ${won(state.checking.accounts.find(a=>a.id===fundingChoice('savings',productDraft.sourceAccountId))?.balance||0)}.</span> 이후 별도 확정 버튼으로 가입합니다.</p></section></div>`+(pending?.type==='savings-open'?savingsApproval():'');
 }
 function productComparePage(){
   if(!productComparison)return heading('상품 비교');
@@ -670,7 +673,7 @@ function savingsDetailPage(){
 function savingsPage(installment=false){
   const products=installment?state.savings.installmentProducts:state.savings.products;
   const convention=installment?state.savings.installmentConvention:state.savings.convention;
-  return heading(installment?'가상 정기 적금':'가상 예금 상품')+`<div class="product-intro"><span class="status-tag">시연 상품 · 가상 금리</span><h2>목표에 맞는 기간으로<br>차곡차곡 모아보세요.</h2><p>${installment?'등록한 금액을 매달 납입하고 모의 만기에 원금과 이자를 돌려받습니다.':'가입금은 입출금계좌에서 옮기고, 모의 만기에 원금과 이자를 돌려받습니다.'}</p></div>`+(pending?.type==='savings-open'?savingsApproval():'')+`<div class="product-grid">${products.map(product=>panel(esc(product.name),`<p class="product-term">${product.months}개월 · 단리</p><strong class="product-rate">연 ${rate(product.annualBps)}</strong>${row(installment?'월 납입액':'가입 금액',won(product.minimum)+' ~ '+won(product.maximum))}${row('중도 해지 시', '연 '+rate(product.earlyBps))}${completionBonus(product)}<form data-form="savings-open" data-product="${esc(product.id)}"><label>${installment?'매달 납입할 금액 (원)':'가입할 금액 (원)'}<input name="amount" type="number" min="${product.minimum}" max="${product.maximum}" step="1" required placeholder="100000"></label><button class="primary">${esc(product.name)} 가입 미리보기</button></form>`)).join('')}</div><p class="form-help">${esc(convention)} 실제 금융상품의 금리나 가입 조건을 나타내지 않습니다.</p>`+savingsAccounts();
+  return heading(installment?'가상 정기 적금':'가상 예금 상품')+`<div class="product-intro"><span class="status-tag">시연 상품 · 가상 금리</span><h2>목표에 맞는 기간으로<br>차곡차곡 모아보세요.</h2><p>${installment?'등록한 금액을 매달 납입하고 모의 만기에 원금과 이자를 돌려받습니다.':'가입금은 입출금계좌에서 옮기고, 모의 만기에 원금과 이자를 돌려받습니다.'}</p></div>`+(pending?.type==='savings-open'?savingsApproval():'')+`<div class="product-grid">${products.map(product=>panel(esc(product.name),`<p class="product-term">${product.months}개월 · 단리</p><strong class="product-rate">연 ${rate(product.annualBps)}</strong>${row(installment?'월 납입액':'가입 금액',won(product.minimum)+' ~ '+won(product.maximum))}${row('중도 해지 시', '연 '+rate(product.earlyBps))}${completionBonus(product)}<form data-form="savings-open" data-product="${esc(product.id)}">${savingsSourceSelect()}<label>${installment?'매달 납입할 금액 (원)':'가입할 금액 (원)'}<input name="amount" type="number" min="${product.minimum}" max="${product.maximum}" step="1" required placeholder="100000"></label><button class="primary">${esc(product.name)} 가입 미리보기</button></form>`)).join('')}</div><p class="form-help">${esc(convention)} 실제 금융상품의 금리나 가입 조건을 나타내지 않습니다.</p>`+savingsAccounts();
 }
 function settingsPage(){
   const p=state.preferences;
@@ -681,8 +684,8 @@ function financialPage(){
   if(!d)return heading('금융 생활')+panel('조회',btn('금융 요약 조회','finance-refresh'));
   const p=d.projection,max=Math.max(1,...Object.values(d.categories).map(Math.abs));
   const categories=Object.entries(d.categories).map(([name,value])=>`<div class="finance-category">${row(cardCategories[name]||esc(name),won(value))}<div class="finance-bar"><span class="${value<0?'is-credit':''}" style="width:${Math.round(Math.abs(value)/max*100)}%"></span></div></div>`).join('');
-  const events=p.events.map(e=>`<div class="forecast-entry">${row(esc(e.date)+' · '+esc(e.name),won(e.amount))}<p><span class="status-tag ${e.projectedStatus==='잔액 부족 예상'?'is-warning':''}">${esc(e.projectedStatus)}</span> ${e.kind==='savings-maturity'?'예금·적금 만기 입금':e.kind==='savings-installment'?e.occurrence+'회차 적금 납입':e.kind==='recurring'?e.occurrence+'회차 반복':'1회 예약'} · 처리 후 예상 ${won(e.balanceAfter)}</p></div>`).join('');
-  return heading('금융 생활')+panel('조회 조건',`<form data-form="financial-summary"><div class="form-grid"><label>은행 기록 월<select name="period"><option value="this-month" ${financialFilters.period==='this-month'?'selected':''}>이번 달</option><option value="last-month" ${financialFilters.period==='last-month'?'selected':''}>지난달</option></select></label><label>모의 예정 기간<select name="horizon">${[7,30,90].map(v=>`<option value="${v}" ${v===financialFilters.horizon?'selected':''}>다음 ${v}일</option>`).join('')}</select></label></div><button>금융 요약 조회</button></form><p class="muted">${esc(d.month)} · ${esc(d.dateBasis)} · 기록 ${d.transactionCount}건</p>`)+`<div class="dashboard-metrics finance-metrics"><div><span>가상 이체 출금</span><strong>${won(d.transferOut)}</strong><small>소비와 구분한 이체 합계</small></div><div><span>카드 승인·취소 차액</span><strong>${won(d.cardNet)}</strong><small>승인 ${won(d.cardApproved)}</small></div><div><span>카드 취소 복구</span><strong>${won(d.cardRefunded)}</strong><small>해당 월에 복구한 금액</small></div></div><div class="business-grid">`+panel('카드 분류별 차액',categories||'<p class="muted">이 달에 기록된 가상 카드 내역이 없습니다.</p>')+panel('가상 가맹점별 차액',d.merchants.length?d.merchants.map(m=>row(esc(m.name),won(m.net))).join(''):'<p class="muted">가맹점 기록이 없습니다.</p>')+'</div>'+panel('등록한 계획의 예정 잔액',row('현재 가상 잔액',won(p.currentBalance))+row('다음 '+p.horizon+'일 후 예상',won(p.projectedBalance))+row('등록된 실행 대상',p.count+'건 · '+won(p.attemptedTotal))+row('실행 가능한 금액',won(p.payableTotal))+row('잔액 부족 예상',p.insufficientCount+'건')+`<p class="muted">모의 ${esc(p.clockDate)}~${esc(p.endDate)} · ${esc(p.assumption)}</p><details><summary>예정 회차 ${p.count}건 보기</summary>${events||'<p>이 기간에 등록된 계획이 없습니다.</p>'}${p.olderEventsOmitted?'<p class="muted">가까운 50건을 표시합니다. 합계에는 전체 대상이 포함됩니다.</p>':''}</details><div class="buttons">${btn('1회 예약 관리','transfer-tab:schedule')}${btn('반복 이체 관리','transfer-tab:recurring')}</div>`)+`<small class="muted">조회 시점 ${date(d.asOf)} · 원장 v${d.version} · 이체와 카드 내역만 반영</small>`;
+  const events=p.events.map(e=>`<div class="forecast-entry">${row(esc(e.date)+' · '+esc(e.name),won(e.amount))}<p><span class="status-tag ${e.projectedStatus==='잔액 부족 예상'?'is-warning':''}">${esc(e.projectedStatus)}</span> ${esc(checkingName(e.accountId))} · ${e.kind==='savings-maturity'?'예금·적금 만기 입금':e.kind==='savings-installment'?e.occurrence+'회차 적금 납입':e.kind==='recurring'?e.occurrence+'회차 반복':e.kind==='bill'?'예약 납부':'1회 예약'} · 처리 후 예상 ${won(e.balanceAfter)}</p></div>`).join('');
+  return heading('금융 생활')+panel('조회 조건',`<form data-form="financial-summary"><div class="form-grid"><label>은행 기록 월<select name="period"><option value="this-month" ${financialFilters.period==='this-month'?'selected':''}>이번 달</option><option value="last-month" ${financialFilters.period==='last-month'?'selected':''}>지난달</option></select></label><label>모의 예정 기간<select name="horizon">${[7,30,90].map(v=>`<option value="${v}" ${v===financialFilters.horizon?'selected':''}>다음 ${v}일</option>`).join('')}</select></label></div><button>금융 요약 조회</button></form><p class="muted">${esc(d.month)} · ${esc(d.dateBasis)} · 기록 ${d.transactionCount}건</p>`)+`<div class="dashboard-metrics finance-metrics"><div><span>가상 이체 출금</span><strong>${won(d.transferOut)}</strong><small>소비와 구분한 이체 합계</small></div><div><span>카드 승인·취소 차액</span><strong>${won(d.cardNet)}</strong><small>승인 ${won(d.cardApproved)}</small></div><div><span>카드 취소 복구</span><strong>${won(d.cardRefunded)}</strong><small>해당 월에 복구한 금액</small></div></div><div class="business-grid">`+panel('카드 분류별 차액',categories||'<p class="muted">이 달에 기록된 가상 카드 내역이 없습니다.</p>')+panel('가상 가맹점별 차액',d.merchants.length?d.merchants.map(m=>row(esc(m.name),won(m.net))).join(''):'<p class="muted">가맹점 기록이 없습니다.</p>')+'</div>'+panel('등록한 계획의 예정 잔액',row('입출금 전체 현재 합계',won(p.accountProjections.reduce((total,a)=>total+a.currentBalance,0)))+row('입출금 전체 예상 합계',won(p.projectedCheckingTotal))+fundingProjectionRows(p)+row('원래 연결 계좌 현재 잔액',won(p.currentBalance))+row('원래 연결 계좌의 다음 '+p.horizon+'일 후 예상',won(p.projectedBalance))+row('등록된 실행 대상',p.count+'건 · '+won(p.attemptedTotal))+row('실행 가능한 금액',won(p.payableTotal))+row('잔액 부족 예상',p.insufficientCount+'건')+`<p class="muted">모의 ${esc(p.clockDate)}~${esc(p.endDate)} · ${esc(p.assumption)}</p><details><summary>예정 회차 ${p.count}건 보기</summary>${events||'<p>이 기간에 등록된 계획이 없습니다.</p>'}${p.olderEventsOmitted?'<p class="muted">가까운 50건을 표시합니다. 합계에는 전체 대상이 포함됩니다.</p>':''}</details><div class="buttons">${btn('1회 예약 관리','transfer-tab:schedule')}${btn('반복 이체 관리','transfer-tab:recurring')}</div>`)+`<small class="muted">조회 시점 ${date(d.asOf)} · 원장 v${d.version} · 이체와 카드 내역만 반영</small>`;
 }
 const cardCategories={food:'식비',transport:'교통',shopping:'쇼핑',living:'생활',other:'기타'};
 function cardPage(){
@@ -692,9 +695,9 @@ function cardPage(){
     (!c.lost?btn(state.locked?'잠금 해제 미리보기':'잠금 미리보기','card-preview')+btn('분실 신고 미리보기','card-lost-preview'):(c.replacement!=='신청 중'?btn('재발급 신청 미리보기','card-replacement-preview'):'<p class="muted">가상 재발급 신청을 접수했습니다. 관리자 시연 처리 후 새 카드의 잠금을 해제할 수 있습니다.</p>'))+
     (pending?.type==='card'?'<p>변경 후 '+(pending.locked?'잠금':'이용 가능')+'</p>'+btn('카드 상태 변경 확정','card-confirm',true):'');
   const limit=panel('이용 한도',row('하루 가상 한도',won(c.dailyLimit))+row('모의 날짜 이용 금액',won(c.todaySpent))+`<progress class="card-usage" max="${c.dailyLimit}" value="${c.todaySpent}" aria-label="모의 날짜 카드 한도 사용"></progress>`+row('남은 한도',won(c.todayRemaining))+`<p class="muted">${esc(c.clockDate)} 기준 · 취소하지 않은 승인 합계 · 모의 날짜가 바뀌면 하루 한도가 새로 적용됩니다.</p><form data-form="card-limit"><label>변경할 하루 한도 (원)<input name="dailyLimit" type="number" required min="1" max="10000000" step="1" value="${c.dailyLimit}"></label><button>한도 변경 미리보기</button></form>`);
-  const payments=c.payments.length?c.payments.map(p=>`<div class="card-payment-entry">${row(esc(p.merchant),won(p.amount))}${p.discountAmount?row('당시 즉시 할인 / 실제 출금',won(p.discountAmount)+' / '+won(p.netAmount)):''}<p>${esc(p.mockDate)} · ${cardCategories[p.category]} · <strong>${esc(p.status)}</strong></p>${p.status==='승인 완료'?btn('결제 취소 미리보기','card-cancel-preview:'+p.id):`<small>취소 반영 ${date(p.cancelledAt)}</small>`}</div>`).join(''):'<div class="empty-state">'+icon('card')+'<p>가상 카드 이용 내역이 없습니다.</p><span>아래 결제 체험에서 승인과 취소를 확인할 수 있어요.</span></div>';
+  const payments=c.payments.length?c.payments.map(p=>`<div class="card-payment-entry">${row(esc(p.merchant),won(p.amount))}${row('당시 출금·취소 환급 계좌',esc(p.sourceAccount?.name||checkingName(p.sourceAccountId)))}${p.discountAmount?row('당시 즉시 할인 / 실제 출금',won(p.discountAmount)+' / '+won(p.netAmount)):''}<p>${esc(p.mockDate)} · ${cardCategories[p.category]} · <strong>${esc(p.status)}</strong></p>${p.status==='승인 완료'?btn('결제 취소 미리보기','card-cancel-preview:'+p.id):`<small>취소 반영 ${date(p.cancelledAt)}</small>`}</div>`).join(''):'<div class="empty-state">'+icon('card')+'<p>가상 카드 이용 내역이 없습니다.</p><span>아래 결제 체험에서 승인과 취소를 확인할 수 있어요.</span></div>';
   const simulation=`<details class="card-demo"><summary>가상 결제 체험</summary><p class="muted">입출금계좌의 가상 잔액과 카드 한도에 반영됩니다.</p><form data-form="card-payment"><label>가상 가맹점<input name="merchant" required maxlength="40" placeholder="온결 카페"></label><label>결제할 금액 (원)<input name="amount" type="number" required min="1" max="100000000" step="1"></label><label>분류<select name="category">${Object.entries(cardCategories).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label><button>가상 결제 미리보기</button></form></details>`;
-  return heading('카드')+panel('나의 카드 혜택',row('이용 상품',esc(c.benefits.product.name))+row('이번 모의 달 할인 합계',won(c.benefits.totalDiscount))+row('현재 상품 남은 월 할인 한도',won(c.benefits.productDiscountRemaining))+`<p class="form-help">${esc(c.benefits.month)} 기준 · 취소 제외 · 결제 즉시 할인 · 과거 조건 보존</p>`+btn('체크카드 상품 비교','page:카드 상품'))+`<div class="card-workspace">${bankCard()}<div>${panel('온결 체크',controls)}</div></div>`+cardOperationPreview()+`<div class="business-grid">${limit}${panel('카드 이용 내역',payments+(c.olderPaymentsOmitted?'<p class="muted">최근 100건을 표시합니다.</p>':'')+simulation)}</div>`+panel('카드 변경 기록',c.history.length?`<details><summary>최근 처리 ${c.history.length}건</summary>${c.history.map(e=>row(esc(e.action),date(e.at))).join('')}${c.olderHistoryOmitted?'<p>최근 50건을 표시합니다.</p>':''}</details>`:'<p class="muted">아직 변경한 기록이 없습니다.</p>');
+  return heading('카드')+panel('나의 카드 혜택',row('이용 상품',esc(c.benefits.product.name))+row('카드 출금 계좌',esc(c.sourceAccount.name)+' · '+esc(c.sourceAccount.number))+btn('출금 계좌 연결 관리','page:출금 계좌 연결')+row('이번 모의 달 할인 합계',won(c.benefits.totalDiscount))+row('현재 상품 남은 월 할인 한도',won(c.benefits.productDiscountRemaining))+`<p class="form-help">${esc(c.benefits.month)} 기준 · 취소 제외 · 결제 즉시 할인 · 과거 조건 보존</p>`+btn('체크카드 상품 비교','page:카드 상품'))+`<div class="card-workspace">${bankCard()}<div>${panel('온결 체크',controls)}</div></div>`+cardOperationPreview()+`<div class="business-grid">${limit}${panel('카드 이용 내역',payments+(c.olderPaymentsOmitted?'<p class="muted">최근 100건을 표시합니다.</p>':'')+simulation)}</div>`+panel('카드 변경 기록',c.history.length?`<details><summary>최근 처리 ${c.history.length}건</summary>${c.history.map(e=>row(esc(e.action),date(e.at))).join('')}${c.olderHistoryOmitted?'<p>최근 50건을 표시합니다.</p>':''}</details>`:'<p class="muted">아직 변경한 기록이 없습니다.</p>');
 }
 function cardOperationPreview(){
   const p=pending;if(!p||!['card-limit','card-payment','card-cancel','card-lost','card-replacement'].includes(p.type))return '';
@@ -705,7 +708,7 @@ function cardOperationPreview(){
     'card-lost':['카드 분실 신고 확인','<p>가상 카드가 잠기고 결제가 차단됩니다. 재발급 후 새 카드의 잠금을 해제해야 합니다.</p>','카드 분실 신고 확정'],
     'card-replacement':['가상 카드 재발급 신청 확인','<p>분실 카드의 가상 재발급을 신청합니다. 관리자 시연 처리 후 발급 상태가 갱신됩니다.</p>','재발급 신청 확정']
   }[p.type];
-  return panel(config[0],config[1]+btn(config[2],p.type+'-confirm',true));
+  return panel(config[0],(p.sourceAccount?row(p.type==='card-cancel'?'환급 계좌':'출금 계좌',esc(p.sourceAccount.name)+' · '+esc(p.sourceAccount.number)):'')+config[1]+btn(config[2],p.type+'-confirm',true));
 }
 function adminCards(){
   return panel('가상 카드 재발급 처리',state.cards.map(c=>row(c.customerId==='customer-1'?'개인 고객 1':'개인 고객 2',esc(c.replacement)+(c.lost?' · 분실 신고':''))).join('')+`<form data-form="card-reissue"><label>처리할 고객<select name="customerId">${state.cards.map(c=>`<option value="${c.customerId}">${c.customerId==='customer-1'?'개인 고객 1':'개인 고객 2'} · ${esc(c.replacement)}</option>`).join('')}</select></label><button>재발급 처리 미리보기</button></form>${pending?.type==='card-reissue'?`<div class="approval-card"><p>${pending.owner==='customer-1'?'개인 고객 1':'개인 고객 2'}의 가상 재발급을 완료합니다. 새 카드는 잠금 상태로 발급됩니다.</p>${btn('가상 재발급 처리 확정','card-reissue-confirm',true)}</div>`:''}`);
@@ -897,6 +900,7 @@ function policyManagement(){
 }
 function staff() {
   const admin=role==='admin';
+  if(admin&&page==='상품 조건 관리')return productAdminPage();
   const tickets=state.tickets.map(t=>{
     const assignment=admin && t.status==='접수'?`<form data-form="assignment" data-id="${esc(t.id)}"><label>배정 직원<select name="assignee" aria-label="배정 직원"><option value="">미배정</option>${state.staff.map(user=>`<option value="${esc(user.id)}" ${t.assignee===user.id?'selected':''}>${esc(user.name)}</option>`).join('')}</select></label><button>문의 배정 저장</button></form>`:'';
     const reviews=t.reviews?.length?`<details><summary>심사 기록</summary>${t.reviews.map(item=>`<p>${esc(item.action)} · ${esc(item.by)} · ${date(item.at)}${item.action==='배정'?' · '+esc(item.from||'미배정')+' → '+esc(item.to||'미배정'):''}${item.reason?' · '+esc(item.reason):''}</p>`).join('')}</details>`:'';
@@ -908,7 +912,7 @@ function staff() {
       ${t.evidenceRequest?.status==='보완 대기'?'<p>답변을 확정하면 열려 있는 보완 요청이 종료됩니다.</p>':''}
       <label>고객 채팅에 보낼 답변<textarea required maxlength="1000" name="reply"></textarea></label><button class="primary">답변 확정</button></form>`));
   }).join('');
-  return heading(admin?'시연 데이터 관리':'고객 문의 검토')+`<div class="dashboard-metrics"><div><span>${admin?'전체 접수 문의':'배정된 문의'}</span><strong>${state.tickets.length}<em>건</em></strong><small>현재 계정 조회 범위</small></div><div><span>답변 대기</span><strong>${state.tickets.filter(t=>t.status==='접수').length}<em>건</em></strong><small>근거 검토 필요</small></div><div><span>답변 완료</span><strong>${state.tickets.filter(t=>t.status==='답변 완료').length}<em>건</em></strong><small>고객에게 전달</small></div></div>`+(admin?panel('개인 고객 1 · 지연 거래',state.delayed?'<p>가상 월세 거래가 반영되었습니다.</p>':btn('지연 월세 거래 반영','delay',true))+panel('예약 이체 모의 시계',`<p>모의 ${state.day}일차 · ${esc(state.clockDate)}</p><form data-form="clock"><label>진행할 일수<input name="days" type="number" required min="1" max="365" value="1"></label><button>모의 시계 진행</button></form>`):'')+
+  return heading(admin?'시연 데이터 관리':'고객 문의 검토')+(admin?panel('가상 상품 운영',btn('상품 조건 관리','page:상품 조건 관리',true)):'')+`<div class="dashboard-metrics"><div><span>${admin?'전체 접수 문의':'배정된 문의'}</span><strong>${state.tickets.length}<em>건</em></strong><small>현재 계정 조회 범위</small></div><div><span>답변 대기</span><strong>${state.tickets.filter(t=>t.status==='접수').length}<em>건</em></strong><small>근거 검토 필요</small></div><div><span>답변 완료</span><strong>${state.tickets.filter(t=>t.status==='답변 완료').length}<em>건</em></strong><small>고객에게 전달</small></div></div>`+(admin?panel('개인 고객 1 · 지연 거래',state.delayed?'<p>가상 월세 거래가 반영되었습니다.</p>':btn('지연 월세 거래 반영','delay',true))+panel('예약 이체 모의 시계',`<p>모의 ${state.day}일차 · ${esc(state.clockDate)}</p><form data-form="clock"><label>진행할 일수<input name="days" type="number" required min="1" max="365" value="1"></label><button>모의 시계 진행</button></form>`):'')+
     (admin?policyManagement()+adminCards():'')+(tickets||panel('접수 문의','<p>배정된 접수 문의가 없습니다.</p>'));
 }
 function render() {
@@ -974,7 +978,7 @@ mobileView.addEventListener('change',event=>{
 rolePicker.onchange=()=>run(()=>login(rolePicker.value));
 document.addEventListener('change',event=>{
   if(event.target.dataset.stepKind!==undefined){const index=Number(event.target.dataset.stepKind);captureWorkDraft();workDraft.steps[index]=defaultStep(event.target.value);render();return main.querySelector(`[name="kind-${index}"]`)?.focus();}
-  if(event.target.id==='alert-kind'){const data=new FormData(event.target.form);editingAlert={...editingAlert,name:data.get('name'),kind:data.get('kind'),threshold:Number(data.get('threshold')),sourceKind:'all',enabled:data.get('enabled')==='on'};render();return main.querySelector('#alert-kind')?.focus();}
+  if(event.target.id==='alert-kind'){const data=new FormData(event.target.form);editingAlert={...editingAlert,name:data.get('name'),kind:data.get('kind'),accountId:data.get('accountId')||editingAlert?.accountId||'DEMO-CHECKING',threshold:Number(data.get('threshold')),sourceKind:'all',enabled:data.get('enabled')==='on'};render();return main.querySelector('#alert-kind')?.focus();}
   if(event.target.dataset.workReportMode!==undefined){const index=Number(event.target.dataset.workReportMode),mode=event.target.value;captureWorkDraft();workDraft.steps[index]=mode==='record'?{kind:'settlement-report',settlementId:state.settlements[0]?.id||''}:{kind:'settlement-report',sourceStep:1};render();return main.querySelector(`[name="reportMode-${index}"]`)?.focus();}
   if(event.target.dataset.workSelection!==undefined){const index=Number(event.target.dataset.workSelection);captureWorkDraft();render();return main.querySelector(`[name="selection-${index}"]`)?.focus();}
   if (event.target.id==='ai-mode') { aiMode=event.target.value;renderChat(); }
@@ -984,6 +988,7 @@ document.addEventListener('click', event=>{
   const action=trigger?.dataset.action;
   if (!action) return;
   const [name,id]=action.split(':');
+  if(name.startsWith('product-admin-'))return run(async()=>{await productAdminAction(name,id);});
   if(name.startsWith('everyday-'))return run(async()=>{await everydayAction(name,id);});
   if (name==='retry') return run(lastRetry);
   if (name==='print') return print();
@@ -1135,7 +1140,7 @@ document.addEventListener('click', event=>{
       ticketAudio={id,url:URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))};
       return render();
     }
-    if(name==='alert-toggle'||name==='alert-delete'){const r=alertData.rules.find(r=>r.id===id);await api(name==='alert-delete'?name:'alert-update',name==='alert-delete'?{id,revision:r.revision}:{...Object.fromEntries(['id','revision','name','kind','threshold','sourceKind'].map(k=>[k,r[k]])),enabled:!r.enabled});editingAlert=undefined;return refresh();}
+    if(name==='alert-toggle'||name==='alert-delete'){const r=alertData.rules.find(r=>r.id===id);await api(name==='alert-delete'?name:'alert-update',name==='alert-delete'?{id,revision:r.revision}:{...Object.fromEntries(['id','revision','name','kind','threshold','sourceKind','accountId'].map(k=>[k,r[k]])),enabled:!r.enabled});editingAlert=undefined;return refresh();}
     if(name==='transaction-edit'){transactionDetail=await api('transaction-details',{id:decodeURIComponent(id)});page='거래 표시 관리';return render();}
     if(name==='finance-refresh'){financialData=await api('financial-summary',financialFilters);return render();}
     if(name==='login-history'){loginHistory=await api(name);return render();}
@@ -1324,6 +1329,7 @@ document.addEventListener('submit',event=>{
   event.preventDefault();
   const data=new FormData(form);
   const requestId=crypto.randomUUID();
+  if(form.dataset.form.startsWith('product-admin-'))return run(async()=>{await productAdminForm(form,data);});
   if(form.dataset.form.startsWith('everyday-'))return run(async()=>{await everydayForm(form,data);});
   run(async()=>{
     switch(form.dataset.form) {
@@ -1336,13 +1342,13 @@ document.addEventListener('submit',event=>{
         productData=await api('product-catalog',productFilters);return render();
       }
       case 'product-calculate':{
-        productDraft={amount:Number(data.get('amount')),earlyDays:data.get('earlyDays')===''?null:Number(data.get('earlyDays'))};
+        productDraft={amount:Number(data.get('amount')),sourceAccountId:data.get('sourceAccountId'),earlyDays:data.get('earlyDays')===''?null:Number(data.get('earlyDays'))};
         productCalculation=await api('product-calculate',{productId:productDetail.product.id,...productDraft});return render();
       }
       case 'product-join':{
         if(!data.has('terms'))throw new Error('상품 설명과 납입 조건을 확인해 주세요.');
-        productDraft={...productDraft,amount:Number(data.get('amount'))};
-        pending={type:'savings-open',...await api('savings-open-preview',{productId:productDetail.product.id,amount:productDraft.amount})};
+        productDraft={...productDraft,amount:Number(data.get('amount')),sourceAccountId:data.get('sourceAccountId'),termsAcknowledged:data.has('terms')};
+        pending={type:'savings-open',...await api('savings-open-preview',{productId:productDetail.product.id,amount:productDraft.amount,sourceAccountId:productDraft.sourceAccountId})};
         render();main.querySelector('.product-detail-columns + section')?.scrollIntoView({block:'center',behavior:'smooth'});return;
       }
       case 'product-compare-calculate':productComparison=await api('product-compare',{productIds:productComparison.products.map(p=>p.id),amount:Number(data.get('amount'))});return render();
@@ -1364,9 +1370,9 @@ document.addEventListener('submit',event=>{
         transcriptJobs=(await api('stt-list')).jobs;
         return render();
       }
-      case 'alert':{const values={name:data.get('name'),kind:data.get('kind'),threshold:Number(data.get('threshold')),sourceKind:data.get('sourceKind')||'all',enabled:data.get('enabled')==='on'};if(editingAlert?.id){values.id=editingAlert.id;values.revision=editingAlert.revision;}await api(editingAlert?.id?'alert-update':'alert-create',values);editingAlert=undefined;break;}
+      case 'alert':{const values={name:data.get('name'),accountId:data.get('accountId'),kind:data.get('kind'),threshold:Number(data.get('threshold')),sourceKind:data.get('sourceKind')||'all',enabled:data.get('enabled')==='on'};if(editingAlert?.id){values.id=editingAlert.id;values.revision=editingAlert.revision;}await api(editingAlert?.id?'alert-update':'alert-create',values);editingAlert=undefined;break;}
       case 'transaction-annotation':await api('transaction-annotate',{id:transactionDetail.id,revision:transactionDetail.annotationRevision,alias:data.get('alias'),category:data.get('category')||null});transactionDetail=await api('transaction-details',{id:transactionDetail.id});break;
-      case 'savings-open':pending={type:'savings-open',...await api('savings-open-preview',{productId:form.dataset.product,amount:Number(data.get('amount'))})};break;
+      case 'savings-open':pending={type:'savings-open',...await api('savings-open-preview',{productId:form.dataset.product,amount:Number(data.get('amount')),sourceAccountId:data.get('sourceAccountId')})};break;
       case 'chat-remittance':
       case 'remittance-draft': {
         const [currency,destination]=data.get('route').split(':');
@@ -1406,7 +1412,7 @@ document.addEventListener('submit',event=>{
       case 'template-save':await api('template-save',{id:activeWork.id,revision:activeWork.revision,name:data.get('name')});break;
       case 'recurring': {
         const type=form.dataset.planId?'recurring-update':'recurring';
-        const input={recipient:data.get('recipient'),amount:Number(data.get('amount')),unit:data.get('unit'),interval:Number(data.get('interval')),firstDate:data.get('firstDate'),remainingRuns:Number(data.get('remainingRuns'))};
+        const input={recipient:data.get('recipient'),sourceAccountId:data.get('sourceAccountId'),amount:Number(data.get('amount')),unit:data.get('unit'),interval:Number(data.get('interval')),firstDate:data.get('firstDate'),remainingRuns:Number(data.get('remainingRuns'))};
         if(form.dataset.planId)input.planId=form.dataset.planId;
         pending={type,...await api(type+'-preview',input)};break;
       }
@@ -1415,7 +1421,7 @@ document.addEventListener('submit',event=>{
         statement=await api('statement',{kind:'transactions',month:data.get('month')});
         page='계좌 서류';
         break;
-      case 'schedule': pending={type:'schedule',...await api('schedule-preview',{recipient:data.get('recipient'),amount:Number(data.get('amount')),days:Number(data.get('days'))})}; break;
+      case 'schedule': pending={type:'schedule',...await api('schedule-preview',{recipient:data.get('recipient'),sourceAccountId:data.get('sourceAccountId'),amount:Number(data.get('amount')),days:Number(data.get('days'))})}; break;
       case 'clock': await api('clock',{days:Number(data.get('days'))});break;
       case 'match': {
         selectedInvoiceId=data.get('invoiceId');
@@ -1487,19 +1493,23 @@ run(()=>login('personal'));
 export {};
 
 function isEverydayOperation(operation){return Object.keys(everydayLabels).some(key=>operation?.startsWith(key+'-'));}
-function everydayLabel(operation){return everydayLabels[operation?.replace(/-(?:preview|confirm)$/,'')]||'가상 업무';}
+function everydayLabel(operation){if(operation==='savings-open-confirm')return '상품 가입';if(operation==='transfer-confirm')return '이체';return everydayLabels[operation?.replace(/-(?:preview|confirm)$/,'')]||'가상 업무';}
 function everydayNavigation(){
-  return `<div class="everyday-nav" aria-label="생활 금융 메뉴">${[['입출금계좌 관리','account'],['납부','document'],['목표저축','shield'],['만기 알림','bell']].map(([title,name])=>navButton(title,name,'page:'+title,page===title)).join('')}</div>`;
+  return `<div class="everyday-nav" aria-label="생활 금융 메뉴">${[['입출금계좌 관리','account'],['출금 계좌 연결','transfer'],['납부','document'],['납부 기관 연결','document'],['목표저축','shield'],['만기 알림','bell']].map(([title,name])=>navButton(title,name,'page:'+title,page===title)).join('')}</div>`;
 }
 function portfolioSummary(){
   const p=state.portfolio;
   return `<section class="portfolio-strip" aria-label="나의 원화 자산"><div><span>원화 자산 원금 합계</span><strong>${won(p.totalAssets)}</strong></div><div><span>입출금계좌 합계</span><strong>${won(p.checkingTotal)}</strong></div><div><span>예·적금 원금</span><strong>${won(p.termPrincipal)}</strong></div><div><span>목표저축 보관액</span><strong>${won(p.goalHeld)}</strong></div></section>`;
 }
+function checkingName(id){return state.checking?.accounts.find(a=>a.id===(id||'DEMO-CHECKING'))?.name||'연결 계좌';}
 function checkingOptions(selected,includeClosed=false){
   return state.checking.accounts.filter(a=>includeClosed||a.status==='사용 중').map(a=>`<option value="${esc(a.id)}" ${a.id===(selected||(!includeClosed&&state.checking.defaultAccountId))?'selected':''}>${esc(a.name)} · ${won(a.balance)}${a.isLinked?' · 연결 계좌':''}${a.status==='해지 완료'?' · 해지':''}</option>`).join('');
 }
 function mockDayAfter(days){const d=new Date(state.clockDate+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
 async function refreshEveryday(){
+  if(page==='납부 기관 연결')billConnectionsData=await api('bill-connections');
+  if(page==='청구서 원본'&&billSource)billSource=await api('bill-source-read',{sourceId:billSource.sourceId});
+  if(page==='출금 계좌 연결')fundingData=await api('funding-settings');
   if(page==='납부')billsData=await api('bill-list');
   if(page==='만기 알림')maturityData=await api('maturity-list');
   if(page==='입출금계좌 내역'&&checkingDetail)checkingDetail=await api('checking-detail',{id:checkingDetail.account.id});
@@ -1507,7 +1517,13 @@ async function refreshEveryday(){
 }
 function everydayRows(p,operation){
   let html='';
-  if(p.bills)html+=p.bills.map(b=>row(esc(b.name),won(b.amount)) +row('청구 번호·납기일',esc(b.reference)+' · '+esc(b.dueDate))).join('');
+  if(['transfer-confirm','schedule-confirm','recurring-confirm'].includes(operation))html+=row('받는 분',esc(p.recipient))+row('가상 금액',won(p.amount))+(operation==='schedule-confirm'?row('예약 실행일','모의 '+p.day+'일차'):operation==='recurring-confirm'?row('첫 실행일',esc(p.firstDate))+row('주기·횟수',repeatLabel(p)+' · '+p.remainingRuns+'회'):row('출금 후 잔액',won(p.balance-p.amount)))+(operation!=='transfer-confirm'?'<p class="form-help">등록만으로 출금하지 않습니다. 실행일에 선택한 계좌 잔액이 부족하면 해당 회차를 건너뜁니다.</p>':'');
+  if(operation==='savings-open-confirm')html+=savingsChatRows({...p,sourceAccount:null});
+  if(p.serviceLabel)html+=row('적용할 업무',esc(p.serviceLabel))+row('기존 연결 계좌',esc(p.previousAccount.name))+row('변경 사유',esc(p.reason));
+  if(p.bills)html+=p.bills.map(b=>row(esc(b.name),won(b.amount))+row('청구 번호·납기일',esc(b.reference)+' · '+esc(b.dueDate))+(b.sourceAccount?row('출금 계좌',esc(b.sourceAccount.name))+row('자동 납부 예약',b.plannedAutomatic?'등록 후 모의 납기일에 1회 예약':esc(b.autoPayHoldReason))+row('기관별 월 승인 한도',won(b.monthlyLimit)):'')).join('');
+  if(p.alertRules)html+=row('함께 중지할 맞춤 알림',p.alertRules.length+'개')+p.alertRules.map(r=>row(esc(r.name),'발생 이력 보존 · 조건 중지')).join('')+'<p class="form-help">이 계좌를 해지하면 해당 계좌의 활성 맞춤 알림을 중지합니다. 기존 발생 기록은 보존합니다.</p>';
+  if(p.source)html+=row('원본 파일',esc(p.source.filename))+row('원본 파일 지문',`<code class="bill-code">${esc(p.source.sourceId)}</code>`)+row('새 청구서 / 중복',p.newCount+'건 / '+p.duplicateCount+'건')+row('자동 납부 예약',p.autoReservedCount+'건')+`<p class="form-help">${esc(p.sourceNotice)}</p>`;
+  if(p.connection)html+=billConnectionPreviewRows(p);
   if(p.bill)html+=row('청구서',esc(p.bill.name))+row('청구 번호',esc(p.bill.reference))+row('납부 금액',won(p.bill.amount))+row('청구 납기일',esc(p.bill.dueDate));
   if(p.fromAccount)html+=row('출금 계좌',esc(p.fromAccount.name))+row('입금 계좌',esc(p.toAccount.name))+row('이동 금액',won(p.amount))+row('이동 후 출금 계좌',won(p.fromBalanceAfter))+row('이동 후 입금 계좌',won(p.toBalanceAfter))+(p.memo?row('메모',esc(p.memo)):'');
   if(p.account)html+=row('대상 계좌',esc(p.account.name))+row('시연 계좌번호',esc(p.account.number))+row('현재 잔액',won(p.account.balance));
@@ -1529,6 +1545,9 @@ function everydayHistory(rows){
 function everydayPage(){
   const preview=pending?.type==='everyday'?everydayApproval(pending):'';
   const nav=everydayNavigation();
+  if(page==='납부 기관 연결')return billConnectionsPage(preview,nav);
+  if(page==='청구서 원본'&&billSource)return billSourcePage(nav);
+  if(page==='출금 계좌 연결')return fundingPage(preview,nav);
   if(page==='입출금계좌 관리'){
     const accounts=state.checking.accounts;
     return heading('입출금계좌 관리')+nav+portfolioSummary()+`<p class="form-help">${esc(state.checking.notice)}</p><div class="everyday-grid">`+accounts.map(a=>`<section data-checking-id="${esc(a.id)}"><div class="section-heading"><h2>${esc(a.name)}</h2><span class="status-tag">${a.status==='해지 완료'?'해지':a.isDefault?'기본 계좌':a.isLinked?'연결 계좌':'사용 중'}</span></div><p class="everyday-number">${esc(a.number)}</p><p class="everyday-balance">${won(a.balance)}</p><div class="buttons">${btn('계좌 내역','everyday-detail:'+a.id)}${a.status==='사용 중'&&!a.isDefault?btn('기본 계좌로 선택','everyday-preview:checking-default|'+a.id):''}${!a.isLinked&&a.status==='사용 중'?btn('계좌 해지 미리보기','everyday-preview:checking-close|'+a.id):''}</div></section>`).join('')+`</div>`+preview+`<div class="everyday-grid">`+panel('입출금계좌 추가',`<p>연결 계좌 포함 최대 5개를 사용할 수 있습니다. 새 계좌는 잔액 0원으로 시작합니다.</p><form data-form="everyday-open"><label>새 계좌 이름<input name="name" maxlength="40" required placeholder="예: 생활비 통장"></label><button>계좌 개설 미리보기</button></form>`)+panel('내 계좌 사이 이동',`<form data-form="everyday-move"><label>출금 계좌<select name="fromAccountId">${checkingOptions()}</select></label><label>입금 계좌<select name="toAccountId">${checkingOptions(accounts.find(a=>!a.isLinked&&a.status==='사용 중')?.id)}</select></label><label>이동 금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required></label><label>메모 (선택)<input name="memo" maxlength="40"></label><p class="form-help">내 계좌 이동은 외부 이체가 아니며 입출금계좌 합계는 그대로입니다.</p><button class="primary">계좌 이동 미리보기</button></form>`)+`</div>`;
@@ -1539,11 +1558,11 @@ function everydayPage(){
   }
   if(page==='납부'){
     const d=billsData;
-    return heading('납부')+nav+panel('나의 가상 청구서',row('미납·예약 금액 합계',won(d?.unpaidTotal||0))+btn('이번 달 가상 청구서 불러오기','everyday-preview:bill-import',true)+`<p class="form-help">${esc(d?.notice)}</p><p>모의 기준일 ${esc(state.clockDate)} · 전기요금 45,000원 / 통신요금 55,000원 / 관리비 120,000원의 예시를 불러옵니다.</p>`)+preview+`<div class="everyday-grid">`+(d?.bills||[]).map(b=>`<section data-bill-id="${esc(b.id)}"><div class="section-heading"><h2>${esc(b.name)}</h2><span class="status-tag">${esc(b.status)}${b.overdue?' · 납기 경과':''}</span></div>${row('청구 금액',won(b.amount))}${row('청구 번호',esc(b.reference))}${row('청구 납기일',esc(b.dueDate))}${b.status==='납부 완료'?btn('가상 납부 확인증','everyday-receipt:'+b.id):b.status==='예약 중'?row('예약 출금일',esc(b.scheduledDate))+btn('예약 납부 취소 미리보기','everyday-preview:bill-stop|'+b.id):`<form data-form="everyday-bill-pay" data-id="${esc(b.id)}"><label>출금 계좌<select name="accountId">${checkingOptions(b.accountId)}</select></label><label>예약일 (비워 두면 지금 납부)<input name="scheduledDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(365)}"></label>${b.failure?`<p class="form-help">${esc(b.failure)}</p>`:''}<button>납부 내용 미리보기</button></form>`}${b.attempts.length?`<details><summary>납부·예약 이력</summary>${b.attempts.map(a=>row(esc(a.date),esc(a.status))).join('')}</details>`:''}</section>`).join('')+`</div>`+(!d?.bills.length?panel('아직 청구서가 없습니다','<p>이번 달 예시 청구서를 불러온 뒤 금액과 계좌를 확인해 납부하세요.</p>'):'');
+    return heading('납부')+nav+panel('나의 가상 청구서',row('미납·예약 금액 합계',won(d?.unpaidTotal||0))+btn('기관 연결·CSV 가져오기','page:납부 기관 연결')+btn('이번 달 가상 청구서 불러오기','everyday-preview:bill-import',true)+`<p class="form-help">${esc(d?.notice)}</p><p>모의 기준일 ${esc(state.clockDate)} · 전기요금 45,000원 / 통신요금 55,000원 / 관리비 120,000원의 예시를 불러옵니다.</p>`)+preview+`<div class="everyday-grid">`+(d?.bills||[]).map(b=>`<section data-bill-id="${esc(b.id)}"><div class="section-heading"><h2>${esc(b.name)}</h2><span class="status-tag">${esc(b.status)}${b.overdue?' · 납기 경과':''}</span></div>${row('청구 금액',won(b.amount))}${row('청구 번호',esc(b.reference))}${row('청구 납기일',esc(b.dueDate))}${billProofRows(b)}${b.status==='납부 완료'?btn('가상 납부 확인증','everyday-receipt:'+b.id):b.status==='예약 중'?row('예약 출금일',esc(b.scheduledDate))+btn('예약 납부 취소 미리보기','everyday-preview:bill-stop|'+b.id):`<form data-form="everyday-bill-pay" data-id="${esc(b.id)}"><label>출금 계좌<select name="accountId">${checkingOptions(b.accountId)}</select></label><label>예약일 (비워 두면 지금 납부)<input name="scheduledDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(365)}"></label>${b.failure?`<p class="form-help">${esc(b.failure)}</p>`:''}<button>납부 내용 미리보기</button></form>`}${b.attempts.length?`<details><summary>납부·예약 이력</summary>${b.attempts.map(a=>row(esc(a.date),esc(a.status))).join('')}</details>`:''}</section>`).join('')+`</div>`+(!d?.bills.length?panel('아직 청구서가 없습니다','<p>이번 달 예시 청구서를 불러온 뒤 금액과 계좌를 확인해 납부하세요.</p>'):'');
   }
   if(page==='납부 확인증'&&billReceipt){
     const r=billReceipt;
-    return heading('납부 확인증')+nav+`<section class="receipt"><h2>가상 납부 확인증</h2>${row('납부 항목',esc(r.name))}${row('청구 번호',esc(r.reference))}${row('납부 금액',won(r.amount))}${row('출금 계좌',esc(r.sourceAccount.name))}${row('시연 계좌번호',esc(r.sourceAccount.number))}${row('납부 기준일',esc(r.paidDate))}${row('처리 시각',date(r.at))}${row('납부 방식',r.automatic?'예약일 실행':'즉시 납부')}${row('납부 후 계좌 잔액',won(r.balanceAfter))}<p class="form-help">${esc(r.notice)}</p><p class="document-id">납부 ID ${esc(r.id)}</p>${btn('인쇄·PDF 저장','print')}</section>`;
+    return heading('납부 확인증')+nav+`<section class="receipt"><h2>가상 납부 확인증</h2>${row('납부 항목',esc(r.name))}${row('청구 번호',esc(r.reference))}${row('납부 금액',won(r.amount))}${row('출금 계좌',esc(r.sourceAccount.name))}${row('시연 계좌번호',esc(r.sourceAccount.number))}${row('납부 기준일',esc(r.paidDate))}${row('처리 시각',date(r.at))}${row('납부 방식',r.automatic?'예약일 실행':'즉시 납부')}${row('납부 후 계좌 잔액',won(r.balanceAfter))}${billProofRows(r)}<p class="form-help">${esc(r.notice)}</p><p class="document-id">납부 ID ${esc(r.id)}</p>${btn('인쇄·PDF 저장','print')}</section>`;
   }
   if(page==='목표저축'){
     const d=state.goals;
@@ -1560,11 +1579,12 @@ function everydayPage(){
   return heading(page)+nav;
 }
 async function everydayAction(name,id){
+  if(['everyday-bill-sync','everyday-bill-source','everyday-bill-template','everyday-bill-download'].includes(name))return billConnectionAction(name,id);
   if(name==='everyday-confirm'){
     if(!pending||!['everyday','chat-everyday'].includes(pending.type))throw new Error('미리보기를 다시 생성해 주세요.');
     const operation=pending.operation,result=await api(operation,{id:pending.id});
     pending=undefined;
-    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
+    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:operation==='checking-close-confirm'?`계좌를 해지하고 맞춤 알림 ${result.disabledAlertIds?.length||0}개를 중지했습니다. 기존 발생 기록은 보존했습니다.`:['bill-sync-confirm','bill-csv-confirm'].includes(operation)?`신규 ${result.count}건 · 중복 ${result.duplicateCount}건 · 자동 예약 ${result.autoReserved}건. 지금은 출금하지 않았습니다.`:['schedule-confirm','recurring-confirm'].includes(operation)?'승인한 계좌의 이체 일정을 등록했습니다. 아직 출금하지 않았습니다.':result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
     return refresh();
   }
   if(name==='everyday-preview'){
@@ -1587,6 +1607,11 @@ async function everydayForm(form,data){
   let operation,payload;
   const id=form.dataset.id,revision=Number(form.dataset.revision);
   switch(form.dataset.form){
+    case 'everyday-bill-open':operation='bill-connection-open';payload={...billConnectionFields(data),billerId:data.get('billerId'),customerNumber:data.get('customerNumber'),registryRevision:billConnectionsData.registryRevision};break;
+    case 'everyday-bill-update':operation='bill-connection-update';payload={...billConnectionFields(data),id,revision};break;
+    case 'everyday-bill-stop':operation='bill-connection-stop';payload={id,revision,reason:data.get('reason')};break;
+    case 'everyday-bill-csv':{const file=data.get('csv');if(!file?.size||file.size>65536||!file.name.toLowerCase().endsWith('.csv'))throw new Error('CSV 파일을 64KB 이내로 선택해 주세요.');operation='bill-csv';payload={filename:file.name,content:await readFileBase64(file)};break;}
+    case 'everyday-funding':operation='funding-change';payload={service:form.dataset.service,accountId:data.get('accountId'),revision:fundingData.revision,reason:data.get('reason')};break;
     case 'everyday-open':operation='checking-open';payload={name:data.get('name')};break;
     case 'everyday-move':operation='own-move';payload={fromAccountId:data.get('fromAccountId'),toAccountId:data.get('toAccountId'),amount:Number(data.get('amount')),memo:data.get('memo')};break;
     case 'everyday-bill-pay':operation='bill-pay';payload={id,accountId:data.get('accountId'),scheduledDate:data.get('scheduledDate')||null};break;
@@ -1608,3 +1633,126 @@ document.addEventListener('input',event=>{
     pending=undefined;main.querySelector('.everyday-preview')?.remove();
   }
 });
+
+function productVersionInfo(p){return `<p class="product-version">조건 v${esc(p.version)} · ${esc(p.effectiveDate||'초기 시연 조건')}${p.availableForNew===false?' · 신규 가입/적용 중지':''}</p>`;}
+async function refreshProductAdmin(){
+  productAdminData=await api('product-admin-list');
+  const selected=productAdminDetail||productAdminData.products[0];
+  if(selected)productAdminDetail=await api('product-admin-detail',{family:selected.family,productId:selected.productId});
+}
+function productConditionRows(p,family){
+  return productVersionInfo(p)+row('신규 판매',p.availableForNew===false?'중지':'허용')+(family==='savings'?
+    row('기본 / 중도 해지 연 금리',rate(p.annualBps)+' / '+rate(p.earlyBps))+row('완납 우대',rate(p.completionBonusBps||0)+'p')+row('최소 / 최대 금액',won(p.minimum)+' / '+won(p.maximum)):
+    row('즉시 할인율',rate(p.rateBps))+row('월 할인 한도',won(p.monthlyCap))+row('대상 업종',p.categories.map(c=>cardCategories[c]).join(' · ')||'없음')+row('최소 결제',won(p.minimumPayment)));
+}
+function productRevisionApproval(){
+  if(!pending||!['product-revision','product-revision-cancel'].includes(pending.type))return '';
+  const p=pending,cancel=p.type==='product-revision-cancel';
+  return `<section class="product-revision-preview"><h2>${cancel?'상품 개정 예약 취소 확인':'상품 조건 개정 확인'}</h2>${cancel?
+    row('대상 개정',esc(p.revision.contract.name)+' · v'+p.revision.version)+row('예정 적용일',esc(p.revision.effectiveDate)):
+    row('대상 상품',esc(p.contract.name))+row('적용일',esc(p.effectiveDate)+(p.scheduled?' · 적용 예약':' · 지금 신규 조건 적용'))+`<div class="product-detail-columns"><div><h3>이전 등록 조건</h3>${productConditionRows(p.previous,p.family)}</div><div><h3>새 신규 가입/적용 조건</h3>${productConditionRows(p.contract,p.family)}</div></div>`}${row('사유',esc(p.reason))}<p class="form-help">${esc(p.notice)}</p><div class="buttons">${btn(cancel?'상품 개정 예약 취소 확정':'상품 조건 개정 확정','product-admin-confirm',true)}${btn('미리보기 닫기','dismiss-preview')}</div></section>`;
+}
+function productAdminPage(){
+  const d=productAdminDetail,list=productAdminData;if(!d||!list)return heading('상품 조건 관리');
+  const p=d.latest,family=d.family,current=d.current,savings=family==='savings';
+  const input=(name,label,value,min,max,step='1')=>`<label>${label}<input name="${name}" type="number" min="${min}" max="${max}" step="${step}" required value="${value}"></label>`;
+  const rateInput=(name,label,value)=>input(name,label,(value/100).toFixed(2),0,20,'0.01');
+  const fields=savings?rateInput('annualBps','기본 연 금리 (%)',p.annualBps)+rateInput('earlyBps','중도 해지 연 금리 (%)',p.earlyBps)+(p.kind==='installment'?input('completionBonusBps','완납 우대 (%p)',((p.completionBonusBps||0)/100).toFixed(2),0,5,'0.01'):'')+input('minimum','최소 가입·납입 금액 (원)',p.minimum,1,100000000)+input('maximum','최대 가입·납입 금액 (원)',p.maximum,1,100000000):
+    input('rateBps','즉시 할인율 (%)',(p.rateBps/100).toFixed(2),0,30,'0.01')+input('monthlyCap','모의 월 할인 한도 (원)',p.monthlyCap,0,100000)+input('minimumPayment','할인 대상 최소 결제 (원)',p.minimumPayment,1,100000000)+`<fieldset><legend>대상 업종</legend>${Object.entries(cardCategories).map(([value,label])=>`<label class="check-label"><input name="categories" type="checkbox" value="${value}" ${p.categories.includes(value)?'checked':''}>${label}</label>`).join('')}</fieldset>`;
+  return heading('상품 조건 관리')+`<div class="buttons">${btn('관리자 홈','page:홈')}${btn('상품 목록 새로고침','product-admin-refresh')}</div>`+
+    panel('상품 선택',`<form data-form="product-admin-select"><label>개정할 가상 상품<select name="productKey">${list.products.map(r=>`<option value="${esc(r.family+'|'+r.productId)}" ${r.family===family&&r.productId===d.productId?'selected':''}>${r.family==='savings'?'예적금':'체크카드'} · ${esc(r.current.name)} · 현재 v${r.current.version}${r.scheduledCount?' · 예약 '+r.scheduledCount+'건':''}</option>`).join('')}</select></label><button>상품 조건 불러오기</button></form><p class="form-help">모의 기준일 ${esc(d.clockDate)} · ${esc(d.notice)}</p>`)+
+    panel('현재 신규 가입/적용 조건',`<h3>${esc(current.name)}</h3>${productConditionRows(current,family)}${p.version!==current.version?`<p class="form-help">적용 예정인 최신 등록 조건 v${p.version}을 아래 편집기에 불러왔습니다.</p>`:''}`)+
+    productRevisionApproval()+panel('새 조건 등록',`<p class="form-help">상품 이름·종류·기간은 유지합니다. 적용일 이후 신규 계약에만 새 조건을 사용하며 기존 계약은 자동 변경하지 않습니다.</p><form data-form="product-admin-revision"><div class="form-grid">${fields}<label>적용일 (은행 모의 날짜)<input name="effectiveDate" type="date" min="${esc(d.clockDate)}" value="${esc(p.effectiveDate&&p.effectiveDate>d.clockDate?p.effectiveDate:d.clockDate)}" required></label></div><label class="check-label"><input name="availableForNew" type="checkbox" ${p.availableForNew!==false?'checked':''}>신규 가입·카드 상품 적용 허용</label><label>개정 사유<textarea name="reason" required maxlength="300" placeholder="변경 이유를 기록해 주세요."></textarea></label><button>상품 조건 개정 미리보기</button></form>`)+
+    panel('등록·적용·예약 취소 이력',d.history.length?d.history.map(r=>`<article class="product-revision-history" data-revision-id="${esc(r.id)}"><div class="section-heading"><h3>v${r.version} · ${esc(r.effectiveDate)}</h3><span class="status-tag">${esc(r.status)}</span></div>${productConditionRows(r.contract,family)}${row('등록 사유',esc(r.reason))}${row('등록자 / 기록 시각',esc(r.by)+' / '+date(r.at))}${r.cancellation?row('예약 취소 사유',esc(r.cancellation.reason)):r.status==='적용 예정'?`<form data-form="product-admin-cancel" data-id="${esc(r.id)}"><label>예약 취소 사유<input name="reason" required maxlength="300"></label><button>개정 예약 취소 미리보기</button></form>`:''}</article>`).join(''):'<p class="muted">등록한 개정이 없습니다. 초기 시연 조건 v1을 사용합니다.</p>');
+}
+function percentageToBps(value){
+  const match=String(value).match(/^(\d{1,2})(?:\.(\d{1,2}))?$/);if(!match)throw new Error('금리·할인율은 소수 둘째 자리까지 입력해 주세요.');
+  return Number(match[1])*100+Number((match[2]||'').padEnd(2,'0'));
+}
+async function productAdminForm(form,data){
+  if(form.dataset.form==='product-admin-select'){
+    const [family,productId]=data.get('productKey').split('|');productAdminDetail=await api('product-admin-detail',{family,productId});pending=undefined;return renderProductDestination();
+  }
+  const d=productAdminDetail;let request,operation;
+  if(form.dataset.form==='product-admin-cancel'){
+    operation='product-revision-cancel';request={revisionId:form.dataset.id,registryRevision:d.registryRevision,reason:data.get('reason')};
+  }else{
+    operation='product-revision';request={family:d.family,productId:d.productId,registryRevision:d.registryRevision,effectiveDate:data.get('effectiveDate'),availableForNew:data.has('availableForNew'),reason:data.get('reason')};
+    request[d.family]=d.family==='savings'?{annualBps:percentageToBps(data.get('annualBps')),earlyBps:percentageToBps(data.get('earlyBps')),completionBonusBps:data.has('completionBonusBps')?percentageToBps(data.get('completionBonusBps')):0,minimum:Number(data.get('minimum')),maximum:Number(data.get('maximum'))}:{rateBps:percentageToBps(data.get('rateBps')),monthlyCap:Number(data.get('monthlyCap')),minimumPayment:Number(data.get('minimumPayment')),categories:data.getAll('categories')};
+  }
+  pending={type:operation,...await api(operation+'-preview',request)};render();main.querySelector('.product-revision-preview')?.scrollIntoView({block:'center'});
+}
+async function productAdminAction(name){
+  if(name==='product-admin-refresh'){pending=undefined;return refresh();}
+  if(name==='product-admin-confirm'){
+    if(!pending||!['product-revision','product-revision-cancel'].includes(pending.type))throw new Error('상품 개정 미리보기를 다시 생성해 주세요.');
+    const result=await api(pending.type+'-confirm',{id:pending.id});pending=undefined;
+    completionNotice={page,title:result.canceled?'상품 개정 예약을 취소했습니다':result.scheduled?'상품 조건 개정을 예약했습니다':'새 신규 가입 조건을 적용했습니다',detail:'기존 계약과 과거 거래의 조건은 유지했습니다.'};return refresh();
+  }
+}
+document.addEventListener('input',event=>{
+  if(event.target.closest('form[data-form="product-admin-revision"]')&&pending?.type==='product-revision'){
+    pending=undefined;main.querySelector('.product-revision-preview')?.remove();
+  }
+});
+
+
+function fundingChoice(service,selected){return selected||state.paymentAccounts?.[service]||'DEMO-CHECKING';}
+function savingsSourceSelect(selected){return `<label>출금·납입·만기 지급 계좌<select name="sourceAccountId">${checkingOptions(fundingChoice('savings',selected))}</select></label>`;}
+function fundingProjectionRows(p){return `<div class="funding-projections">${p.accountProjections.map(a=>`<article><h3>${esc(a.name)}</h3>${row('현재 잔액',won(a.currentBalance))}${row('등록 일정 반영 예상',won(a.projectedBalance))}</article>`).join('')}</div>`;}
+function fundingPage(preview,nav){
+ const data=fundingData;
+ if(!data)return heading('출금 계좌 연결')+nav;
+ return heading('출금 계좌 연결')+nav+panel('업무별로 출금 계좌를 선택하세요',`<p>${esc(data.notice)}</p><p class="form-help">다른 계좌 잔액을 자동으로 끌어오지 않습니다. 기존 계약은 각 계약/예약에서 확인하세요. 맞춤 알림의 대상 계좌는 알림 화면에서 별도로 선택합니다.</p>`)+preview+
+ `<div class="funding-grid">${data.services.map(item=>panel(esc(item.label),row('현재 연결 계좌',esc(item.account.name))+row('시연 계좌번호',esc(item.account.number))+row('현재 잔액',won(item.account.balance))+`<form data-form="everyday-funding" data-service="${esc(item.service)}"><label>새로 연결할 계좌<select name="accountId">${checkingOptions(item.account.id)}</select></label><label>변경 사유<input name="reason" maxlength="200" required placeholder="예: 생활비와 저축 출금 분리"></label><button>출금 계좌 연결 미리보기</button></form>`)).join('')}</div>`+
+ panel('연결 변경 이력',data.changes.length?data.changes.map(item=>`<details class="funding-history"><summary>${esc(item.serviceLabel)} · ${date(item.at)} · v${item.revision}</summary>${row('이전 연결 계좌',esc(item.before.name)+' · '+esc(item.before.number))}${row('새 연결 계좌',esc(item.after.name)+' · '+esc(item.after.number))}${row('변경 사유',esc(item.reason))}${row('변경 주체',esc(item.by))}</details>`).join(''):'<p class="muted">연결 변경 이력이 없습니다. 원래 연결 계좌를 사용합니다.</p>');
+}
+document.addEventListener('change',event=>{
+ const field=event.target;
+ if(field.name==='terms'&&field.closest('form[data-form="product-join"]')){
+  productDraft.termsAcknowledged=field.checked;
+  if(!field.checked)invalidateSavingsFormApproval();
+  return;
+ }
+ if(field.name!=='sourceAccountId'||!field.closest('form[data-form="product-calculate"],form[data-form="product-join"],form[data-form="savings-open"]'))return;
+ if(field.closest('form[data-form^="product-"]')){
+  productDraft.sourceAccountId=field.value;
+  main.querySelectorAll('form[data-form="product-calculate"] [name="sourceAccountId"],form[data-form="product-join"] [name="sourceAccountId"]').forEach(select=>select.value=field.value);
+ }
+ const account=state.checking.accounts.find(a=>a.id===field.value);
+ main.querySelectorAll('[data-funding-balance]').forEach(item=>item.textContent='선택한 계좌 출금 가능 잔액 '+won(account?.balance||0)+'.');
+ invalidateSavingsFormApproval();
+});
+function invalidateSavingsFormApproval(){
+ if(!pending||!['savings-open','chat-savings-open'].includes(pending.type))return;
+ pending=undefined;main.querySelector('[data-action="savings-open-confirm"]')?.closest('section')?.remove();
+}
+document.addEventListener('input',event=>{
+ if(event.target.name==='amount'&&event.target.closest('form[data-form="product-join"],form[data-form="savings-open"]'))invalidateSavingsFormApproval();
+});
+
+
+function billConnectionFields(data){return {alias:data.get('alias')||'',accountId:data.get('accountId'),automatic:data.has('automatic'),monthlyLimit:Number(data.get('monthlyLimit')),reason:data.get('reason')};}
+function billConnectionInputs(c={}){return `<label>표시 이름 (선택)<input name="alias" maxlength="40" value="${esc(c.alias||'')}" placeholder="예: 우리 집 전기"></label><label>출금 계좌<select name="accountId">${checkingOptions(c.accountId)}</select></label><label class="check-label"><input type="checkbox" name="automatic" ${c.automatic?'checked':''}>새 청구서를 확인해 불러오면 자동 납부 예약</label><label>기관별 월 승인 한도 (원)<input name="monthlyLimit" type="number" min="1" max="100000000" step="1" required value="${c.monthlyLimit||100000}"></label><label>확인·변경 사유<input name="reason" maxlength="240" required placeholder="예: 매달 요금 납부용"></label>`;}
+function billConnectionPreviewRows(p){const c=p.connection;return row('납부 기관',esc(c.billerName))+row('시연 고객번호',esc(c.customerNumberMasked))+row('표시 이름',esc(c.alias))+row('연결 상태',esc(c.status))+row('새 청구서 자동 예약',c.automatic?'켜짐':'꺼짐')+row('기관별 월 승인 한도',won(c.monthlyLimit))+row('확인 사유',esc(p.reason))+row('함께 취소할 미실행 자동 예약',p.cancelReservations.length+'건')+p.cancelReservations.map(b=>row(esc(b.reference),won(b.amount)+' · '+esc(b.scheduledDate))).join('')+`<p class="form-help">${esc(p.reservationNotice)}</p>`;}
+function billProofRows(b){return (b.connectionId?row('청구월·시연 고객번호',esc(b.billingMonth)+' · '+esc(b.customerNumberMasked||'')):'')+(b.autoPayConsent?row('예약 당시 자동 납부 한도',won(b.autoPayConsent.monthlyLimit)):'')+(b.autoPayHoldReason&&b.status!=='납부 완료'?`<p class="form-help">${esc(b.autoPayHoldReason)}</p>`:'')+(b.sourceId?row('청구서 출처',esc(b.sourceFilename||'가상 기관 고지서'))+(b.sourceRow?row('원본 항목',b.sourceRow+'번째'+(b.sourceLineStart?' · CSV '+b.sourceLineStart+'~'+b.sourceLineEnd+'줄':'')):'')+btn('청구서 원본 보기','everyday-bill-source:'+b.sourceId):'<p class="form-help">기본 가상 예시 청구서</p>');}
+function billConnectionsPage(preview,nav){
+ const d=billConnectionsData;if(!d)return heading('납부 기관 연결')+nav;
+ const connections=d.connections.map(c=>`<section data-connection-id="${esc(c.id)}"><div class="section-heading"><h2>${esc(c.alias)}</h2><span class="status-tag">${esc(c.status)}</span></div>${row('가상 기관',esc(c.billerName))}${row('시연 고객번호',esc(c.customerNumberMasked))}${row('연결 계좌',esc(checkingName(c.accountId)))}${row('새 청구서 자동 예약',c.automatic?'켜짐':'꺼짐')}${row('기관별 월 승인 한도',won(c.monthlyLimit))}${row('미실행 자동 예약',c.pendingAutomatic+'건')}${c.status==='연결 중'?`<div class="buttons">${btn('이번 달 연결 고지서 미리보기','everyday-bill-sync:'+c.id)}</div><details><summary>출금·자동 납부 조건 변경</summary><form data-form="everyday-bill-update" data-id="${esc(c.id)}" data-revision="${c.revision}">${billConnectionInputs(c)}<p class="form-help">자동 납부를 끄면 미실행 자동 예약을 취소합니다. 계좌/한도만 바꾸면 이미 승인한 예약은 당시 조건을 유지합니다.</p><button>기관 조건 변경 미리보기</button></form></details><details><summary>기관 연결 해지</summary><form data-form="everyday-bill-stop" data-id="${esc(c.id)}" data-revision="${c.revision}"><label>해지 사유<input name="reason" maxlength="240" required></label><p>미실행 자동 예약을 함께 취소합니다. 별도로 수동 승인한 예약과 납부 완료 기록은 유지합니다.</p><button>기관 연결 해지 미리보기</button></form></details>`:''}<details><summary>연결·동의 이력 ${c.history.length}건</summary>${c.history.map(e=>`<article class="bill-history">${row(esc(e.action),date(e.at))}${row('사유',esc(e.reason))}${row('당시 연결 계좌',esc(e.afterAccount?.name||checkingName(e.after.accountId)))}${row('자동 납부·한도',(e.after.automatic?'켜짐':'꺼짐')+' · '+won(e.after.monthlyLimit))}${row('취소한 자동 예약',e.cancelledBillIds.length+'건')}</article>`).join('')}</details></section>`).join('');
+ return heading('납부 기관 연결')+nav+panel('내 청구서를 확인한 뒤 등록하세요',`<p>${esc(d.notice)}</p><p class="form-help">기관·고객번호·청구월당 한 건만 등록합니다. 한도 초과·납기 도래·잔액 부족은 다른 계좌로 대신 출금하지 않습니다. 실패한 회차는 새 수동 승인이 필요합니다.</p>`)+preview+
+ `<div class="bill-connection-grid">${connections||'<section class="empty-state"><p>연결한 기관이 없습니다.</p><span>아래에서 가상 기관과 시연 고객번호를 등록해 주세요.</span></section>'}</div>`+
+ `<div class="bill-connection-grid">${panel('가상 납부 기관 연결',`<form data-form="everyday-bill-open"><label>가상 기관<select name="billerId">${d.directory.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.category)}</option>`).join('')}</select></label><label>시연 고객번호<input name="customerNumber" pattern="[A-Za-z0-9-]{3,32}" required maxlength="32" placeholder="DEMO-1001"></label>${billConnectionInputs()}<button>기관 연결 미리보기</button></form>`)}${panel('청구서 CSV 가져오기',`<p>내 연결 정보로 만든 CSV 예시를 받아 금액·납기일·메모를 편집할 수 있습니다. 실제 기관에서 받은 파일이 아니며, 확정 전에 새 청구서와 자동 예약 대상을 다시 확인합니다.</p>${btn('내 연결로 CSV 예시 받기','everyday-bill-template')}<form data-form="everyday-bill-csv"><label>청구서 CSV 파일 (UTF-8·64KB·30행 이내)<input name="csv" type="file" accept=".csv,text/csv" required></label><button>CSV 청구서 검토</button></form><p class="form-help">기관코드·고객번호·청구월·금액·납기일·메모 열을 사용합니다. 같은 청구월의 금액/납기일이 이미 등록한 값과 다르면 기존 청구서를 덮어쓰지 않습니다.</p>`)}</div>`+billSourceIndexRows(d.sources||[]);
+}
+function billSourcePage(nav){const r=billSource;let original;try{original=new TextDecoder('utf-8').decode(Uint8Array.from(atob(r.content),c=>c.charCodeAt(0)));}catch{original='원본 표시 형식을 확인해 주세요.';}return heading('청구서 원본')+nav+`<div class="buttons">${btn('납부 목록으로','page:납부')}${btn('원본 파일 저장','everyday-bill-download')}</div>`+panel('등록한 원본과 최초 처리 결과',row('파일 이름',esc(r.filename))+row('출처',r.kind==='csv'?'직접 가져온 CSV':'가상 기관의 합성 고지서')+row('파일 크기',r.bytes.toLocaleString()+'바이트')+row('원본 파일 지문',`<code class="bill-code">${esc(r.sourceId)}</code>`)+row('최초 등록 시각',date(r.at))+row('새 청구서 / 당시 중복',r.receipt.count+'건 / '+r.receipt.duplicateCount+'건')+row('당시 자동 예약',r.receipt.autoReserved+'건')+`<p class="form-help">서버에 보존한 원본 바이트의 지문입니다. 실제 기관 발급이나 수납을 증명하지는 않습니다. 줄바꿈·따옴표를 포함한 파일 원본을 그대로 저장할 수 있습니다.</p>`)+panel('이 원본과 연결된 청구서',r.receipt.rows.map(item=>row(esc(item.reference),item.created?'최초 등록':'기존 청구서 · 중복 보존')).join(''))+panel('원본 내용',`<pre class="bill-source-content">${esc(original)}</pre>`);}
+function downloadBillSource(source){const bytes=Uint8Array.from(atob(source.content),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:source.kind==='demo-provider'?'application/json':'text/csv'})),link=document.createElement('a');link.href=url;link.download=source.filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function billConnectionAction(name,id){
+ if(name==='everyday-bill-template'){const source=await api('bill-csv-template');downloadBillSource(source);return;}
+ if(name==='everyday-bill-download'){downloadBillSource(billSource);return;}
+ if(name==='everyday-bill-source'){billSource=await api('bill-source-read',{sourceId:id});page='청구서 원본';if(mobileView.matches)chatOpen=false;return renderProductDestination();}
+ if(name==='everyday-bill-sync'){pending={type:'everyday',operation:'bill-sync-confirm',...await api('bill-sync-preview',{connectionIds:[id]})};render();main.querySelector('.everyday-preview')?.scrollIntoView({block:'center'});}
+}
+
+
+function alertAccountOptions(id){const account=state.checking.accounts.find(a=>a.id===(id||'DEMO-CHECKING'));return (account?.status==='해지 완료'?'<option value="" selected disabled>해지된 계좌 · 새 대상 계좌를 선택하세요</option>':'')+checkingOptions(id||'DEMO-CHECKING');}
+function alertChangeRows(rule){return rule.changes?.length?`<details><summary>조건 변경 이력 ${rule.changes.length}건</summary>${[...rule.changes].reverse().map(item=>`<article class="history-entry">${row(esc(item.action||'조건 변경'),date(item.at))}${row('대상 계좌',esc(checkingName(item.after.accountId||item.before.accountId)))}${row('알림 상태',item.after.enabled===false?'중지':'사용')}${row('기준 금액',won(item.after.threshold??item.before.threshold))}</article>`).join('')}</details>`:'';}
+function billSourceIndexRows(sources){return panel('청구서 원본 가져오기 이력',sources.length?`<div class="bill-source-index">${sources.map(source=>`<article class="bill-history" data-source-id="${esc(source.sourceId)}"><h3>${esc(source.filename)}</h3>${row('출처·등록 시각',(source.kind==='csv'?'CSV':'합성 고지서')+' · '+date(source.at))}${row('최초 새 청구서 / 중복',source.newCount+'건 / '+source.duplicateCount+'건')}${row('파일 크기',source.bytes.toLocaleString()+'바이트')}${row('원본 파일 지문',`<code class="bill-code">${esc(source.sourceId)}</code>`)}${btn('이 원본 열기','everyday-bill-source:'+source.sourceId)}</article>`).join('')}</div>`:'<p class="muted">확정해 가져온 원본이 없습니다. 다른 파일로 들어온 같은 청구서도 원본은 각각 보존하고 이 목록에서 열 수 있습니다.</p>');}

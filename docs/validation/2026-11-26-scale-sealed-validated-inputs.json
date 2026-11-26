@@ -1,0 +1,252 @@
+{
+  "passed": true,
+  "createdAt": "2026-11-26T02:58:33.569Z",
+  "runStartedAt": "2026-11-26T02:50:58.175Z",
+  "runFinishedAt": "2026-11-26T02:58:05.291Z",
+  "scope": "same PC; synthetic owned databases; existing Python/Node/Chrome/Ollama installations; local unpublished source; not independent evaluation or production validation",
+  "pythonTests": 495,
+  "checkGroups": 50,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846"
+  },
+  "originalDatabase": {
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "preserved": true,
+    "contentsQueried": false
+  },
+  "githubPush": false,
+  "externalDeployment": false,
+  "archived": [
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-all-results.json",
+      "sha256": "f746f788270bfe0704017a7352f346f58023588ca706ddcea0ced24502439441"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-javascript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-build.log",
+      "sha256": "6134adf9d7a93a8edd4bf4638a72f8299fab3fdf4f562981cc61ce163985c748"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-launchers.log",
+      "sha256": "f4b97a2cacc84c69c053e5ae3a9fdca9b2e9f5734f78070e4065de69d3e5cc05"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-python.log",
+      "sha256": "f9299bff2fbd7350ce0e1c78f46969d1325741bc885ae7b5ad2c739cc66b6c58"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-migrations.log",
+      "sha256": "a72dea3418d04daee76eb2fba15c599c89db2547bb7899d9c3508812a9851d23"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-restart.log",
+      "sha256": "fcfea0ec0f5f347a0bd979a620bdd9938fd6452cbb4b5e913bd0a0515f417045"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-ai-restart.log",
+      "sha256": "5658a46025ae38fd90b21b924ae6833852f51704fda647e4680c642dde54a0bc"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-extended-restart.log",
+      "sha256": "673563613d01b2df0451cba935222151c3f97a10c87c7f09abd9a9d1c420529c"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-work-restart.log",
+      "sha256": "870e27dd791b7d87bc2057896a6c8efd2632a7226cb88e27a041e9502ec2088e"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-runtime-backup.log",
+      "sha256": "87f4d8a3d7fec9405f98054c6ab88e4d848136c2f8450fd9f535e0d52fdc6538"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-everyday-restart.log",
+      "sha256": "9977e4fd2911a08d1cd06a83e1175de4239452c06247381f794326376006d1a7"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-account-routing-restart.log",
+      "sha256": "5934ff74797f14e7c15d4bf16471cce80809817e6e75e3dffac63ba5cacf0090"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-bill-connections-restart.log",
+      "sha256": "6a27b79b9723d5c767e0a44408c169403ad5054ec1a2e01aaa054398d64a2b18"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-smoke.log",
+      "sha256": "696b0b989f76659ee0a498dcbf0428437ceca9319b82e7b525c860af99ab50ab"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-ownership.log",
+      "sha256": "160c0ea692edbd719bde3f276e4924efd164ccb982ce3345b595776039fe2e0e"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-design.log",
+      "sha256": "a14768626ae742ef1c57aeeb75f43615fc36e789a83cb540bb84109ae189864d"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-recurring.log",
+      "sha256": "6f2d44d3fb7b1838785c68945c8f158a649d534ac7b842997ae570afe5b3ce92"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-chat-drafts.log",
+      "sha256": "ea35eba2e70f37d5a870d76a79a3abcf0f974dfa513bee2efc41cbf25b6763e0"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-products.log",
+      "sha256": "12bda9449601f2f5c4b9398ad52a5eb638295141cb189ef49755f2c8a60a40ce"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-card-products.log",
+      "sha256": "4cfc2befbc2031e14f0ed324b1afb077ca2cd7c2ebfb47ef003c4143dd45c8b0"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-account-services.log",
+      "sha256": "89df34662b4f52a3c8c9199b636fcd4047122a3ebe01b18aa6a4cde001662fe7"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-everyday.log",
+      "sha256": "6d6c03f975c341ce99d02a888b0dfe1e43ad060cbc82ede0c0dc57d3421817f9"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-product-revisions.log",
+      "sha256": "3c0543694970bed3d38b3671b86764ba6c89fd300d9a1ccfa30387454453b5ec"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-account-routing.log",
+      "sha256": "af7758e32e54faeac3dd2381c884f5dbfe7da937ce67725ac6ebc5813fb4df08"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-funding.log",
+      "sha256": "5ebdce64bed97c963a701303e136501571e205627b57dbf0e9ebb448a895a27c"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-bill-connections.log",
+      "sha256": "ca21b4e041f5db65dd3b723b69f1d2ed61b57aea3f7ce60bc6c5980abb449794"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-account-alerts.log",
+      "sha256": "cad722a224d9ff49a6908e37b5716233c92492bff60589a64d54d3958b12ee0e"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-print.log",
+      "sha256": "ea395ed5cf20717a9e2e166458ab4103a2c6f8cc4c4a2addb51a9bb11ca38a89"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-work-plans.log",
+      "sha256": "f37e578e1ac9cb253066eb35b627ff6307413111ab2e2ffa6766fb6bf08607a5"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-reconciliation.log",
+      "sha256": "c1ff66f1480d0f0c21faac52668064fc5af8bd7a16d2b56e265d70d9c8e1ea51"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-business.log",
+      "sha256": "3fdc1ebde59921233cd08f17a64207d3df0d30fb7e4ed8b3540449c5eeeeea97"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-savings.log",
+      "sha256": "b14ec38372b479987aeb359e2bbe2e373ab6b0714b2ba7408fc5983a9f77f080"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-cards.log",
+      "sha256": "98d3769297df36b918415d7b4a331befb5fb49b460a1263f78b316573e98457f"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-ledger.log",
+      "sha256": "bc5bf9059a51ae2ba53dfb2acfac83321da4fb64961aa00781a4da70507dda37"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-advice-analysis.log",
+      "sha256": "dbda8607856dd1211b2325dad52d8c1e9a3a268ceffb368a4af3153a6b32dc03"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-preferences.log",
+      "sha256": "be08f556543eb7345bbf9456b30e0a1342c40afeba38037d8758c95e36509d30"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-recovery.log",
+      "sha256": "39bb8537c73e12d6f91f8a33376700b595d6a80aa13d54df77b49be4fcbea7b7"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-personal-tools.log",
+      "sha256": "80c4207a34dfff7a3047fb46f49d4efc9d15f1068b1655bd6b303492b80dd0b3"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-attachments.log",
+      "sha256": "378e55f610a0f4b8b94f082dd858c0c9ab943577e5dae9bfb8ee532c7edbd900"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-evidence-request.log",
+      "sha256": "1bd4d4e570dbf2f396b7869b226b75be71af2d3ff8722e73cead26b02e2013e5"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-voice-evidence.log",
+      "sha256": "60f568013560413f5a104c1c548f220c09769b27ab1f1f9cf16db0627f61b131"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-intent-review.log",
+      "sha256": "0a0645a7c1bb3528c7e2aba442d911189c69ecd318f58c00d92f1d82ff2ac98a"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-content.log",
+      "sha256": "b83e2ee506e8202e3d77ecb4d8f8b4a855fb90f99dfdfc5e9d4ff1039123cf4e"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-financial.log",
+      "sha256": "f50c8b571cbde3a5d15edfa82b13b049d00b2875b4a5e8ff42adbe8edf8fb8e2"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-local-ai.log",
+      "sha256": "abef9a25fa8a474c5d6d79dcc91971dcb3629b90393c4759e73142b2dcac97e8"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-local-ai-extensions.log",
+      "sha256": "ae1d055efae51b813e67669c3753b5222cb24d3944fd9c5385c985462ce1bd11"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-product-ai.log",
+      "sha256": "97e047e358b7ef27b2a200bcb297400b38637ffb92aaea5e3c8e411760eaefa1"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-product-revision-ai.log",
+      "sha256": "47a445b0829d8280dbbc3209b290c30af548e0b7bb9d9bfe424566eb015a381d"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-check-funding-ai.log",
+      "sha256": "fef6a023ca4fa731501827dc4feb07b51af32cda42773abd518040fa69349036"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-runner.log",
+      "sha256": "6d5888a6f779628272ad346cbd0576af2e51a33ea88ef85579b00a47145fedeb"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-routing-restart.json",
+      "sha256": "d89cd4609865252211e39b888e8b6f4a0c74ac3edb9eccd44b83e9207c53b216"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-everyday-restart.json",
+      "sha256": "00afbd5872865e5b564b79309674ae2740b22c4cd39d125ba125499efb0d0692"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-product-ai.json",
+      "sha256": "5df84691b290b7ade94b6cdb77afe9a30229bda0390bb971c2d1fc65863090ca"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-funding-ai.json",
+      "sha256": "1db07b7949f0d58e7f7af32814ac6e4cf0a06814b0391bb2cc2c2dc3c0386dcd"
+    },
+    {
+      "file": "docs/validation/2026-11-26-scale-sealed-bill-restart.json",
+      "sha256": "dbc560cc3aa01816b940bd0c4d069ef603db4d356e05dca324758bba3e758462"
+    }
+  ]
+}

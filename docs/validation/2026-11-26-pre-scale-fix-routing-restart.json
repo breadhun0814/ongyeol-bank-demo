@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "same Windows PC; synthetic owned runtime; exact rules source routing, not real model extraction; not another physical PC",
+  "restarts": 3,
+  "offlineUnicodeRestore": true,
+  "originalDatabaseByteHashPreserved": true,
+  "scheduledAndRecurringSourcePreserved": true,
+  "aiPendingApprovalResumedOnce": true,
+  "workPendingApprovalResumed": true,
+  "templateSourcePreserved": true,
+  "savingsFundingPreserved": true,
+  "originalCardRefundSourcePreserved": true,
+  "fundingSettingsHistoryPreserved": true,
+  "selectedAccountAlertsPreserved": true,
+  "alertEventCount": 7,
+  "projectionMatchesExecution": true,
+  "otherCustomerUnchanged": true,
+  "finalSelectedBalance": 40000,
+  "finalPrimaryBalance": 3750000,
+  "transferCount": 5
+}

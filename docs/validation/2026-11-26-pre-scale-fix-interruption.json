@@ -1,0 +1,12 @@
+{
+  "completed": false,
+  "stoppedAt": "2026-11-26T02:44:07.222Z",
+  "reason": "Separate maximum-text/200-percent scale probe found 320px mobile header/navigation overflow. Deliberately stopped this owned test before UI correction. This is not a 180-minute pass.",
+  "lastRequests": 1241,
+  "lastIterations": 182,
+  "sourceFingerprint": {
+    "fileCount": 215,
+    "sha256": "03e7800e4e0b900e8e81588c39df8056ecb5d2ba0fcd40a9c86472948b98016a"
+  },
+  "snapshotSHA256": "87530e1a3135c756a9162183a7c7d770af77d4cde25ec349ad68fe8ce353e2f6"
+}

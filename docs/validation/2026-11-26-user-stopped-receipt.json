@@ -1,0 +1,41 @@
+{
+  "completed": false,
+  "passed": false,
+  "stoppedByUser": true,
+  "stoppedAt": "2026-11-26T04:34:53.984Z",
+  "reason": "User requested to stop work before the previous 15:30 deadline. The requested 180-minute run is incomplete; no 180-minute pass is claimed.",
+  "lastSnapshotAt": "2026-11-26T04:34:09.496Z",
+  "elapsedSnapshotMinutes": 103.431,
+  "requests": 20021,
+  "restarts": [
+    {
+      "label": "quarter restart",
+      "elapsedMs": 5189,
+      "at": "2026-11-26T03:35:52.078Z"
+    },
+    {
+      "label": "offline backup and relocation",
+      "elapsedMs": 4336,
+      "at": "2026-11-26T04:20:50.989Z"
+    }
+  ],
+  "checks": {
+    "duplicateTransfers": 310,
+    "staleApprovals": 31,
+    "cardRoundtrips": 104,
+    "corporateBatches": 62,
+    "projectionClockMatches": 2,
+    "otherCustomerChecks": 3092,
+    "pastAdviceRejections": 62,
+    "selectedAccountTransfers": 31,
+    "goalRoundtrips": 31,
+    "billSourceReplays": 31,
+    "accountProjectionMatches": 2,
+    "retailDiscountRoundtrips": 42,
+    "retailMemoTransfers": 42
+  },
+  "sourceFingerprint": {
+    "fileCount": 215,
+    "sha256": "e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846"
+  }
+}

@@ -1,0 +1,17 @@
+...........................F.....................................        [100%]
+================================== FAILURES ===================================
+__ test_bad_encoding_oversize_malformed_csv_and_invalid_dates_leave_no_rows ___
+tests\test_bill_connections.py:236: in test_bad_encoding_oversize_malformed_csv_and_invalid_dates_leave_no_rows
+    bad,_=csv_payload(bank,token,raw=raw);assert post(bank,token,'bill-csv-preview',bad).status_code in {400,422}
+E   AssertionError: assert 413 in {400, 422}
+E    +  where 413 = <Response [413 Request Entity Too Large]>.status_code
+E    +    where <Response [413 Request Entity Too Large]> = post(<starlette.testclient.TestClient object at 0x000001ECE77048D0>, 'IXqPtd6jSnnNGte2K2yl5EBDYPxMqsLV9jQVxDfpFiw', 'bill-csv-preview', {'content': 'YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhY...WFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=', 'filename': '합성 청구서.csv'})
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_bill_connections.py::test_bad_encoding_oversize_malformed_csv_and_invalid_dates_leave_no_rows
+1 failed, 64 passed, 1 warning in 35.87s

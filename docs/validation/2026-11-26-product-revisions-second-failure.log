@@ -1,0 +1,15 @@
+......F...........                                                       [100%]
+================================== FAILURES ===================================
+_ test_card_opt_in_revision_preserves_past_payments_refund_and_monthly_usage __
+tests\test_product_revisions.py:112: in test_card_opt_in_revision_preserves_past_payments_refund_and_monthly_usage
+    assert reply['cardBenefitQuotes'][0]['discountAmount']==2000
+E   KeyError: 'cardBenefitQuotes'
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_product_revisions.py::test_card_opt_in_revision_preserves_past_payments_refund_and_monthly_usage
+1 failed, 17 passed, 1 warning in 7.57s

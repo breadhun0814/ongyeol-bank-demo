@@ -47,7 +47,10 @@ def installment_date(body, index):
     return occurrence_date(body["openedDate"], "month", 1, index)
 
 
-def deposit_product(identifier):
+def deposit_product(identifier, bank=None):
+    if bank is not None:
+        from .product_revisions import resolve
+        return resolve(bank,'savings',identifier)
     return next((product for product in (*PRODUCTS, *INSTALLMENT_PRODUCTS) if product["id"] == identifier), None)
 
 
@@ -56,13 +59,16 @@ def view(row):
 
 
 def state(bank):
+    from .product_revisions import catalogue
+    from .checking import listing as checking_list
+    available=catalogue(bank,'savings')
     deposits = sorted(bank.rows(TermDeposit), key=lambda row: (row.body["openedAt"], row.id), reverse=True)
     active_principal = sum(row.principal for row in deposits if row.body["status"] == "운용 중")
     installment_principal = sum(row.principal for row in deposits if row.body["status"] == "운용 중" and "payments" in row.body)
-    return {"products": PRODUCTS, "installmentProducts": INSTALLMENT_PRODUCTS, "installmentConvention": INSTALLMENT_CONVENTION,
+    return {"products": [p for p in available if p.get('kind')!='installment'], "installmentProducts": [p for p in available if p.get('kind')=='installment'], "installmentConvention": INSTALLMENT_CONVENTION,
             "convention": CONVENTION, "deposits": [view(row) for row in deposits],
             "activePrincipal": active_principal, "installmentPrincipal": installment_principal,
-            "termPrincipal": active_principal-installment_principal, "totalAssets": bank.account().balance+active_principal}
+            "termPrincipal": active_principal-installment_principal, "totalAssets": checking_list(bank)['totalBalance']+active_principal}
 
 
 def balance_answer(bank, text):
@@ -118,6 +124,7 @@ def certificate(bank, identifier):
             "principal": row.principal, "status": body["status"], "openedDate": body["openedDate"],
             "maturityDate": body["maturityDate"], "contract": body["contract"],
             "estimatedInterest": body["estimatedInterest"], "payout": body.get("payout"),
+            'sourceAccountId':body.get('sourceAccountId','DEMO-CHECKING'),'sourceAccount':body.get('sourceAccount'),
             **({"estimatedBaseInterest": body["estimatedBaseInterest"]} if "estimatedBaseInterest" in body else {})}
 
 
@@ -154,12 +161,17 @@ def quote(row, at):
 
 
 def route(bank, path, data):
+    from .checking import owned as checking_owned, view as account_view, PRIMARY
     today = clock_date(bank)
     if path == "savings-open-preview":
-        product = deposit_product(data["productId"])
+        product = deposit_product(data["productId"],bank)
         require(product, "가상 예금 상품을 찾을 수 없습니다.", 404)
+        require(product.get('availableForNew',True),'신규 가입을 중지한 가상 상품입니다.',409)
+        from .funding_accounts import source_id
+        source=data.get('sourceAccountId') or source_id(bank,'savings')
+        account=checking_owned(bank,source)
         require(product["minimum"] <= data["amount"] <= product["maximum"], "상품의 가입·납입 금액 범위를 확인해 주세요.")
-        require(data["amount"] <= bank.account().balance, "입출금계좌의 가상 잔액이 부족합니다.", 409)
+        require(data["amount"] <= account.balance, "선택한 입출금계좌의 가상 잔액이 부족합니다.", 409)
         require(sum(row.body["status"] == "운용 중" for row in bank.rows(TermDeposit)) < 10, "운용 중인 가상 예금은 10개까지 가입할 수 있습니다.", 409)
         maturity = occurrence_date(today.isoformat(), "month", product["months"], 1)
         days = (maturity-today).days
@@ -174,27 +186,32 @@ def route(bank, path, data):
         return bank.preview(path, {"amount": data["amount"], "contract": dict(product), "openedDate": today.isoformat(),
             "maturityDate": maturity.isoformat(), "maturityDay": (maturity-base_date(bank)).days,
             "estimatedInterest": estimated, **bonus_estimate,
-            "days": days, "balance": bank.account().balance, "version": bank.account().version,
+            "days": days, "balance": account.balance, "version": bank.account().version,
+            'sourceAccountId':source,'sourceAccount':account_view(bank,source),
             "clockDay": bank.day(), "convention": INSTALLMENT_CONVENTION if installment else CONVENTION})
     row = owned(bank, data["id"])
+    source=row.body.get('sourceAccountId') or PRIMARY
+    account=checking_owned(bank,source)
     return bank.preview(path, {"depositId": row.id, "depositRevision": row.revision, "name": row.body["contract"]["name"],
-        **quote(row, today), "version": bank.account().version, "balance": bank.account().balance, "clockDay": bank.day(), "convention": row.body["convention"]})
+        **quote(row, today), "version": bank.account().version, "balance": account.balance, 'sourceAccountId':source,'sourceAccount':account_view(bank,source), "clockDay": bank.day(), "convention": row.body["convention"]})
 
 
 def pay_installment(bank, row, due):
-    account = bank.account(row.owner)
+    from .checking import owned as checking_owned, touch, PRIMARY
+    source=row.body.get('sourceAccountId') or PRIMARY
+    account = checking_owned(bank,source,owner=row.owner)
     amount = row.body["monthlyAmount"]
     entry_id = uid()
     paid = account.balance >= amount
     if paid:
         account.balance -= amount
-        account.version += 1
+        touch(bank,account,owner=row.owner)
         row.principal += amount
         bank.s.add(SavingsEntry(id=entry_id, owner=row.owner, amount=amount, body={"depositId": row.id,
             "direction": "debit", "name": row.body["contract"]["name"], "status": "적금 납입", "at": stamp(),
-            "mockDate": due.isoformat(), "principal": amount, "interest": 0, "automatic": True}))
+            "mockDate": due.isoformat(), "principal": amount, "interest": 0, "automatic": True,'accountId':source}))
         from .alerts import evaluate
-        evaluate(bank, row.owner, "savings", amount, account.balance+amount, account.balance, "savings:"+entry_id)
+        evaluate(bank, row.owner, "savings", amount, account.balance+amount, account.balance, "savings:"+entry_id,account_id=source)
     else:
         bank.notify(row.owner, row.body["contract"]["name"]+" 가상 월 납입 회차 건너뜀 · 잔액 부족")
     payment = {"date": due.isoformat(), "amount": amount if paid else 0, "status": "납입 완료" if paid else "잔액 부족"}
@@ -205,46 +222,51 @@ def pay_installment(bank, row, due):
 def payout(bank, row, at, automatic=False):
     require(row.body["status"] == "운용 중", "이미 지급을 완료한 예금입니다.", 409)
     result = quote(row, at)
-    account = bank.account(row.owner)
+    from .checking import owned as checking_owned, touch, PRIMARY,view as account_view
+    source=row.body.get('sourceAccountId') or PRIMARY
+    account = checking_owned(bank,source,owner=row.owner)
     account.balance += result["payout"]
-    account.version += 1
+    touch(bank,account,owner=row.owner)
     row.revision += 1
     status = "만기 지급" if result["mature"] else "중도 해지"
     recorded = stamp()
     identifier = uid()
-    row.body = {**row.body, "status": status, "paidAt": recorded, "payout": result, "payoutEntryId": identifier}
+    row.body = {**row.body, "status": status, "paidAt": recorded, "payout": result, "payoutEntryId": identifier,'payoutAccount':account_view(bank,source,owner=row.owner)}
     bank.s.add(SavingsEntry(id=identifier, owner=row.owner, amount=result["payout"], body={"depositId": row.id,
         "direction": "credit", "name": row.body["contract"]["name"], "status": status, "at": recorded,
-        "mockDate": result["payoutDate"], "principal": row.principal, "interest": result["interest"], "automatic": automatic}))
+        "mockDate": result["payoutDate"], "principal": row.principal, "interest": result["interest"], "automatic": automatic,'accountId':source}))
     bank.notify(row.owner, row.body["contract"]["name"]+" 가상 "+status+" · 원금과 이자를 입출금계좌로 지급했습니다.")
     return view(row)
 
 
 def confirm(bank, path, data):
-    require(bank.day() == data["clockDay"] and bank.account().version == data["version"] and bank.account().balance == data["balance"],
+    from .checking import owned as checking_owned, touch, PRIMARY
+    source=data.get('sourceAccountId') or PRIMARY
+    account=checking_owned(bank,source)
+    require(bank.day() == data["clockDay"] and bank.account().version == data["version"] and account.balance == data["balance"],
             "모의 날짜 또는 입출금 잔액이 바뀌었습니다. 미리보기를 다시 생성해 주세요.", 409)
     if path == "savings-close-confirm":
         row = owned(bank, data["depositId"])
+        require((row.body.get('sourceAccountId') or PRIMARY)==source,'계약의 연결 계좌가 바뀌었습니다. 다시 확인해 주세요.',409)
         require(row.revision == data["depositRevision"], "예금 상태가 바뀌었습니다. 다시 확인해 주세요.", 409)
         return payout(bank, row, clock_date(bank))
-    current = deposit_product(data["contract"]["id"])
+    current = deposit_product(data["contract"]["id"],bank)
     require(current == data["contract"], "상품 조건이 바뀌었습니다. 다시 확인해 주세요.", 409)
     require(sum(row.body["status"] == "운용 중" for row in bank.rows(TermDeposit)) < 10, "운용 중인 가상 예금은 10개까지 가입할 수 있습니다.", 409)
-    account = bank.account()
     require(account.balance >= data["amount"], "입출금 잔액이 부족합니다.", 409)
     account.balance -= data["amount"]
-    account.version += 1
+    touch(bank,account)
     at, identifier, entry_id = stamp(), uid(), uid()
     installments = {"monthlyAmount": data["amount"], "payments": [{"date": data["openedDate"], "amount": data["amount"], "status": "납입 완료"}]} if current.get("kind") == "installment" else {}
     row = TermDeposit(id=identifier, owner=bank.owner, principal=data["amount"], revision=1,
         body={key: data[key] for key in ("contract", "openedDate", "maturityDate", "maturityDay", "estimatedInterest", "days", "convention")} |
-             {"status": "운용 중", "openedAt": at, "fundingEntryId": entry_id} | installments |
+             {"status": "운용 중", "openedAt": at, "fundingEntryId": entry_id,'sourceAccountId':source,'sourceAccount':data.get('sourceAccount')} | installments |
              ({"estimatedBaseInterest": data["estimatedBaseInterest"]} if "estimatedBaseInterest" in data else {}))
     bank.s.add(row)
     bank.s.add(SavingsEntry(id=entry_id, owner=bank.owner, amount=data["amount"], body={"depositId": identifier,
         "direction": "debit", "name": data["contract"]["name"], "status": "적금 첫 납입" if installments else "예금 가입", "at": at,
-        "mockDate": data["openedDate"], "principal": data["amount"], "interest": 0, "automatic": False}))
+        "mockDate": data["openedDate"], "principal": data["amount"], "interest": 0, "automatic": False,'accountId':source}))
     from .alerts import evaluate
-    evaluate(bank, bank.owner, "savings", data["amount"], account.balance+data["amount"], account.balance, "savings:"+entry_id)
+    evaluate(bank, bank.owner, "savings", data["amount"], account.balance+data["amount"], account.balance, "savings:"+entry_id,account_id=source)
     bank.notify(bank.owner, data["contract"]["name"]+" 가상 가입 완료 · 모의 만기 "+data["maturityDate"])
     return view(row)

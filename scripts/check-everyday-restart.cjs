@@ -29,6 +29,9 @@ async function main(){
   const goal=await approve('goal-open',{name:'여행 자금',target:100000,targetDate:target.toISOString().slice(0,10)},personal);
   await approve('goal-move',{id:goal.id,accountId:extra.id,amount:20000,direction:'deposit'},personal);
   const deposit=await approve('savings-open',{productId:'DEMO-FIXED-1',amount:100000},personal);
+  const productRevision=await approve('product-revision',{family:'savings',productId:'DEMO-FIXED-1',registryRevision:0,
+   effectiveDate:tomorrow.toISOString().slice(0,10),availableForNew:true,reason:'복원 뒤 신규 금리 예약 확인',
+   savings:{annualBps:500,earlyBps:50,minimum:10000,maximum:5000000}},admin);
   const pending=await post('ai-chat',{text:'연결 계좌에서 생활비 통장으로 100원 옮겨줘',requestId:'everyday-restored-approval'},personal);assert.equal(pending.status,'awaiting');
   const before=await post('state',{},personal);assert.equal(before.portfolio.totalAssets,3805000);
   await server.close();const originalHash=hash(original);
@@ -38,6 +41,8 @@ async function main(){
   server=await startTestServer({database:restored});
   assert.deepEqual(await post('bill-receipt',{id:electric.id},personal),receipt);
   assert.equal((await post('goal-detail',{id:goal.id},personal)).goal.balance,20000);
+  assert.equal((await post('product-detail',{productId:'DEMO-FIXED-1'},personal)).product.version,1);
+  assert.equal((await post('product-admin-detail',{family:'savings',productId:'DEMO-FIXED-1'},admin)).history[0].id,productRevision.id);
   assert.equal((await post('state',{},personal)).portfolio.totalAssets,3805000);
   const done=await post('ai-resume',{workflowId:pending.id,approved:true},personal);assert.equal(done.status,'done');
   await server.close();server=await startTestServer({database:restored});
@@ -47,17 +52,19 @@ async function main(){
   assert.equal((await post('bill-list',{},personal)).bills.find(b=>b.id===telecom.id).status,'납부 완료');
   assert.equal((await post('state',{},personal)).portfolio.totalAssets,3750000);
   assert.equal((await post('maturity-list',{},personal)).events.length,2);
+  assert.equal((await post('product-detail',{productId:'DEMO-FIXED-1'},personal)).product.annualBps,500);
   await server.close();server=await startTestServer({database:restored});
   for(let i=0;i<3;i++)await post('state',{},personal);
   assert.equal((await post('maturity-list',{},personal)).events.length,2);
   await post('clock',{days:2},admin);
   const final=await post('state',{},personal),paid=final.savings.deposits.find(d=>d.id===deposit.id);
+  assert.equal(paid.contract.version,1);assert.equal(paid.contract.annualBps,230);
   assert.equal(final.portfolio.totalAssets,3750000+paid.payout.interest);
   assert.equal((await post('state',{},other)).portfolio.totalAssets,3850000);
   const ledger=await post('ledger-search',{},personal);assert.equal(ledger.transactions.filter(t=>t.kind==='bill').length,2);
   assert.equal(ledger.transactions.filter(t=>t.kind==='own').length,4);
   assert.equal(hash(original),originalHash);
-  const report={passed:true,scope:'same Windows PC; synthetic owned runtime; rules tool routes; no real model inference',restarts:3,offlineUnicodeRestore:true,originalDatabaseByteHashPreserved:true,multiAccountBalancesPreserved:true,goalHeld:final.portfolio.goalHeld,billReceiptsPreserved:true,scheduledPaymentExecutedOnce:true,maturityEvents:2,restoredAIApprovalIdempotent:true,otherCustomerUnchanged:true,totalAssets:final.portfolio.totalAssets};
+  const report={passed:true,scope:'same Windows PC; synthetic owned runtime; rules tool routes; no real model inference',restarts:3,offlineUnicodeRestore:true,originalDatabaseByteHashPreserved:true,multiAccountBalancesPreserved:true,goalHeld:final.portfolio.goalHeld,billReceiptsPreserved:true,scheduledPaymentExecutedOnce:true,maturityEvents:2,restoredAIApprovalIdempotent:true,otherCustomerUnchanged:true,productRevisionPreserved:true,oldDepositContractPreserved:true,totalAssets:final.portfolio.totalAssets};
   fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results','everyday-restart-'+Date.now()+'.json'),JSON.stringify(report,null,2)+'\n');
   console.log('PASS: 복수 계좌·납부 확인증·예약 납부·목표 보관액·만기 알림 1회·AI 대기 승인, 실제 3회 재시작·CLI 백업/한글 새 경로 복원·원본 해시·고객 분리');
  }finally{

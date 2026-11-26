@@ -25,6 +25,8 @@ const checks=[
   ['work-restart','저장 업무·반복 이체 재시작',node,['scripts/check-work-restart.cjs']],
   ['runtime-backup','오프라인 백업·새 경로 복원·승인·첨부',node,['scripts/check-runtime-backup.cjs']],
   ['everyday-restart','복수 계좌·납부·목표·만기 알림 재시작/복원',node,['scripts/check-everyday-restart.cjs']],
+  ['account-routing-restart','선택 출금 계좌·예약·반복·AI/저장 업무 승인 재시작/복원',node,['scripts/check-account-routing-restart.cjs']],
+  ['bill-connections-restart','기관 동의·원본·자동 예약·수동 재승인 재시작/복원',node,['scripts/check-bill-connections-restart.cjs']],
   ...[['smoke','기존 11개 은행 시연','smoke.cjs'],['ownership','소유권·문의 배정','tests/ownership-ui.cjs'],
       ['design','은행 디자인·상담·반응형','tests/design-ui.cjs'],['recurring','반복 이체','tests/recurring-ui.cjs'],
       ['chat-drafts','상담 작성문·은행 입력 유지·계정 분리','tests/chat-drafts-ui.cjs'],
@@ -32,6 +34,11 @@ const checks=[
       ['card-products','카드 상품·할인·실제 출금·취소·상담','tests/card-products-ui.cjs'],
       ['account-services','계좌 상세·즉시 한도·수취인·메모·확인증','tests/account-services-ui.cjs'],
       ['everyday','복수 계좌·납부·목표저축·만기 알림·반응형','tests/everyday-ui.cjs'],
+      ['product-revisions','관리자 상품 개정·예약·기존 계약·판매 중지','tests/product-revisions-ui.cjs'],
+      ['account-routing','예약·반복 이체·저장 업무의 출금 계좌 선택','tests/account-routing-ui.cjs'],
+      ['funding','카드·새 예적금 출금 연결과 기존 환급·계약 보존','tests/funding-ui.cjs'],
+      ['bill-connections','가상 납부 기관·CSV·원본·자동 동의/철회','tests/bill-connections-ui.cjs'],
+      ['account-alerts','선택 계좌 맞춤 알림·해지 중지·이력·대상 변경','tests/account-alerts-ui.cjs'],
       ['print','보고서 원문·인쇄 PDF·미확정 입력 제외','tests/print-ui.cjs'],
       ['work-plans','복합 업무·양식','tests/work-plans-ui.cjs'],['reconciliation','규칙·정산 정정','tests/reconciliation-ui.cjs'],
       ['business','기업 복수 청구서·입금·업무 양식','tests/business-ui.cjs'],['savings','가상 예금 가입·해지·만기','tests/savings-ui.cjs'],['cards','카드 업무','tests/cards-ui.cjs'],['ledger','거래 필터·즐겨찾기','tests/ledger-ui.cjs'],
@@ -43,6 +50,8 @@ const checks=[
   ...(process.argv.includes('--local-ai')?[['local-ai','실제 Ollama·임베딩·Qdrant 화면',node,['tests/local-ai-ui.cjs']],['local-ai-extensions','실제 로컬 AI의 새 계좌·기업·카드 범위',node,['tests/local-ai-extensions-ui.cjs']]]:[])
 ];
 if(process.argv.includes('--local-ai'))checks.push(['product-ai','실제 로컬 AI 상품 상담·비교·가입',node,['scripts/check-product-ai.cjs']]);
+if(process.argv.includes('--local-ai'))checks.push(['product-revision-ai','실제 로컬 AI의 개정 상품과 기존 적용 조건 구분',node,['scripts/check-product-revision-ai.cjs']]);
+if(process.argv.includes('--local-ai'))checks.push(['funding-ai','실제 로컬 AI 상품 상담의 새 출금 기본값과 명시 계좌 보존',node,['scripts/check-funding-ai.cjs']]);
 mkdirSync('test-results',{recursive:true});
 const report={startedAt:new Date().toISOString(),localAIRequested:process.argv.includes('--local-ai'),node:process.version,checks:[]};
 report.sourceFingerprint=fingerprint(root);

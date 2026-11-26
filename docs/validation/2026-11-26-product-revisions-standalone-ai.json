@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "same PC; synthetic data; actual existing Ollama extraction; server catalogue/interest/discount and explicit approval; no independent accuracy score",
+  "model": "qwen3:4b",
+  "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "revisedSavingsVersion": 2,
+  "revisedSavingsBps": 450,
+  "originalSavingsVersion": 1,
+  "existingCardVersion": 1,
+  "existingCardDiscount": 2000,
+  "newCardVersion": 2,
+  "newCardDiscount": 5000,
+  "duplicateApprovalDebitedOnce": true
+}

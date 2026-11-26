@@ -1,4 +1,99 @@
-# 검증 기록 · 0.5 · 2026-11-25
+# 검증 기록 · 0.5 · 2026-11-26
+
+## 2026-11-26 GitHub 전달 기준 · 사용자 중단 후 인수인계
+
+사용자가 **13:34 KST에 연속 작업 중단**, 이어 **다른 PC를 위한 GitHub 업로드와 꼼꼼한 인수인계**를 요청했다. 앞선 15:30까지의 계속 작업은 이 요청으로 종료한다. 이 전달본은 **main · `handoff-2026-11-26-accounts-bills` · 앱 0.5.0**을 기준으로 확인한다. 정확한 커밋은 태그로 조회하며, 아래 과거 ‘미커밋/미게시/3시간 진행 중’ 문구는 당시 기록이다. [최신 GitHub 인수인계](docs/GITHUB_HANDOFF_2026-11-26.md)와 [다른 PC 실행](docs/OTHER_PC_HANDOFF.md), [새 채팅 문구](CONTINUE_PROMPT.md)를 먼저 읽는다.
+
+포함 기능은 관리자 예적금/카드 조건 개정·미래 적용/판매 중지, 예약/반복·저장 업무·카드/새 예적금의 출금 계좌 연결, 가상 납부 기관·CSV/합성 원본·자동 예약 동의/철회·전체 원본 이력, 선택 계좌 맞춤 알림·계좌 해지 시 중지/과거 이력, 모바일 200% 글자 크기 보완이다. 기존 계약·실제 원 출금 계좌 환급·과거 확인증/원본·소유권을 보존한다. 실제 기관/금융망 연동은 아니다.
+
+검증된 입력 **215파일 `e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846`**에서 **11:58:05 KST, Python 495개·실제 로컬 AI 포함 50묶음**을 통과했다. 13화면 × 4너비 × 100/200% 글자 크기 **104조합**과 키보드 저장, 새 한글 경로의 원본 HTML 50개/7묶음도 통과했다. 같은 PC의 기존 의존성 재사용 검사이며 다른 물리 PC 설치·독립 사람 평가가 아니다. [전체/입력/원본 보존](docs/validation/2026-11-26-scale-sealed-validated-inputs.json)·[확대/키보드](docs/validation/2026-11-26-scale-confirmed-readability.json)·[새 경로 실행](docs/validation/2026-11-26-scale-sealed-fresh-source.json)을 따른다.
+
+**180분 장시간 검사는 사용자 요청으로 중단했다.** 마지막 저장 기준 **103.431분·20,021요청·2회 재시작/복원**이며, 중단 전까지 오류는 없었다. [중단 영수증](docs/validation/2026-11-26-user-stopped-receipt.json)·[원시 상태](docs/validation/2026-11-26-user-stopped-soak-snapshot.json)·[출력](docs/validation/2026-11-26-user-stopped-soak.log)을 보존한다. **180분 통과나 세 번째 재시작 완료로 세지 않는다.** 이 장시간 경로는 합성 규칙 도구이며 실제 모델 정확도/운영 부하 점수가 아니다. 필요하면 새 출력 파일로 전체 180분 검사를 다시 실행한다.
+
+보호 원본 DB는 내용 조회 없이 **184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`**를 유지했다. 현재 미리보기는 http://127.0.0.1:4180/ 이며 기존 별도 DB를 사용한다. 마지막 재시작 전 백업은 `work/bank-preview-before-account-alerts-2026-11-26.ongyeol-runtime.zip`(지문 `e5a064aea9b4ba3e12bdfcf05e6119683ca5e50f9dbc570289a6f077961ba921`)이다. DB·세션·대화·첨부·AI 캐시/Qdrant·모델·의존성·빌드 결과물은 GitHub에 넣지 않는다. 다른 PC에서는 새 합성 DB 또는 별도 검증한 런타임 백업을 사용한다.
+
+독립 사람 정답 12후보/그 이후 모델·LoRA 비교, 실제 STT 재실행·다른 물리 PC 설치·운영 보안/부하·실은행 연결과 기관 정정 프로토콜은 미완료다. 기존 경고 1건(Starlette/AnyIO)도 남는다. 추가 기능 개발은 이 전달 요청의 범위가 아니며 다음 재개 시 PLAN.md와 실제 새 PC 결과를 따른다. 외부 배포는 하지 않는다.
+
+
+## 2026-11-26 11:58 확인점 · 확대 표시까지 전체 회귀 통과
+
+선택 계좌 알림·전체 원본 이력과 확대 화면을 포함한 현재 소스에서 **11:58:05 KST, Python 495개·실제 로컬 AI 포함 50묶음**을 종료 코드 0으로 통과했다. 입력 **215파일 `e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846`**의 시작/완료 바이트가 같다. [전체 결과](docs/validation/2026-11-26-scale-sealed-all-results.json), [출력](docs/validation/2026-11-26-scale-sealed-runner.log), [입력/원본 보존](docs/validation/2026-11-26-scale-sealed-validated-inputs.json)을 보존했다. 아래 11:50의 ‘전체 진행 중’ 상태는 이 결과로 갱신한다. **3시간 혼합 검사는 여전히 진행 중**이며 아직 완료 성적으로 쓰지 않는다.
+
+13개 화면 × 320/390/768/1440px × 100/200% 글자 크기의 **104조합**과 키보드만으로 알림 저장을 확인했다. 작은 화면의 확대 글자는 상단 줄바꿈·하단 메뉴 두 줄 배치·잔액 표시·빠른 메뉴와 상품 검색 양식의 최소 너비를 보완했다. [확대 검사/재현 프로브](docs/validation/2026-11-26-scale-confirmed-readability.json), [일반 홈](docs/screenshots/2026-11-26-scale-home-390-100.png), [두 배 확대 홈](docs/screenshots/2026-11-26-scale-home-320-200.png)을 따른다. 자동 기하 검사와 일부 이미지 확인이며 독립 접근성 인증은 아니다.
+
+[새 한글 경로의 원본 HTML 검사](docs/validation/2026-11-26-scale-sealed-fresh-source.json)는 기존 Python·Node 패키지·Chrome을 재사용해 Python 50개·7묶음, 빌드 없는 화면과 JS/CSS 원본 바이트, 코드/설정 경로 404, 실제 재시작/백업 복원을 통과했다. 별도 물리 PC 설치나 새 의존성 설치가 아니다. 보호 원본 DB의 내용은 조회하지 않았고 184,320바이트·기존 SHA-256을 보존했다. 미리보기는 http://127.0.0.1:4180/ 이며 기존 별도 DB의 백업을 유지한다. GitHub 추가 업로드/외부 배포는 없다.
+
+
+## 2026-11-26 11:50 진행 중 · 확대 표시 보완 후 최종 검증
+
+선택 계좌 알림까지의 495개/50묶음 통과 이후, 320px에서 글자를 두 배로 키우는 검사로 상단/하단 메뉴·홈 빠른 메뉴/요약·상품 검색 양식의 넘침을 발견하고 보완했다. 13개 화면 × 4개 너비 × 100/200% 글자 크기 **104조합**과 최대 길이·키보드만으로 알림 저장을 통과했다. [화면 검사](docs/validation/2026-11-26-scale-confirmed-readability.json), [재현 프로브](docs/validation/2026-11-26-scale-confirmed-readability-probe.cjs)를 보존했다.
+
+현재 입력은 **215파일 `e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846`**다. 이 소스의 전체 회귀와 3시간 혼합 검사는 11:50부터 진행 중이며 아직 완료 결과로 표시하지 않는다. 앞의 두 장시간 시작은 화면 보완을 위해 의도적으로 중단했고 통과 시간으로 합산하지 않는다. 원본 기록은 `pre-scale-fix-interruption`, `scale-first-interruption` 접두어다. 아래 11:35/11:45 통과는 각각 이전 소스이며, 최종 결과가 기록되면 그 절을 우선한다. 15:30까지 계속 작업하며 GitHub 추가 게시/외부 배포는 하지 않는다.
+
+
+## 2026-11-26 선택 계좌 알림·전체 원본 이력 · 현재 PC
+
+`node scripts/check-all.cjs --local-ai`는 **11:35:57 KST, Python 495개·실제 로컬 AI 포함 50묶음**, 종료 코드 0으로 통과했다. [전체 결과](docs/validation/2026-11-26-account-alerts-phase4-all-results.json), [출력](docs/validation/2026-11-26-account-alerts-phase4-runner.log), [입력 일치/원본 DB](docs/validation/2026-11-26-account-alerts-phase4-validated-inputs.json)를 보존했다. 입력 **215파일**, SHA-256 **ddea5e0b7f40898e1d5679e71569c2505352d9a5b2795da6be8ea1dc2dcf2165**이며 시작/완료 바이트가 같다. 기존 Starlette/AnyIO 사용 중단 경고 1건은 남는다.
+
+추가 Python 13개는 선택 계좌의 기준값 이상→미만, 정확히 같은 경계/입금/실패/중복 확정, 카드 실제 할인 후 금액, 출금 종류 필터, 기본 연결 변경과 이전 계좌 필드 없는 알림, 다른 고객·해지 계좌 거절, 관리자 실행의 소유자, 당시 계좌 이름 스냅샷, 해지 사전 목록/오래된 승인/자동 중지/명시 재선택, 앱 알림 꺼짐, 알림 저장 실패의 납부·원장·확인증 롤백과 전체 원본 목록의 소유권/무원본바이트 응답을 검사했다. 집중 50개 검사도 통과했다.
+
+실제 Chrome은 알림 등록·발생·계좌 해지 미리보기·중지·이력 보존, 해지 계좌의 자동 대체 방지와 새 계좌 명시 선택을 확인했다. 원본은 CRLF/LF가 다른 두 파일에서 청구서가 하나만 남고 두 번째 원본도 전체 이력으로 열어 정확히 내려받았다. 320/390/768/1440px의 넘침과 화면 오류를 검사했다. [알림 데스크톱](docs/screenshots/2026-11-26-account-alerts-desktop.png)·[모바일](docs/screenshots/2026-11-26-account-alerts-mobile.png), [원본 이력 모바일](docs/screenshots/2026-11-26-bill-source-index-mobile.png). 자동 화면 검사와 일부 스크린샷 확인이며 독립 사용성 검증이 아니다.
+
+[실제 3회 재시작·오프라인 한글 새 경로 복원](docs/validation/2026-11-26-account-alerts-phase4-routing-restart.json)에서 이전 계좌의 확정 출금 7건 알림과 타 고객 무발생을 확인했다. 카드 환급/예금 해지 입금은 새 출금으로 기록하지 않았다. 기존 실제 모델·임베딩/Qdrant 회귀 5묶음은 별도로 포함하며 새 알림/원본 조회를 모델 추출 점수로 세지 않는다. 모두 자체 임시 합성 DB이고 보호 원본 DB는 184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`로 동일하다. 다른 물리 PC·독립 사람 정답·실제 기관/운영 검증은 아직 없다.
+
+## 2026-11-26 11:15 · 납부 기관·CSV 원본·자동 동의/철회
+
+현재 PC·기존 환경·같은 로컬 브랜치에서 `node scripts/check-all.cjs --local-ai`를 직접 실행해 **11:14:57 KST, Python 482개·실제 로컬 AI 포함 49묶음**, 종료 코드 0으로 통과했다. 입력은 **213파일, SHA-256 `2e48a3844cd3b7c7ad8a33b141a45f798f881849fdd9328a88dfb05516092471`**이며 시작/완료 지문이 일치한다. [전체 결과](docs/validation/2026-11-26-bill-connections-phase3-all-results.json), [출력](docs/validation/2026-11-26-bill-connections-phase3-runner.log), [입력 일치·보호 원본 해시](docs/validation/2026-11-26-bill-connections-phase3-validated-inputs.json). 개별 로그는 같은 접두어의 `check-*.log`다. 기존 Starlette/AnyIO 경고 1건은 남는다. 아래 446개/47묶음 및 과거 장시간 검사는 다른 시점 소스다.
+
+새 31개 Python은 기관/고객번호 중복·재연결 ID 보존, 계좌 소유권/해지 제한, 자동 동의의 한도·기존 예약 조건 보존·명시 철회, 실패 후 자동 재시도 방지, 수동 예약과 자동 예약 구분, 원본 UTF-8 BOM·CRLF/LF·따옴표/여러 줄·정확한 물리적 줄·64KB 한계·해시 보존, 파일 간 중복·같은 월 충돌·잘못된 금액/날짜/인코딩/열·120건 보관 경계를 검사했다. 새 기관 AI 도구 4개와 새 가입 기본 계좌 변경 후 재승인 1개도 포함했다. [49개 납부 집중 검사](docs/validation/2026-11-26-bill-connections-phase3-49-focused-passed.log), [12개 AI 집중 검사](docs/validation/2026-11-26-bill-connections-phase3-12-ai-passed.log).
+
+실제 Chrome으로 기관 연결·동의 미리보기, CSV 예시 받기/가져오기, 원본 파일 저장 바이트 일치, 원본 지문·CSV 2~3줄의 여러 줄 메모, HTML의 문자 표시, 자동 예약 철회·새 수동 납부 승인·동일 파일 재확정 무중복과 320/390/768/1440px를 확인했다. [데스크톱](docs/screenshots/2026-11-26-bill-connections-desktop.png), [모바일](docs/screenshots/2026-11-26-bill-connections-mobile.png), [원본 연결 납부 확인증](docs/screenshots/2026-11-26-bill-connected-receipt-desktop.png). 자동 화면 검사이며 독립 사람의 사용성 검증은 아니다.
+
+[실제 3회 재시작/오프라인 한글 새 경로 복원](docs/validation/2026-11-26-bill-connections-phase3-bill-restart.json)에서 원본 바이트/해시·원본 접근 소유권, 대기 AI 동의 철회, 오래된 수동 승인 거절과 새 수동 납부, 예약 당시 동의/출금 계좌, 납부일 이후 오래된 AI 철회 재승인, 이미 납부한 금액을 동의 해지로 환급하지 않음, CSV 중복 무재예약과 계좌별 예측 일치를 확인했다. 합성 가상 기관/규칙 도구이며 실제 기관 호출·기관 모델 추출은 없다. 기존 실제 모델/임베딩/Qdrant 5묶음을 함께 회귀했지만 새 기관 정확도 점수로 합산하지 않는다.
+
+첫 집중 검사의 2개 실패는 모의 날짜가 다음 청구월로 이동했는데 같은 청구서 재조회라고 가정한 검사와 잘못 인용한 여러 줄 CSV fixture였다([최초 기록](docs/validation/2026-11-26-bill-connections-phase3-first-two-check-failures.log)). 이후 용량 검사에서 CSV 전용 요청 크기를 지정하지 않아 기존 16KB 공통 제한이 적용되는 것을 확인했다([전송 경계 실패](docs/validation/2026-11-26-bill-connections-phase3-transport-limit-failure.log)). 전송은 90,000바이트로 제한하고 원본은 65,536바이트로 따로 검사하며, 정확히 64KB 원본을 잘림 없이 가져와 같은 바이트로 보존했다. 첫 채팅 고지서 호출은 내부 도구가 선택 청구월을 생략할 때 기본값이 없어 실패했다([도구 기본값 실패](docs/validation/2026-11-26-bill-connections-phase3-optional-month-tool-failure.log)). 모의 현재 월을 명시적으로 대체한 뒤 위 집중·전체 검사가 통과했다.
+
+모든 자동 검사는 자체 임시 합성 DB를 사용했다. 보호한 기존 원본 DB는 184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77` 그대로이며 내용은 조회하지 않았다. 기존 별도 미리보기 DB는 새 백업 `work/bank-preview-before-bill-connections-2026-11-26.ongyeol-runtime.zip`을 검증한 뒤 재실행했다(해시 `1c41ee3242e3cb816e9cb539d065af35b0050fd8dffb157fc395200e1f49513e`). 원본/DB/캐시는 소스나 GitHub에 넣지 않는다. 실제 은행/기관·독립 사람 정답·다른 물리 PC·운영 보안/부하 검증은 아직 없다.
+
+## 2026-11-26 자동 업무·카드·예적금 출금 계좌 · 현재 PC
+
+현재 PC에서 기존 Python 3.13.15·Node 24.22.3·pnpm 11.25.0·Chrome·Ollama를 재사용했다. 새 물리 PC 설치나 새 모델 다운로드가 아니다. 로컬 브랜치 `codex/product-revisions-2026-11-26`, 시작 HEAD `19b2e007ee8dcd3129eee966bb9ae7afa8bc9b0a`, 앱 0.5.0이며 상품 개정 이후의 로컬 수정들을 보존했다. 추가 GitHub 게시/외부 배포는 없다.
+
+카드/예적금까지 포함한 `node scripts/check-all.cjs --local-ai`는 **10:42:06 KST**에 **Python 446개·실제 로컬 AI 포함 47묶음**, 종료 코드 0으로 통과했다. [전체 결과](docs/validation/2026-11-26-funding-phase2-all-results.json), [출력](docs/validation/2026-11-26-funding-phase2-runner.log), [입력 일치·원본 보존](docs/validation/2026-11-26-funding-phase2-validated-inputs.json)를 보존했다. 개별 출력은 같은 접두어의 `check-*.log`다. 입력은 **205파일**, SHA-256 **59529afd267da7d68e5b0e746cf7d0505494ad7e175a72819438ca5c48856217**이며 시작/완료의 실제 바이트가 같다. 기존 Starlette/AnyIO 사용 중단 경고 1건은 남는다.
+
+추가 검사는 계좌 소유권·잔액 분리·같은 날 실행 순서·부족 회차 건너뜀, 기본값 변경 후 기존 예약 유지, 미래 반복 계좌 변경과 과거 회차/확인증, 저장 업무/양식의 계좌 보존, 계좌 해지 제한, 동시 연결 변경, 오래된 승인 거절, 원 카드 계좌 환급과 월 할인 사용액, 기존 적금의 미납/우대/만기·예금 해지·증명서·자산 중복 방지를 포함한다. 실제 Chrome에서는 320/390/768/1440px와 미리보기 무출금, 명시 계좌 가입, 계좌 변경/동의 철회 후 승인 해제를 확인했다. [연결 화면](docs/screenshots/2026-11-26-funding-settings-desktop.png), [모바일](docs/screenshots/2026-11-26-funding-settings-mobile.png). 자동 조작과 일부 스크린샷 육안 확인이며 독립 사용자 시연이 아니다.
+
+[실제 로컬 AI 결과](docs/validation/2026-11-26-funding-phase2-funding-ai.json)는 일반 상품 문장의 실제 `qwen3:4b` 추출에 서버의 현재 새 가입 기본 계좌를 붙이고 별도 승인으로 출금하는 것을 확인했다. 명시 계좌·연결 변경 문장은 `rules`로 표시했다. 기본 연결을 바꾼 뒤의 새 승인과 기존 계약 보존·동일 승인 중복 1회도 확인했다. 명시 계좌를 모델이 추출했다고 표시하거나 독립 정확도 점수로 사용하지 않는다. 기존 임베딩/Qdrant 실제 검사도 전체에 포함했다.
+
+[실제 3회 재시작·오프라인 한글 새 경로 복원](docs/validation/2026-11-26-funding-phase2-routing-restart.json)은 선택 계좌의 예약/반복·AI와 저장 업무의 대기 승인·재사용 양식·업무별 연결 이력·기존 예적금 계좌·원 카드 환급 계좌를 보존했다. 등록 일정의 계좌별 예측과 실제 실행, 원본 DB 바이트·다른 고객의 잔액 불변도 확인했다. 검사는 전부 자체 임시 합성 DB를 사용했다.
+
+앞선 예약/반복/저장 업무 단계는 **10:18:27 KST, Python 422개·45묶음**, 입력 **199파일 `91b9313460ec5144edc4e450603f744eaedad3787e486e7dcc5ab0a2030b1a55`**로 [통과](docs/validation/2026-11-26-account-routing-phase1-all-results.json)했다. 이후 카드/예적금·가입 동의 보완 전의 결과로 구분한다. 최초 검사에는 새 API 이름·허용 예측 기간(7/30/90일)·완료 업무만 양식 저장 가능 규칙을 잘못 사용한 검사 오류와, 이제 지원하는 계좌 ID를 거절하던 이전 검사의 갱신이 있었다. 원본 로그는 같은 phase1 접두어의 `initial-check-errors`, `invalid-horizon-check`, `existing-obsolete-rejection`이다. 첫 화면 검사는 빌드를 갱신하기 전에 실행해 옛 화면을 보았으며, 새 빌드 후 통과했다(`old-build-ui-failure`, `built-ui-passed`). 통합 검사는 빌드를 먼저 실행한다.
+
+카드/예적금 첫 화면 검사에서는 가입 미리보기 후 동의 체크가 사라져 새 미리보기를 만들지 못했다. 동의 상태를 유지하되 철회 시 미리보기를 해제하도록 보완했다. [최초 실패](docs/validation/2026-11-26-funding-phase2-consent-ui-failure.log)와 [수정 후 통과](docs/validation/2026-11-26-funding-phase2-ui-fixed.log), [35개 관련 Python 검사](docs/validation/2026-11-26-funding-phase2-35-passed.log)를 보존했다. 이후 위 최종 446개/47묶음을 통과했다.
+
+보호한 원본 DB는 184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77` 그대로이며 내용은 조회하지 않았다. 별도 기존 미리보기는 재시작 전에 `work/bank-preview-before-funding-2026-11-26.ongyeol-runtime.zip`으로 오프라인 백업·검증했다(해시 `43825f9aa78d959e21a1c340f6ed91e1461c103d5ff77e6f2ec2a5507d854818`). 이 비공개 런타임은 저장소에 넣지 않는다. 실제 기관 연결·독립 사람 정답·다른 물리 PC·운영 보안/부하 검증은 남아 있다. 아래 403개/43묶음 및 과거 장시간 검사는 각 이전 소스의 기록이다.
+
+## 2026-11-26 상품 조건 개정 · 현재 PC 직접 실행
+
+로컬 브랜치 **codex/product-revisions-2026-11-26**, 시작 HEAD **19b2e007ee8dcd3129eee966bb9ae7afa8bc9b0a**, 앱 **0.5.0**에서 검사했다. 기존 설치된 Python 3.13.15·Node 24.22.3·pnpm 11.25.0·Chrome·Ollama를 사용했으며 이번에 의존성을 새로 설치하거나 다른 물리 PC에서 실행한 결과가 아니다. AGENTS.md와 기존 Git 상태를 확인하고 원본 DB는 내용 조회 없이 바이트 해시만 비교했다. 이번 수정은 미커밋/미게시 상태이며 GitHub 업로드·외부 배포가 없다.
+
+최종 `node scripts/check-all.cjs --local-ai`가 **09:39:53 KST**에 **Python 403개·실제 로컬 AI 포함 43묶음**, 종료 코드 0으로 통과했다. Starlette/AnyIO의 기존 사용 중단 경고 1건은 남는다. [최종 전체 결과](docs/validation/2026-11-26-product-revisions-final-all-results.json), [실행 출력](docs/validation/2026-11-26-product-revisions-final-runner.log), [입력 일치·원본 보존·파일 해시](docs/validation/2026-11-26-product-revisions-final-validated-inputs.json)를 보존했다. 개별 출력은 `docs/validation/2026-11-26-product-revisions-final-check-*.log`다.
+
+동작 입력은 **194파일**, SHA-256 **9d41b10e6515f479e221f046850adf17716b732c7b43e6c5796af7d99ba5d6cf**이며 실행 시작 지문과 완료 후 실제 파일이 같다. 생성 검증 기록·Markdown·환경 폴더는 동작 지문에서 제외한다. GitHub의 11월 25일 189파일/384개/41묶음과 같은 소스가 아니며 아래 과거 검사의 20분·30분·90분 결과도 이번 소스에 합산하지 않는다. 이번에 새 장시간 부하 검사는 하지 않았다.
+
+추가 Python 19개는 관리자 권한·확정 전 무변경·중복 확정·동시 개정 충돌, 미래 적용 경계·예약 취소/번호 미재사용, 기존 예금 해지/증명서와 적금 완납 우대/만기 보존, 판매 중지 후 기존 카드 결제/환급, 같은 카드 새 버전의 월 할인 사용액 보존, 최신 조건 재승인과 금액/금리/날짜의 엄격 입력 검사를 포함한다. 최소 가입액과 완납 우대를 변경해도 상품 소개·상담·실제 가입 제한이 일치하는 것을 추가 확인했다.
+
+실제 Chrome의 관리자/고객 화면에서 금리 변경 미리보기·확정, 미래 등록/취소/재등록·모의 적용, 판매 중지 후 가입 거절, 새 카드 조건의 고객 승인, HTML 사유의 문자 표시와 320/390/768/1440px 가로 넘침을 검사했다. [데스크톱 화면](docs/screenshots/2026-11-26-product-revision-admin-desktop.png), [모바일 화면](docs/screenshots/2026-11-26-product-revision-admin-mobile.png), [승인 전 비교 화면](docs/screenshots/2026-11-26-product-revision-preview-desktop.png)을 보존했다. 화면 자동 조작과 일부 스크린샷 육안 확인이며 독립 사용자의 수동 전체 시연이 아니다.
+
+[실제 로컬 AI 결과](docs/validation/2026-11-26-product-revisions-final-actual-ai.json)는 기존 `qwen3:4b`(다이제스트 `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7`)로 개정 예금 v2/연 4.50% 조회·이자·승인 가입·중복 1회 실행, 기존 예금 v1 보존과 보유 카드 v1의 2,000원/신규 v2의 5,000원 할인을 구분했다. 실제 로컬 임베딩/Qdrant UI도 전체 검사에 포함했다. 새 모델 다운로드·유료 API·학습·실제 STT 재실행·독립 정답 점수는 없다.
+
+[실제 3회 재시작/한글 새 경로 복원](docs/validation/2026-11-26-product-revisions-final-restart-restore.json)에서 미래 개정 이력이 복원 후 남고 날짜 도달 시 신규 금리가 적용되는 동안 기존 예금의 v1/연 2.30% 만기 지급은 유지됐다. 기존 복수 계좌·납부 확인증·예약 납부·목표 보관액·만기 알림·AI 대기 승인·고객 분리도 함께 검사했다. 모든 자동 검사는 자체 임시 합성 DB를 사용했다.
+
+최초 신규 단위 검사는 카드 설명 생성의 `won` 가져오기 누락으로 2개 실패했고, 다음에는 “내 카드 … 혜택”이 상품 상담으로 연결되지 않아 1개 실패했다. 이를 수정해 18개가 통과했다. [최초 실패](docs/validation/2026-11-26-product-revisions-initial-failures.log), [두 번째 실패](docs/validation/2026-11-26-product-revisions-second-failure.log), [18개 통과](docs/validation/2026-11-26-product-revisions-18-passed.log)를 남겼다. 첫 전체 검사는 402개/43묶음과 입력 `8d99e4d176977734f1c88c57fef4fd61c2a1753a3f0e06f2e8a6beb47d9a9043`으로 [통과](docs/validation/2026-11-26-product-revisions-initial-all-results.json)했다. 이후 설명 검토에서 최소액/우대가 개정돼도 소개의 고정 문구가 남을 수 있음을 발견해 동적 문구와 1개 회귀를 추가했다. 위 403개/43묶음은 이 보완까지 포함한 최종 실행이다.
+
+보호한 원본 `work/ongyeol-bank-demo/bank-api.sqlite`는 184,320바이트, SHA-256 **16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77**로 그대로다. 별도 기존 미리보기 DB는 실행 전에 `work/bank-preview-before-product-revisions-2026-11-26.ongyeol-runtime.zip`으로 오프라인 백업·검증했다(해시 `07d849dc5fedee42e7d87b92b011ae495ea00df0e56912791e56e2c88b175b31`). 이 비공개 런타임 ZIP/DB/캐시는 저장소에 넣지 않는다. 새 코드로 같은 미리보기 DB를 127.0.0.1:4180에서 재실행했고 루트/새 app.js의 HTTP 200을 확인했다. 이는 계속 실행을 보장하는 호스팅이 아니다.
+
+실제 은행·납부 기관 연결, 독립 사람 AI 정답 검토, 다른 물리 PC의 새 설치, 실제 운영 부하/보안 검증은 남아 있다. 후속 구현은 자동 업무의 출금 계좌 연결 설정부터 진행한다. 자세한 기능과 사용법은 [상품 개정 안내](docs/PRODUCT_REVISIONS.md)를 따른다.
 
 ## GitHub 전달 소스 검증 · 2026-11-25
 

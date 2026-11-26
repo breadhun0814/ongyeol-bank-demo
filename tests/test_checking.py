@@ -102,7 +102,7 @@ def test_account_cap_unique_names_strict_input_and_role_scope(bank):
     assert post(bank, token, 'checking-open-preview', {'name':'여섯 번째'}).status_code == 409
     assert post(bank, token, 'own-move-preview', {'fromAccountId':MAIN,'toAccountId':MAIN,'amount':1}).status_code == 400
     assert post(bank, token, 'own-move-preview', {'fromAccountId':MAIN,'toAccountId':'fake','amount':True}).status_code == 422
-    assert post(bank, token, 'recurring-preview', {'recipient':'고객','amount':1,'unit':'month','interval':1,'firstDate':'2026-12-01','remainingRuns':1,'sourceAccountId':MAIN}).status_code == 422
+    assert post(bank, token, 'recurring-preview', {'recipient':'고객','amount':1,'unit':'month','interval':1,'firstDate':'2026-12-01','remainingRuns':1,'sourceAccountId':True}).status_code == 422
     for role in ['business','staff','admin']:
         assert post(bank, login(bank,role), 'checking-list').status_code == 403
 

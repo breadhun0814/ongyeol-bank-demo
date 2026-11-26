@@ -40,7 +40,7 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
     async def limit_body(request, call_next):
         if request.url.path.startswith("/api/"):
             limit = {"/api/ticket": 4300000, "/api/stt-create": 2800000, "/api/attachment-replace": 1410000,
-                     "/api/ticket-evidence-submit": 1410000, "/api/advice-mail": 33000}.get(request.url.path, 16000)
+                     "/api/ticket-evidence-submit": 1410000, "/api/advice-mail": 33000,"/api/bill-csv-preview":90000}.get(request.url.path, 16000)
             size = 0
             chunks = []
             async for chunk in request.stream():

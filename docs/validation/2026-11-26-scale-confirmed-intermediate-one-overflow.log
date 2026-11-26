@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Overflow combinations: [{"name":"홈","width":320,"textPercent":200,"viewport":320,"document":333,"offenders":[]}]
+
+1 !== 0
+
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-readability.cjs:26:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

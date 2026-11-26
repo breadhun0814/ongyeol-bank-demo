@@ -75,6 +75,18 @@ from .schemas import EVERYDAY_INPUTS, EVERYDAY_CONFIRMS, EVERYDAY_READ_ONLY
 CONFIRMS.update(EVERYDAY_CONFIRMS)
 ALLOWED["personal"].update(EVERYDAY_INPUTS)
 READ_ONLY.update(EVERYDAY_READ_ONLY)
+from .schemas import REVISION_INPUTS
+ALLOWED['admin'].update(REVISION_INPUTS)
+READ_ONLY.update({'product-admin-list','product-admin-detail'})
+CONFIRMS.update({'product-revision-confirm':'product-revision-preview','product-revision-cancel-confirm':'product-revision-cancel-preview'})
+from .schemas import FUNDING_INPUTS
+ALLOWED['personal'].update(FUNDING_INPUTS)
+READ_ONLY.add('funding-settings')
+CONFIRMS['funding-change-confirm']='funding-change-preview'
+from .schemas import BILL_CONNECTION_INPUTS,BILL_CONNECTION_CONFIRMS,BILL_CONNECTION_READ_ONLY
+ALLOWED['personal'].update(BILL_CONNECTION_INPUTS)
+CONFIRMS.update(BILL_CONNECTION_CONFIRMS)
+READ_ONLY.update(BILL_CONNECTION_READ_ONLY)
 
 
 class DomainError(Exception):
@@ -213,13 +225,14 @@ class Banking:
             from .account_services import overview as account_overview
             from .foreign_exchange import state as foreign_state
             from .savings import state as savings_state
+            from .funding_accounts import defaults as payment_accounts
             checking_data, goal_data, savings_data = checking_list(self), goal_list(self), savings_state(self)
             notification_items = notifications(self)
             return {"balance": a.balance, "locked": a.locked, "transfers": self.transfers(), 'accountOverview':account_overview(self),
                     "notices": [n["text"] for n in notification_items], "messages": self.history(),
                     "schedules": [transfer_body(t) for t in self.rows(Schedule)], "day": self.day(),
                     "clockDate": clock_date(self).isoformat(), "recurringPlans": [plan_view(p) for p in sorted(self.rows(RecurringPlan), key=lambda p: (p.body["status"] != "진행 중", p.body["createdAt"]), reverse=False)],
-                    "card": card_state(self), "savings": savings_data, "foreignExchange": foreign_state(self),
+                    "card": card_state(self), "savings": savings_data, "foreignExchange": foreign_state(self),'paymentAccounts':payment_accounts(self),
                     "checking": checking_data, "goals":goal_data,
                     "portfolio":{"checkingTotal":checking_data['totalBalance'],"goalHeld":goal_data['heldTotal'],"termPrincipal":savings_data['activePrincipal'],
                                  "totalAssets":checking_data['totalBalance']+goal_data['heldTotal']+savings_data['activePrincipal']},
@@ -260,11 +273,10 @@ class Banking:
         owner = owner or self.owner
         source_id = data.get('sourceAccountId') or PRIMARY
         account = owned(self, source_id, owner=owner)
-        source_snapshot = checking_view(self, source_id) if owner == self.owner else None
+        source_snapshot = checking_view(self, source_id, owner=owner)
         require(account.balance >= data["amount"], "가상 잔액이 부족합니다.", 409)
         account.balance -= data["amount"]
-        if owner == self.owner: touch(self, account)
-        else: account.version += 1
+        touch(self, account, owner=owner)
         entry = Transfer(id=uid(), owner=owner, amount=data["amount"],
                          body={"recipient": data["recipient"], "at": stamp(), "status": "처리 완료", "recipientStatus": "미확인",
                                **{k:data[k] for k in ('memo','senderName','payeeSnapshot') if data.get(k)},
@@ -273,8 +285,7 @@ class Banking:
                                **({'sourceAccount':source_snapshot} if source_snapshot else {})})
         self.s.add(entry)
         from .alerts import evaluate
-        if source_id == PRIMARY:
-            evaluate(self, owner, "transfer", data["amount"], account.balance+data["amount"], account.balance, "transfer:"+entry.id)
+        evaluate(self, owner, "transfer", data["amount"], account.balance+data["amount"], account.balance, "transfer:"+entry.id,account_id=source_id)
         self.notify(owner, data["recipient"] + "님에게 " + won(data["amount"]) + " 이체 완료")
         return transfer_body(entry)
 
@@ -319,6 +330,18 @@ class Banking:
         return result
 
     def confirm(self, path, data):
+        if path in BILL_CONNECTION_CONFIRMS:
+            if path.startswith('bill-connection-'):
+                from .bill_connections import confirm
+                return confirm(self,path,data)
+            from .bill_sources import confirm
+            return confirm(self,path,data)
+        if path=='funding-change-confirm':
+            from .funding_accounts import confirm
+            return confirm(self,data)
+        if path in {'product-revision-confirm','product-revision-cancel-confirm'}:
+            from .product_revisions import confirm
+            return confirm(self,path,data)
         if path.startswith('bill-'):
             from .bill_payments import confirm
             return confirm(self,path,data)
@@ -367,6 +390,8 @@ class Banking:
             return entry
         if path == "schedule-confirm":
             require(data["day"] > self.day(), "예약일이 지났습니다. 다시 미리보기를 생성해 주세요.", 409)
+            from .checking import owned, PRIMARY
+            owned(self,data.get('sourceAccountId') or PRIMARY)
             entry = Schedule(id=uid(), owner=self.owner, amount=data["amount"], body={k: v for k, v in data.items() if k != "amount"} | {"status": "예약 중"})
             self.s.add(entry)
             return transfer_body(entry)
@@ -397,6 +422,17 @@ class Banking:
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path in BILL_CONNECTION_INPUTS:
+            if path=='bill-connections' or path.startswith('bill-connection-'):
+                from .bill_connections import route
+            else:from .bill_sources import route
+            return route(self,path,data)
+        if path in FUNDING_INPUTS:
+            from .funding_accounts import route
+            return route(self,path,data)
+        if path in REVISION_INPUTS:
+            from .product_revisions import route
+            return route(self,path,data)
         if path.startswith('bill-'):
             from .bill_payments import route
             return route(self,path,data)
@@ -491,7 +527,10 @@ class Banking:
             require(data["amount"] <= source.balance, "출금 계좌의 가상 잔액은 " + won(source.balance) + "입니다.")
             return self.preview(path, {**data, "balance": source.balance, "version": self.account().version})
         if path == "schedule-preview":
-            return self.preview(path, {"recipient": data["recipient"], "amount": data["amount"], "day": self.day() + data["days"]})
+            from .checking import view, PRIMARY
+            from .funding_accounts import source_id
+            source=data.get('sourceAccountId') or source_id(self,'schedule')
+            return self.preview(path, {"recipient": data["recipient"], "amount": data["amount"], "day": self.day() + data["days"], 'sourceAccountId':source,'sourceAccount':view(self,source)})
         if path == "cancel-preview":
             row = self.s.get(Schedule, data["scheduleId"])
             require(row and row.owner == self.owner and row.body["status"] == "예약 중", "취소할 예약을 찾을 수 없습니다.", 409)

@@ -24,6 +24,10 @@ def request(operation,data,text,page):
 def chat(bank,text):
     if bank.role!='personal': return None
     text=text.strip().rstrip('.!?')
+    from .bill_connections_chat import chat as bill_connection_chat
+    if connected_bill:=bill_connection_chat(bank,text):return connected_bill
+    from .account_routing_chat import chat as routing_chat
+    if routed:=routing_chat(bank,text):return routed
     balance=re.fullmatch(r'(.+?)(?:의)?\s+잔액(?:\s*(?:알려\s*줘|조회|보여\s*줘))?',text)
     if balance:
         identifier=account_id(bank,balance[1].strip())
@@ -51,8 +55,8 @@ def chat(bank,text):
         d=listing(bank)
         pay=re.fullmatch(r'(?:(.+?)에서\s+)?(.+?)\s+납부해\s*줘',text)
         if pay:
-            source=account_id(bank,pay[1].strip()) if pay[1] else default_id(bank)
             found=[b for b in d['bills'] if pay[2].strip() in {b['name'],b['reference']}]
+            source=account_id(bank,pay[1].strip()) if pay[1] else (found[0].get('accountId') if len(found)==1 else None) or default_id(bank)
             if len(found)!=1 or not source:
                 return {'text':'내 청구서의 정확한 이름과 출금 계좌를 지정해 주세요. 예: 가상 전기요금 납부해줘. 같은 이름이 여러 달이면 청구 번호를 지정해 주세요.','everydayPage':'납부'}
             return request('bill-pay-preview',{'id':found[0]['id'],'accountId':source,'scheduledDate':None},'가상 청구서의 금액과 출금 계좌를 확인해 주세요.','납부')

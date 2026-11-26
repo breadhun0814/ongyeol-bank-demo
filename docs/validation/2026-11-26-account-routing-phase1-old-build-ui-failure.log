@@ -1,0 +1,65 @@
+온결은행
+시연용
+개인뱅킹
+기업뱅킹
+직원 업무
+시연 계정
+개인 고객
+개인 고객 2
+기업 담당자
+기업 담당자 2
+은행 직원
+은행 직원 2
+관리자
+
+개인뱅킹 가상 금융 서비스
+
+가상 이체
+
+받는 분과 금액을 입력하고, 내용을 확인한 뒤 확정해 주세요.
+
+즉시 이체
+1회 예약
+반복 이체
+받는 분
+예약 이체 · 모의 0일차
+예약 받는 분
+예약 금액 (원)
+며칠 후 실행
+예약 이체 미리보기
+
+예약 내역이 없습니다.
+
+온결 AI
+
+가상 업무를 돕는 금융 도우미
+
+응답 방식 · 규칙 기반
+어떤 업무를 도와드릴까요?
+
+계좌 조회와 약관 확인부터
+가상 이체의 확인까지 도와드려요.
+
+잔액증명서
+이체 내역
+월세 확인
+메시지
+보내기
+가상 은행 · 시연용
+AI 평가
+온결은행
+가상 계좌와 거래로 체험하는 금융 서비스
+ONGYEOL BANK
+홈
+계좌
+이체
+카드
+전체
+AI 챗봇
+locator.selectOption: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('form[data-form="schedule"]').locator('[name="sourceAccountId"]')
+
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\tests\account-routing-ui.cjs:19:102) {
+  name: 'TimeoutError'
+}

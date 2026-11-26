@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "same PC; synthetic owned database; actual existing Ollama for product extraction; explicit source/binding instructions use rules, not model extraction; not independent accuracy score",
+  "model": "qwen3:4b",
+  "defaultSavingsSourceRespected": true,
+  "newDefaultFutureOnly": true,
+  "explicitSourceUsesRules": true,
+  "duplicateApprovalDebitedOnce": true,
+  "oldContractsKeepSource": true,
+  "finalPrimaryBalance": 3700000,
+  "finalSelectedBalance": 40000
+}

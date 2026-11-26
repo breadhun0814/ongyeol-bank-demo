@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "same Windows PC; synthetic owned runtime; exact rules source routing, not real model extraction; not another physical PC",
+  "restarts": 3,
+  "offlineUnicodeRestore": true,
+  "originalDatabaseByteHashPreserved": true,
+  "scheduledAndRecurringSourcePreserved": true,
+  "aiPendingApprovalResumedOnce": true,
+  "workPendingApprovalResumed": true,
+  "templateSourcePreserved": true,
+  "projectionMatchesExecution": true,
+  "otherCustomerUnchanged": true,
+  "finalSelectedBalance": 40000,
+  "finalPrimaryBalance": 3750000,
+  "transferCount": 5
+}

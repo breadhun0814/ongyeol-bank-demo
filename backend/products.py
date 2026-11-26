@@ -34,6 +34,10 @@ def product_view(product):
     goal, summary = GOALS[product['id']]
     installment = product.get('kind') == 'installment'
     bonus = product.get('completionBonusBps', 0)
+    if product['id']=='DEMO-MONTHLY-12-START' and product['minimum']!=1000:
+        summary='월 '+won(product['minimum'])+'부터 저축 습관을 만드는 적금'
+    if product['id']=='DEMO-MONTHLY-3-COMPLETE' and not bonus:
+        summary='정해진 회차에 나누어 저축하는 적금'
     terms = [
         '가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.',
         f"기간 {product['months']}개월. {'매월 납입액' if installment else '일시 가입액'} {won(product['minimum'])}~{won(product['maximum'])}.",
@@ -45,6 +49,7 @@ def product_view(product):
         DISCLAIMER,
     ]
     return {**product, 'kind': 'installment' if installment else 'deposit', 'goal': goal,
+            'availableForNew':product.get('availableForNew',True),'effectiveDate':product.get('effectiveDate'),
             'summary': summary, 'maximumAnnualBps': product['annualBps']+bonus,
             'documentId': product['id']+'-v'+str(product['version']), 'terms': terms,
             'eligibility': '개인 시연 계정', 'paymentMethod': '매월 정액' if installment else '일시 예치'}
@@ -56,7 +61,8 @@ def favorites(bank):
 
 
 def catalogue(bank, data):
-    items = [product_view(p) for p in (*PRODUCTS, *INSTALLMENT_PRODUCTS)]
+    from .product_revisions import catalogue as current_catalogue
+    items = [product_view(p) for p in current_catalogue(bank,'savings')]
     query = unicodedata.normalize('NFKC', data.get('query', '')).strip().casefold()
     items = [p for p in items if (not query or query in (p['name']+' '+p['summary']+' '+p['goal']).casefold())
              and (data.get('kind', 'all') == 'all' or p['kind'] == data['kind'])
@@ -77,20 +83,25 @@ def catalogue(bank, data):
             'sortBasis': '최고 금리순은 우대조건을 모두 충족한 연 금리 기준입니다. 예상 이자 순서와 다를 수 있습니다.'}
 
 
-def eligibility(bank, product, amount=None):
+def eligibility(bank, product, amount=None, source_account_id=None):
+    from .checking import owned as account_owned,view as account_view
+    from .funding_accounts import source_id
+    identifier=source_account_id or source_id(bank,'savings')
+    account=account_owned(bank,identifier)
     active = sum(row.body['status'] == '운용 중' for row in bank.rows(TermDeposit))
     reasons = []
+    if not product.get('availableForNew',True):reasons.append('현재 신규 가입을 중지한 상품입니다.')
     if active >= 10:
         reasons.append('운용 중인 예·적금이 10개입니다.')
     if amount is not None:
         if not product['minimum'] <= amount <= product['maximum']:
             reasons.append('상품의 가입·납입 금액 범위를 벗어납니다.')
-        if amount > bank.account().balance:
+        if amount > account.balance:
             reasons.append('첫 출금에 필요한 입출금 잔액이 부족합니다.')
-    return {'canOpen': not reasons, 'reasons': reasons, 'availableBalance': bank.account().balance, 'activeContracts': active}
+    return {'canOpen': not reasons, 'reasons': reasons, 'availableBalance': account.balance, 'activeContracts': active,'sourceAccount':account_view(bank,identifier)}
 
 
-def calculate(bank, product, amount, early_days=None):
+def calculate(bank, product, amount, early_days=None, source_account_id=None):
     require(product['minimum'] <= amount <= product['maximum'], '상품의 가입·납입 금액 범위를 확인해 주세요.')
     today = clock_date(bank)
     maturity = occurrence_date(today.isoformat(), 'month', product['months'], 1)
@@ -104,7 +115,7 @@ def calculate(bank, product, amount, early_days=None):
     result = {'product': product_view(product), 'amount': amount, 'openedDate': today.isoformat(), 'maturityDate': maturity.isoformat(),
               'days': days, 'totalPrincipal': principal, 'baseInterest': base, 'maximumInterest': maximum,
               'maximumPayout': principal+maximum, 'bonusInterest': maximum-base, 'payments': payments,
-              'eligibility': eligibility(bank, product, amount), 'convention': DISCLAIMER,
+              'eligibility': eligibility(bank, product, amount,source_account_id), 'convention': DISCLAIMER,
               'assumption': '모든 회차 정시 납입·만기 유지 가정' if installment else '만기까지 원금 유지 가정'}
     if early_days is not None:
         from datetime import timedelta
@@ -124,16 +135,16 @@ def route(bank, path, data):
     if path == 'product-compare':
         ids = data['productIds']
         require(len(set(ids)) == len(ids), '서로 다른 상품을 선택해 주세요.')
-        products = [deposit_product(i) for i in ids]
+        products = [deposit_product(i,bank) for i in ids]
         require(all(products), '가상 상품을 찾을 수 없습니다.', 404)
         return {'products': [product_view(p) for p in products], 'asOf': stamp(), 'disclaimer': DISCLAIMER,
                 'calculations': [calculate(bank, p, data['amount']) for p in products] if data.get('amount') else []}
-    product = deposit_product(data['productId'])
+    product = deposit_product(data['productId'],bank)
     require(product, '가상 상품을 찾을 수 없습니다.', 404)
     if path == 'product-detail':
         return {'product': product_view(product), 'eligibility': eligibility(bank, product), 'favorite': product['id'] in favorites(bank), 'asOf': stamp()}
     if path == 'product-calculate':
-        return calculate(bank, product, data['amount'], data.get('earlyDays'))
+        return calculate(bank, product, data['amount'], data.get('earlyDays'),data.get('sourceAccountId'))
     saved = list(favorites(bank))
     if data['saved'] and product['id'] not in saved:
         saved.append(product['id'])
@@ -162,7 +173,8 @@ def chat(bank, text, provider=None):
     if bank.role != 'personal':
         return None
     normalized = unicodedata.normalize('NFKC', text).strip()
-    all_products = [*PRODUCTS, *INSTALLMENT_PRODUCTS]
+    from .product_revisions import catalogue as current_catalogue
+    all_products = current_catalogue(bank,'savings')
     last_answer = next((m for m in reversed(bank.history()) if not m.get('user')), {})
     prior = last_answer.get('productContext', {})
     named = [p['id'] for p in all_products if p['name'] in normalized or p['id'] in normalized]
@@ -223,14 +235,16 @@ def chat(bank, text, provider=None):
     if selected.action == 'open':
         if blocked_open or len(ids) != 1 or amount is None or len(amounts) != 1:
             return {'text': '가입은 상품 한 개와 현재 요청의 정수 원화 금액을 지정해 주세요. 예: “온결 여행 적금 매달 20만 원 가입해줘”. 조건부·부정 요청은 가입하지 않습니다.', 'productContext': prior, 'productMode': mode, 'productExtraction': raw}
+        if not deposit_product(ids[0],bank).get('availableForNew',True):
+            return {'text':'해당 가상 상품은 현재 신규 가입을 중지했습니다. 기존 계약은 가입 당시 조건을 유지합니다.','productContext':{'productIds':ids},'productMode':mode,'productExtraction':raw}
         return {'_openRequest': {'productId': ids[0], 'amount': amount}, 'text': '상품과 납입 금액을 확인해 주세요.', 'productContext': {'productIds': ids, 'amount': amount, 'approvalPending': True}, 'productMode': mode, 'productExtraction': raw}
     if selected.action in {'compare', 'calculate'} and not selected.productIds:
         selected.productIds = prior.get('productIds', [])[:3] if followup else []
     if selected.action == 'compare' and len(selected.productIds) < 2:
         return {'text': '비교할 상품 두세 개를 골라 주세요. 상품 이름을 함께 적거나 상품몰에서 비교 담기를 사용할 수 있습니다.', 'productContext': prior, 'productMode': mode, 'productExtraction': raw}
-    products = [product_view(deposit_product(i)) for i in selected.productIds if deposit_product(i)]
+    products = [product_view(deposit_product(i,bank)) for i in selected.productIds if deposit_product(i,bank)]
     if not products:
-        products = catalogue(bank, {'kind': selected.kind, 'months': selected.months, 'goal': selected.goal, 'amount': amount, 'sort': sort,'benefit':benefit})['products'][:3]
+        products = [p for p in catalogue(bank, {'kind': selected.kind, 'months': selected.months, 'goal': selected.goal, 'amount': amount, 'sort': sort,'benefit':benefit})['products'] if p['availableForNew']][:3]
     if not products:
         return {'text': '지정한 기간·금액·목적에 맞는 가상 상품이 없습니다. 조건을 줄여 다시 찾아보세요.', 'productContext': {'productIds': []}, 'productMode': mode, 'productExtraction': raw}
     amount_hint_text = re.sub(r'\d+\s*(?:일|개월|번째)|[12]\s*년', '', normalized)
@@ -238,10 +252,11 @@ def chat(bank, text, provider=None):
     early = re.findall(r'(?<!\d)(\d{1,3})\s*일', normalized) if re.search('중도|해지', normalized) else []
     early_days = int(early[0]) if len(early)==1 else None
     try:
-        calculations = [calculate(bank, deposit_product(p['id']), calculation_amount, early_days) for p in products if calculation_amount and p['minimum'] <= calculation_amount <= p['maximum']]
+        calculations = [calculate(bank, deposit_product(p['id'],bank), calculation_amount, early_days) for p in products if calculation_amount and p['minimum'] <= calculation_amount <= p['maximum']]
     except DomainError as error:
         return {'text':error.message, 'productContext':prior, 'productMode':mode, 'productExtraction':raw}
     lines = [p['name']+' · '+str(p['months'])+'개월 · 기본 연 '+f"{p['annualBps']/100:.2f}%"+' / 조건 충족 시 최고 연 '+f"{p['maximumAnnualBps']/100:.2f}%" for p in products]
+    lines.extend(p['name']+' · 신규 조건 v'+str(p['version'])+(' · 신규 가입 중지' if not p['availableForNew'] else '') for p in products if p['version']>1)
     for q in calculations:
         if q.get('early'):
             e=q['early']

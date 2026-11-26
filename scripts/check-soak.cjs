@@ -14,7 +14,7 @@ async function main(){
  const args=process.argv.slice(2),option=(name,fallback)=>{const index=args.indexOf(name);return index<0?fallback:args[index+1];};
  const minutes=Number(option('--minutes','2')),interval=Number(option('--interval-ms','2000'));
  const mixedAdvice=args.includes('--mixed-advice');
- const retail=args.includes('--retail');
+ const retail=args.includes('--retail'),everyday=args.includes('--everyday');
  assert(Number.isFinite(minutes)&&minutes>=.1&&minutes<=180,'--minutes는 0.1~180');
  assert(Number.isInteger(interval)&&interval>=100&&interval<=10000,'--interval-ms는 100~10000');
  const root=path.resolve(__dirname,'..'),output=path.resolve(option('--output','test-results/soak-results.json'));
@@ -29,6 +29,7 @@ async function main(){
  function fingerprint(){const value=sourceFingerprint(root);return {fileCount:value.fileCount,sha256:value.value};}
  const report={startedAt:new Date().toISOString(),requestedMinutes:minutes,intervalMs:interval,scope:'same Windows PC; synthetic isolated runtime; rules fallback; not production load or model accuracy',sourceFingerprint:fingerprint(),status:'running',requests:0,expectedRejections:0,iterations:0,restarts:[],checks:{duplicateTransfers:0,staleApprovals:0,cardRoundtrips:0,corporateBatches:0,projectionClockMatches:0,otherCustomerChecks:0},snapshots:[]};
  report.adviceVariant=mixedAdvice?'mixed-past-current':'explicit-table';report.checks.pastAdviceRejections=0;
+ report.everyday=everyday;report.checks.selectedAccountTransfers=0;report.checks.goalRoundtrips=0;report.checks.billSourceReplays=0;report.checks.accountProjectionMatches=0;
  report.retail=retail;report.checks.retailDiscountRoundtrips=0;report.checks.retailMemoTransfers=0;
  const samples=new Map();
  function stats(){return Object.fromEntries([...samples].map(([name,values])=>{const sorted=[...values].sort((a,b)=>a-b),percentile=p=>Math.round(sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*p)-1)]*100)/100;return [name,{count:values.length,p50Ms:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),maxMs:percentile(1)}];}));}
@@ -51,9 +52,23 @@ async function main(){
    await post('product-favorite',{productId:'DEMO-MONTHLY-12-START',saved:true},personal);
    const installment=await post('savings-open-preview',{productId:'DEMO-MONTHLY-3-COMPLETE',amount:10000},personal);retailDeposit=await post('savings-open-confirm',{id:installment.id},personal);
   }
+  let everydaySource,everydayGoal,everydayConnection,everydayBill,everydayOriginal,expectedSelectedBalance;
+  async function approve(name,data){const p=await post(name+'-preview',data,personal),done=await post(name+'-confirm',{id:p.id},personal);assert.deepEqual(await post(name+'-confirm',{id:p.id},personal),done);return done;}
+  if(everyday){
+   everydaySource=await approve('checking-open',{name:'장시간 생활비 통장'});await approve('own-move',{fromAccountId:'DEMO-CHECKING',toAccountId:everydaySource.id,amount:1000000});expectedSelectedBalance=1000000;
+   await post('alert-create',{name:'장시간 선택 계좌 출금',kind:'large-outgoing',threshold:1,sourceKind:'all',accountId:everydaySource.id},personal);
+   const clock=(await post('state',{},personal)).clockDate,end=new Date(clock+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+330);
+   everydayGoal=await approve('goal-open',{name:'장시간 목표 보관',target:10000,targetDate:end.toISOString().slice(0,10)});
+   everydayConnection=(await approve('bill-connection-open',{billerId:'ELECTRIC',customerNumber:'SOAK-1001',alias:'장시간 가상 전기',accountId:everydaySource.id,automatic:true,monthlyLimit:45000,registryRevision:0,reason:'합성 장시간 자동 납부 동의'})).connection;
+   const imported=await approve('bill-sync',{connectionIds:[everydayConnection.id]});everydayBill=(await post('bill-list',{},personal)).bills.find(b=>b.sourceId===imported.sourceId);assert(everydayBill);
+   everydayOriginal=await post('bill-source-read',{sourceId:imported.sourceId},personal);assert.equal(createHash('sha256').update(Buffer.from(everydayOriginal.content,'base64')).digest('hex'),everydayOriginal.sourceId);
+   assert.equal((await post('alert-list',{},personal)).events.length,0,'registration must not debit');
+  }
   const workflow=await post('ai-chat',{text:'홍길동에게 100원 이체',requestId:'soak-pending-approval'},personal);assert.equal(workflow.status,'awaiting');
-  async function advance(days){const forecast=await post('financial-summary',{horizon:days},personal);await post('clock',{days},admin);assert.equal((await post('state',{},personal)).balance,forecast.projection.projectedBalance);report.checks.projectionClockMatches++;}
-  async function maintenance(label,copy=false){await advance(90);const before=await post('state',{},personal),started=Date.now();await server.close();if(copy){const archive=path.join(directory,'synthetic.ongyeol-runtime.zip');sourceSnapshot=digest(database);const created=cli(['create','--database',database,'--output',archive,'--confirm-stopped']);assert(created.verified&&created.hasAICache);assert(cli(['restore','--input',archive,'--database',relocated]).restored);database=relocated;report.runtimeRelocated=true;}server=await startTestServer({database});const after=await post('state',{},personal);assert.equal(after.balance,before.balance);assert.deepEqual(after.transfers,before.transfers);assert((await post('ai-list',{},personal)).workflows.some(item=>item.id===workflow.id));report.restarts.push({label,elapsedMs:Date.now()-started,at:new Date().toISOString()});save();}
+  async function advance(days){const forecast=await post('financial-summary',{horizon:days},personal);await post('clock',{days},admin);assert.equal((await post('state',{},personal)).balance,forecast.projection.projectedBalance);report.checks.projectionClockMatches++;if(everyday){const actual=await post('checking-list',{},personal);assert.equal(actual.totalBalance,forecast.projection.projectedCheckingTotal);for(const predicted of forecast.projection.accountProjections)assert.equal(actual.accounts.find(a=>a.id===predicted.id).balance,predicted.projectedBalance);report.checks.accountProjectionMatches++;expectedSelectedBalance=actual.accounts.find(a=>a.id===everydaySource.id).balance;}}
+  async function maintenance(label,copy=false){await advance(90);const before=await post('state',{},personal),started=Date.now();await server.close();if(copy){const archive=path.join(directory,'synthetic.ongyeol-runtime.zip');sourceSnapshot=digest(database);const created=cli(['create','--database',database,'--output',archive,'--confirm-stopped']);assert(created.verified&&created.hasAICache);assert(cli(['restore','--input',archive,'--database',relocated]).restored);database=relocated;report.runtimeRelocated=true;}server=await startTestServer({database});const after=await post('state',{},personal);assert.equal(after.balance,before.balance);
+   if(everyday){assert.deepEqual(after.checking,before.checking);const original=await post('bill-source-read',{sourceId:everydayOriginal.sourceId},personal);assert.equal(original.content,everydayOriginal.content);assert.equal(original.sourceId,everydayOriginal.sourceId);assert((await post('bill-connections',{},personal)).sources.some(row=>row.sourceId===original.sourceId));assert.equal((await post('goal-detail',{id:everydayGoal.id},personal)).goal.balance,0);assert((await post('alert-list',{},personal)).events.every(e=>e.accountId===everydaySource.id));}
+   assert.deepEqual(after.transfers,before.transfers);assert((await post('ai-list',{},personal)).workflows.some(item=>item.id===workflow.id));report.restarts.push({label,elapsedMs:Date.now()-started,at:new Date().toISOString()});save();}
   const started=Date.now(),duration=minutes*60000,phases=new Set();let snapshotAt=started;
   while(Date.now()-started<duration){
    const tickStarted=Date.now();
@@ -79,6 +94,12 @@ async function main(){
     const p=await post('deposit-preview',{payer,amount:200,receivedDate:today,remittanceAdvice:source,reviewedAdviceLines:invoiceIds[0]+'=100\n'+invoiceIds[1]+'=50',adviceSourceSHA256:analysis.sourceSHA256},business),deposit=await post('deposit-confirm',{id:p.id},business),batch=await post('advice-match-preview',{id:deposit.id},business);
     const [a,b]=await Promise.all([post('batch-match-confirm',{id:batch.id},business),post('batch-match-confirm',{id:batch.id},business)]);assert.deepEqual(a,b);const state=await post('state',{},business),saved=state.deposits.find(row=>row.id===deposit.id);assert.equal(saved.available,50);assert.equal(saved.adviceReview.selected.length,2);report.checks.corporateBatches++;
    }
+   if(everyday&&tick%100===0){
+    const before=await post('checking-detail',{id:everydaySource.id},personal),p=await post('transfer-preview',{recipient:'장시간 선택 출금 '+tick,amount:3,sourceAccountId:everydaySource.id},personal),sent=await post('transfer-confirm',{id:p.id},personal);assert.deepEqual(await post('transfer-confirm',{id:p.id},personal),sent);expectedSelectedBalance-=3;assert.equal((await post('checking-detail',{id:everydaySource.id},personal)).account.balance,expectedSelectedBalance);assert.equal(before.account.balance-3,expectedSelectedBalance);report.checks.selectedAccountTransfers++;
+    await approve('goal-move',{id:everydayGoal.id,accountId:everydaySource.id,amount:1,direction:'deposit'});await approve('goal-move',{id:everydayGoal.id,accountId:everydaySource.id,amount:1,direction:'withdraw'});assert.equal((await post('checking-detail',{id:everydaySource.id},personal)).account.balance,expectedSelectedBalance);assert.equal((await post('goal-detail',{id:everydayGoal.id},personal)).goal.balance,0);report.checks.goalRoundtrips++;
+    const repeated=await approve('bill-sync',{connectionIds:[everydayConnection.id],month:everydayBill.billingMonth});assert.equal(repeated.count,0);assert(repeated.alreadyImported);const listing=await post('bill-connections',{},personal);assert.equal(listing.sources.length,1);assert.equal((await post('bill-source-read',{sourceId:everydayOriginal.sourceId},personal)).content,everydayOriginal.content);report.checks.billSourceReplays++;
+    const events=(await post('alert-list',{},personal)).events;assert(events.length>0&&events.every(e=>e.accountId===everydaySource.id));assert.equal((await post('alert-list',{},other)).events.length,0);assert.equal((await post('bill-connections',{},other)).sources.length,0);
+   }
    if(tick%100===0){const a=await post('transfer-preview',{recipient:'동시 변경 앞선 승인',amount:1},personal),stale=await post('transfer-preview',{recipient:'동시 변경 거절',amount:2},personal);await post('transfer-confirm',{id:a.id},personal);await post('transfer-confirm',{id:stale.id},personal,409);await post('financial-summary',{},business,403);report.checks.staleApprovals++;}
    const elapsed=Date.now()-started;
    for(const [fraction,label,copy] of [[.25,'quarter restart',false],[.5,'offline backup and relocation',true],[.75,'restored runtime restart',false]])if(elapsed>=duration*fraction&&!phases.has(label)){await maintenance(label,copy);phases.add(label);}
@@ -88,6 +109,7 @@ async function main(){
   }
   const before=(await post('state',{},personal)).balance,stale=await post('ai-resume',{workflowId:workflow.id,approved:true},personal);assert.equal(stale.status,'failed');assert.equal(stale.failureKind,'refresh-approval');assert.equal((await post('state',{},personal)).balance,before);
   const renewed=await post('ai-retry',{workflowId:workflow.id},personal);assert.equal(renewed.status,'awaiting');const confirmed=await post('ai-resume',{workflowId:workflow.id,approved:true},personal);assert.equal(confirmed.status,'done');assert.deepEqual(await post('ai-resume',{workflowId:workflow.id,approved:true},personal),confirmed);assert.equal((await post('state',{},personal)).balance,before-100);report.renewedApprovalAfterLongWait=true;
+  if(everyday){const bills=(await post('bill-list',{},personal)).bills;assert.equal(bills.length,1);assert.equal(bills[0].status,'납부 완료');const receipt=await post('bill-receipt',{id:everydayBill.id},personal);assert.equal(receipt.sourceAccount.id,everydaySource.id);assert.equal(receipt.sourceId,everydayOriginal.sourceId);assert.equal(receipt.autoPayConsent.monthlyLimit,45000);report.everydayEvidence={billPaidOnce:true,originalBytesPreserved:true,goalHeldBalance:0,selectedAccountAlertScope:true,selectedAccountBalance:expectedSelectedBalance,sourceId:everydayOriginal.sourceId};}
   if(sourceSnapshot)assert.equal(digest(initial),sourceSnapshot);
   assert.deepEqual(fingerprint(),report.sourceFingerprint,'검사 시작 뒤 소스가 바뀌었습니다. 이 결과를 새 소스의 검증으로 쓰지 마세요.');
   report.status='passed';report.passed=true;report.finishedAt=new Date().toISOString();report.activeTestElapsedMs=Date.now()-started;save();console.log('PASS: '+minutes+'분 합성 혼합 업무 · '+report.requests+'요청 · '+report.restarts.length+'회 재시작/복원 · '+output);

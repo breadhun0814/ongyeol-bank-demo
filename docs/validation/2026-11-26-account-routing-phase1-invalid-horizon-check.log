@@ -1,0 +1,19 @@
+.F......................................                                 [100%]
+================================== FAILURES ===================================
+___ test_account_projection_matches_real_same_day_execution_without_pooling ___
+tests\test_account_routing.py:43: in test_account_projection_matches_real_same_day_execution_without_pooling
+    projection=ok(bank,token,'financial-summary',{'horizon':2})['projection']
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"JSON 요청과 입력 형식을 확인해 주세요."}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_account_routing.py::test_account_projection_matches_real_same_day_execution_without_pooling
+1 failed, 39 passed, 1 warning in 15.10s

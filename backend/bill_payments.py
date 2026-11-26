@@ -8,7 +8,7 @@ from .models import BillInvoice, User
 from .recurring import clock_date
 
 EXAMPLES = [("ELECTRIC", "가상 전기요금", 45000, 7), ("TELECOM", "가상 통신요금", 55000, 10), ("HOUSING", "가상 관리비", 120000, 14)]
-NOTICE = "직접 불러온 가상 청구서만 처리합니다. 실제 기관 조회·지로 전송·자동 갱신은 하지 않습니다. 예약은 출금 예약이며 금액을 미리 묶어 두지 않습니다."
+NOTICE = "직접 확인해 불러온 가상 청구서만 처리합니다. 실제 기관 조회·지로 전송·자동 갱신은 없습니다. 예약은 금액을 미리 묶어 두지 않으며, 자동 납부도 기관별로 승인한 한도·계좌의 모의 납기일에 한 번만 시도합니다."
 
 
 def owned(bank, identifier):
@@ -37,7 +37,7 @@ def route(bank, path, data):
                   "dueDate": (today+timedelta(days=days)).isoformat()} for code,name,amount,days in EXAMPLES]
         new = [b for b in bills if b["reference"] not in known]
         require(new, "이번 모의 월의 가상 청구서를 이미 불러왔습니다.", 409)
-        require(len(bank.rows(BillInvoice)) < 120, "시연 청구서 보관 한도에 도달했습니다.", 409)
+        require(len(bank.rows(BillInvoice))+len(new) <= 120, "시연 청구서 보관 한도에 도달했습니다.", 409)
         return bank.preview(path, {"bills": new, "total":sum(b["amount"] for b in new), "month": today.isoformat()[:7], "notice": NOTICE})
     row = owned(bank, data["id"])
     if path == "bill-receipt":
@@ -73,6 +73,7 @@ def pay(bank, row, on_date, automatic=False):
                "sourceAccount":source, "balanceBefore":before, "balanceAfter":account.balance,
                "paidDate":on_date.isoformat(), "at":stamp(), "automatic":automatic, "status":"납부 완료",
                "notice":"가상 납부 확인증 · 외부 기관의 수납 확인이 아닙니다."}
+    receipt.update({k:body.get(k) for k in ('origin','sourceId','sourceFilename','sourceRow','sourceLineStart','sourceLineEnd','connectionId','billerId','billingMonth','customerNumberMasked','memo','reservationKind','autoPayConsent')})
     entry = cash_entry(bank, body["accountId"], row.amount, "debit", "bill", body["name"], group,
                        billId=row.id, reference=row.reference, mockDate=on_date.isoformat(), receipt=receipt)
     row.body = {**body, "status":"납부 완료", "receipt":receipt, "entryId":entry.id,
@@ -87,6 +88,7 @@ def confirm(bank, path, data):
     if path == "bill-import-confirm":
         require(data["month"] == today.isoformat()[:7], "모의 월이 변경됐습니다. 청구서를 다시 불러와 주세요.", 409)
         known = {b.reference for b in bank.rows(BillInvoice)}
+        require(len(known)+sum(b['reference'] not in known for b in data['bills'])<=120,'시연 청구서 보관 한도에 도달했습니다.',409)
         created = []
         for b in data["bills"]:
             if b["reference"] in known: continue
@@ -100,8 +102,8 @@ def confirm(bank, path, data):
     require(row.revision == data["billRevision"], "청구서 상태가 변경됐습니다. 다시 확인해 주세요.", 409)
     if path == "bill-stop-confirm":
         require(row.body["status"] == "예약 중", "예약 납부 상태가 변경됐습니다.", 409)
-        row.body = {**row.body, "status":"미납", "scheduledDate":None,
-                    "attempts":[*row.body.get('attempts',[]), {"date":today.isoformat(), "status":"예약 취소"}]}
+        row.body = {**row.body, "status":"미납", "scheduledDate":None,'reservationKind':None,
+                    "attempts":[*row.body.get('attempts',[]), {"date":today.isoformat(), "status":"예약 취소",'accountId':row.body['accountId'],'scheduledDate':row.body['scheduledDate'],'autoPayConsent':row.body.get('autoPayConsent'),'by':bank.user.id}]}
         row.revision += 1
         touch(bank)
         return view(bank,row)
@@ -109,7 +111,7 @@ def confirm(bank, path, data):
     require(data["clockDate"] == today.isoformat(), "모의 날짜가 변경됐습니다. 다시 확인해 주세요.", 409)
     account_owned(bank,data["accountId"])
     require(row.body["status"] in {"미납", "납부 실패"}, "청구서 상태가 변경됐습니다.", 409)
-    row.body = {**row.body, "accountId":data["accountId"], "scheduledDate":data["scheduledDate"]}
+    row.body = {**row.body, "accountId":data["accountId"], "scheduledDate":data["scheduledDate"],'reservationKind':'manual','autoPayConsent':None}
     if data["scheduledDate"]:
         row.body = {**row.body, "status":"예약 중", "reservedAt":stamp()}
         row.revision += 1

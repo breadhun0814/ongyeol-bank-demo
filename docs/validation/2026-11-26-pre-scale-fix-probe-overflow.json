@@ -1,0 +1,32 @@
+{
+  "startedAt": "2026-11-26T02:42:38.550Z",
+  "scope": "same PC; synthetic temporary database; automated keyboard and text-scale geometry checks, not independent accessibility certification",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "03e7800e4e0b900e8e81588c39df8056ecb5d2ba0fcd40a9c86472948b98016a"
+  },
+  "probeSHA256": "29c881eb5ad87f59f4a838766628acf2970d7c446cc40fd430eef942f02d47d0",
+  "checks": [
+    {
+      "name": "맞춤 알림",
+      "width": 320,
+      "textPercent": 100,
+      "viewport": 320,
+      "document": 320,
+      "offenders": []
+    },
+    {
+      "name": "맞춤 알림",
+      "width": 320,
+      "textPercent": 200,
+      "viewport": 320,
+      "document": 351,
+      "offenders": []
+    }
+  ],
+  "passed": false,
+  "keyboardRuleCreated": true,
+  "error": "AssertionError [ERR_ASSERTION]: overflow {\"name\":\"맞춤 알림\",\"width\":320,\"textPercent\":200,\"viewport\":320,\"document\":351,\"offenders\":[]}\n    at main (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-readability.cjs:22:386)",
+  "finishedAt": "2026-11-26T02:42:41.885Z"
+}

@@ -28,6 +28,7 @@ class TransferFields(Input):
 
 class ScheduleInput(TransferFields):
     days: Days
+    sourceAccountId: Identifier | None = None
 
 
 class TransferInput(TransferFields):
@@ -66,7 +67,6 @@ class RemittanceDraftInput(Input):
 
 
 class RecurringInput(TransferInput):
-    sourceAccountId: None = None
     unit: Literal["day", "week", "month"]
     interval: Annotated[StrictInt, Field(ge=1, le=12)]
     firstDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
@@ -93,6 +93,7 @@ class BatchMatchTarget(Input):
 class WorkStep(Input):
     kind: Literal["transfer", "card", "balance-document", "transactions-document", "balance-query", "transactions-query", "settlement", "batch-settlement", "receivables-query", "settlement-report"]
     recipient: Name | None = None
+    sourceAccountId: Identifier | None = None
     amount: Money | None = None
     locked: StrictBool | None = None
     period: Literal["all", "this-month", "last-month"] | None = None
@@ -133,6 +134,8 @@ class WorkStep(Input):
             valid = self.locked is not None and self.recipient is None and self.amount is None and self.period is None
         else:
             valid = self.recipient is None and self.amount is None and self.locked is None and (self.period is not None if self.kind in {"transactions-document", "transactions-query"} else self.period is None)
+        if self.kind != "transfer" and self.sourceAccountId is not None:
+            valid = False
         if not valid:
             raise ValueError("업무 종류에 맞는 필드만 입력해야 합니다.")
         return self
@@ -268,6 +271,7 @@ class CardLimitInput(Input):
 class SavingsOpenInput(Input):
     productId: Identifier
     amount: Money
+    sourceAccountId: Identifier | None = None
 
 
 class ProductIdInput(Input):
@@ -359,9 +363,10 @@ class AnnotationInput(IdInput):
 
 class AlertInput(Input):
     name: Name
+    accountId: Identifier | None = None
     kind: Literal["balance-below", "large-outgoing"]
     threshold: Money
-    sourceKind: Literal["all", "transfer", "card", "savings"] = "all"
+    sourceKind: Literal["all", "transfer", "card", "savings", "bill", "goal", "own"] = "all"
     enabled: StrictBool = True
 
     @model_validator(mode="after")
@@ -495,3 +500,9 @@ INPUTS = {
 
 from .everyday_schemas import INPUTS as EVERYDAY_INPUTS, CONFIRMS as EVERYDAY_CONFIRMS, READ_ONLY as EVERYDAY_READ_ONLY
 INPUTS.update(EVERYDAY_INPUTS)
+from .product_revision_schemas import INPUTS as REVISION_INPUTS
+INPUTS.update(REVISION_INPUTS)
+from .funding_account_schemas import INPUTS as FUNDING_INPUTS
+INPUTS.update(FUNDING_INPUTS)
+from .bill_connection_schemas import INPUTS as BILL_CONNECTION_INPUTS,CONFIRMS as BILL_CONNECTION_CONFIRMS,READ_ONLY as BILL_CONNECTION_READ_ONLY
+INPUTS.update(BILL_CONNECTION_INPUTS)

@@ -7,7 +7,7 @@ from .preferences import view as preferences
 from .recurring import clock_date
 
 PRIMARY = "DEMO-CHECKING"
-LINK_NOTICE = "카드·예적금·기존 예약/반복 이체는 원래 연결 계좌를 사용합니다. 기본 계좌는 새 즉시 이체의 초기 선택만 바꿉니다."
+LINK_NOTICE = "예약·반복 이체와 예적금은 승인한 계좌를 유지합니다. 출금 계좌 연결에서 카드의 다음 결제와 새로 등록할 업무의 계좌를 선택할 수 있습니다. 기본 계좌 변경은 이미 등록한 업무의 계좌를 바꾸지 않습니다."
 
 
 def default_id(bank):
@@ -26,14 +26,15 @@ def owned(bank, identifier=PRIMARY, allow_closed=False, owner=None):
     return row
 
 
-def view(bank, identifier=PRIMARY, allow_closed=False):
-    row = owned(bank, identifier, allow_closed)
+def view(bank, identifier=PRIMARY, allow_closed=False, owner=None):
+    owner = owner or bank.owner
+    row = owned(bank, identifier, allow_closed, owner)
     from .account_services import number
     primary = identifier == PRIMARY
-    return {"id": identifier, "name": preferences(bank)["accountAlias"] if primary else row.body["name"],
+    return {"id": identifier, "name": preferences(bank,owner)["accountAlias"] if primary else row.body["name"],
             "balance": row.balance, "revision": row.version, "status": "사용 중" if primary else row.body["status"],
-            "number": number(bank.owner) if primary else "OG-DEMO-"+hashlib.sha256((bank.owner+identifier).encode()).hexdigest()[:10].upper(),
-            "isLinked": primary, "isDefault": identifier == default_id(bank),
+            "number": number(owner) if primary else "OG-DEMO-"+hashlib.sha256((owner+identifier).encode()).hexdigest()[:10].upper(),
+            "isLinked": primary, "isDefault": identifier == preferences(bank,owner).get('defaultCheckingId',PRIMARY),
             "openedAt": None if primary else row.body["openedAt"]}
 
 
@@ -43,9 +44,9 @@ def listing(bank):
             "totalBalance": sum(row["balance"] for row in rows), "notice": LINK_NOTICE}
 
 
-def touch(bank, *rows):
+def touch(bank, *rows, owner=None):
     seen = set()
-    for row in (bank.account(), *rows):
+    for row in (bank.account(owner), *rows):
         if id(row) not in seen:
             row.version += 1
             seen.add(id(row))
@@ -57,6 +58,10 @@ def cash_entry(bank, account_id, amount, direction, kind, name, group_id, **extr
                           "groupId": group_id, "at": stamp(), "mockDate": clock_date(bank).isoformat(),
                           "status": "처리 완료", **extra})
     bank.s.add(row)
+    if direction=='debit':
+        from .alerts import evaluate
+        account=owned(bank,account_id)
+        evaluate(bank,bank.owner,kind,amount,account.balance+amount,account.balance,'cash:'+row.id,account_id=account_id)
     return row
 
 
@@ -73,7 +78,16 @@ def closable(bank, identifier):
     row = owned(bank, identifier)
     require(default_id(bank) != identifier, "기본 계좌를 다른 계좌로 바꾼 뒤 해지해 주세요.", 409)
     require(row.balance == 0, "잔액을 다른 계좌로 옮긴 뒤 해지해 주세요.", 409)
+    require(identifier not in preferences(bank).get('paymentAccounts',{}).values(),'출금 계좌 연결을 다른 계좌로 바꾼 뒤 해지해 주세요.',409)
+    from .bill_connections import registry as bill_registry
+    require(not any(c['status']=='연결 중' and c['accountId']==identifier for c in bill_registry(bank)['items']),'납부 기관의 연결 계좌를 변경하거나 기관 연결을 해지한 뒤 계좌를 해지해 주세요.',409)
+    from .models import TermDeposit,CardPayment
+    require(not any(r.body.get('status')=='운용 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(TermDeposit)), '이 계좌에 연결된 예적금의 해지/만기 지급을 마친 뒤 계좌를 해지해 주세요.',409)
+    require(not any(r.body.get('status')=='승인 완료' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(CardPayment)), '이 계좌로 출금한 카드 결제의 취소 가능 기록이 남아 있어 해지할 수 없습니다.',409)
     require(not any(b.body.get("status") == "예약 중" and b.body.get("accountId") == identifier for b in bank.rows(BillInvoice)), "이 계좌의 예약 납부를 취소한 뒤 해지해 주세요.", 409)
+    from .models import Schedule, RecurringPlan
+    require(not any(r.body.get('status')=='예약 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(Schedule)), '이 계좌의 예약 이체를 취소한 뒤 해지해 주세요.',409)
+    require(not any(r.body.get('status')=='진행 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(RecurringPlan)), '이 계좌의 반복 이체를 변경하거나 해지한 뒤 계좌를 해지해 주세요.',409)
     return row
 
 
@@ -107,7 +121,8 @@ def route(bank, path, data):
         require(data["id"] != default_id(bank), "이미 기본 계좌입니다.", 409)
     else:
         closable(bank, data["id"])
-        payload = {"account": view(bank, data["id"])}
+        from .alerts import pending_for_close,view as alert_view
+        payload = {"account": view(bank, data["id"]),'alertRules':[alert_view(r) for r in pending_for_close(bank,data['id'])]}
     return bank.preview(path, {**payload, "accountVersion": bank.account().version, "notice": LINK_NOTICE})
 
 
@@ -133,9 +148,11 @@ def confirm(bank, path, data):
         return {"defaultAccountId": identifier}
     if path == "checking-close-confirm":
         row = closable(bank, data["account"]["id"])
+        from .alerts import disable_for_closed
+        disabled=disable_for_closed(bank,row.id)
         row.body = {**row.body, "status": "해지 완료", "closedAt": stamp()}
         touch(bank, row)
-        return view(bank, row.id, True)
+        return {**view(bank, row.id, True),'disabledAlertIds':disabled}
     source, destination = (owned(bank, data[k]) for k in ("fromAccountId", "toAccountId"))
     require(source.version == data["fromAccount"]["revision"] and destination.version == data["toAccount"]["revision"], "계좌 잔액이 바뀌었습니다. 다시 확인해 주세요.", 409)
     require(source.balance >= data["amount"], "출금 계좌의 가상 잔액이 부족합니다.", 409)

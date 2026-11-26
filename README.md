@@ -1,6 +1,8 @@
 # 온결은행 0.5
 
-GitHub 인수인계 기준은 **main · handoff-2026-11-25-everyday**다. 다른 컴퓨터에서는 [설치·실행 안내](docs/OTHER_PC_HANDOFF.md)부터 읽고, 전체 전달 범위·코드 위치·제외 자료·남은 작업은 [GitHub 인수인계](docs/GITHUB_HANDOFF_2026-11-25.md)를 확인한다. 새 Codex 채팅에는 [CONTINUE_PROMPT.md](CONTINUE_PROMPT.md)를 복사한다. 아래의 로컬/미업로드 기록은 게시 준비 전 시점이다.
+**최신 GitHub 전달 기준: main · `handoff-2026-11-26-accounts-bills` · 앱 0.5.0.** [11월 26일 GitHub 인수인계](docs/GITHUB_HANDOFF_2026-11-26.md)와 [다른 PC 실행](docs/OTHER_PC_HANDOFF.md)을 먼저 읽는다. 상품 조건 개정·업무별 출금 계좌·가상 납부 기관/CSV 원본/자동 동의·계좌별 알림·확대 표시를 포함한다. 사용자 요청으로 장시간 검사는 103.431분에서 중단했으며 180분 통과가 아니다. 아래 날짜별 미게시 문구는 당시 기록이고 최신 상태는 HANDOFF.md·VALIDATION.md가 우선한다.
+
+GitHub 인수인계 기준은 **main · handoff-2026-11-26-accounts-bills**다. 이전 `handoff-2026-11-25-everyday`는 과거 게시 시점이다. 다른 컴퓨터에서는 [설치·실행 안내](docs/OTHER_PC_HANDOFF.md)부터 읽고, 전체 전달 범위·코드 위치·제외 자료·남은 작업은 [GitHub 인수인계](docs/GITHUB_HANDOFF_2026-11-26.md)를 확인한다. 새 Codex 채팅에는 [CONTINUE_PROMPT.md](CONTINUE_PROMPT.md)를 복사한다. 아래의 로컬/미업로드 기록은 게시 준비 전 시점이다.
 
 2026-11-25 오후 3시 이후 [복수 입출금계좌 → 가상 납부 → 목표저축 → 만기 알림](docs/EVERYDAY_BANKING.md)을 순서대로 연결했다. 계좌별 잔액·선택 출금·내 계좌 이동·증명서, 청구서 즉시/예약 납부·실패/확인증, 보관액이 분리되는 목표저축과 모의 날짜의 만기 알림을 홈·계좌·전체 메뉴에서 연다. 기존 카드·예적금·예약이체는 원래 연결 계좌를 유지한다. 최신 검사와 한계는 VALIDATION.md의 맨 위 절을 따른다.
 

@@ -68,13 +68,19 @@ def parse_business(text):
 
 
 def normalize(steps):
-    return [WorkStep.model_validate(step).model_dump() for step in steps]
+    result=[WorkStep.model_validate(step).model_dump() for step in steps]
+    for step in result:
+        if step['kind']=='transfer':step['sourceAccountId']=step.get('sourceAccountId') or 'DEMO-CHECKING'
+    return result
 
 
 def validate_role(bank, steps):
     corporate = {"settlement", "batch-settlement", "receivables-query", "settlement-report"}
     require(all((step["kind"] in corporate) == (bank.role == "business") for step in steps), "현재 역할에 맞는 업무 종류를 선택해 주세요.", 403)
     for step in steps:
+        if step.get('sourceAccountId'):
+            from .checking import owned as checking_owned
+            checking_owned(bank,step['sourceAccountId'])
         if step.get("invoiceId"):
             require(bank.s.get(Invoice, (bank.owner, step["invoiceId"])), "이 기업의 청구서를 찾을 수 없습니다.", 404)
         for target in step.get("targets") or []:
@@ -226,7 +232,7 @@ def route(bank, path, data):
     revoke(bank, plan)
     try:
         if kind == "transfer":
-            proposal = bank.dispatch("transfer-preview", {"recipient": definition["recipient"], "amount": definition["amount"]})
+            proposal = bank.dispatch("transfer-preview", {"recipient": definition["recipient"], "amount": definition["amount"], 'sourceAccountId':definition.get('sourceAccountId') or 'DEMO-CHECKING'})
             operation = "transfer-confirm"
         elif kind == "settlement":
             require(step["resolvedIds"], "시작할 때 선택 조건에 맞는 미처리 입금이 없었습니다. 이번 실행을 수정해 대상을 다시 선택해 주세요.", 409)

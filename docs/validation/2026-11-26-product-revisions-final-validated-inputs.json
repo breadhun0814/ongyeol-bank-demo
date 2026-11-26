@@ -1,0 +1,1069 @@
+{
+  "createdAt": "2026-11-26T00:39:57.660Z",
+  "scope": "2026-11-26 same Windows PC; synthetic owned databases; actual installed local Ollama; local unpublished source; not another PC, independent evaluation or production validation",
+  "branch": "codex/product-revisions-2026-11-26",
+  "startingHead": "19b2e007ee8dcd3129eee966bb9ae7afa8bc9b0a",
+  "uncommitted": true,
+  "githubPush": false,
+  "externalDeployment": false,
+  "appVersion": "0.5.0",
+  "passed": true,
+  "pythonTests": 403,
+  "checkGroups": 43,
+  "runStartedAt": "2026-11-26T00:34:12.250Z",
+  "runFinishedAt": "2026-11-26T00:39:53.618Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 194,
+    "value": "9d41b10e6515f479e221f046850adf17716b732c7b43e6c5796af7d99ba5d6cf"
+  },
+  "originalDatabase": {
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "contentsQueried": false,
+    "preserved": true
+  },
+  "preview": {
+    "url": "http://127.0.0.1:4180/",
+    "sameExistingSeparateDatabase": true,
+    "offlineBackupVerified": true,
+    "backupSHA256": "07d849dc5fedee42e7d87b92b011ae495ea00df0e56912791e56e2c88b175b31",
+    "runtimeIncludedInRepository": false
+  },
+  "archived": [
+    "docs/validation/2026-11-26-product-revisions-final-all-results.json",
+    "docs/validation/2026-11-26-product-revisions-final-check-javascript.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-typescript.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-build.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-launchers.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-python.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-migrations.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-restart.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-ai-restart.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-extended-restart.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-work-restart.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-runtime-backup.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-everyday-restart.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-smoke.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-ownership.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-design.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-recurring.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-chat-drafts.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-products.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-card-products.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-account-services.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-everyday.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-product-revisions.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-print.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-work-plans.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-reconciliation.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-business.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-savings.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-cards.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-ledger.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-advice-analysis.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-preferences.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-recovery.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-personal-tools.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-attachments.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-evidence-request.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-voice-evidence.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-intent-review.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-content.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-financial.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-local-ai.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-local-ai-extensions.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-product-ai.log",
+    "docs/validation/2026-11-26-product-revisions-final-check-product-revision-ai.log",
+    "docs/validation/2026-11-26-product-revisions-final-runner.log",
+    "docs/validation/2026-11-26-product-revisions-final-19-passed.log",
+    "docs/validation/2026-11-26-product-revisions-final-actual-ai.json",
+    "docs/validation/2026-11-26-product-revisions-final-restart-restore.json"
+  ],
+  "screenshots": [
+    {
+      "file": "docs/screenshots/2026-11-26-product-revision-preview-desktop.png",
+      "sha256": "4e2948827eb82bccf8fa5eee4f34b6c2f5c9918a8f611e48810b203d1e2a11e4"
+    },
+    {
+      "file": "docs/screenshots/2026-11-26-product-revision-admin-desktop.png",
+      "sha256": "bd3aefe8ca6255884f935cfbf39db9c48af16bb082ad3101079da3d454fd76de"
+    },
+    {
+      "file": "docs/screenshots/2026-11-26-product-revision-admin-mobile.png",
+      "sha256": "1e017fce09276344a6a627516d82d2ee9b3760e24ddb1b8ceb49ab74b5e3ea35"
+    }
+  ],
+  "files": [
+    {
+      "file": ".env.example",
+      "bytes": 601,
+      "sha256": "d8549097ab54ac2e260a11f547b8b8c573fffbeaf403f0e9072de97762518e57"
+    },
+    {
+      "file": ".gitattributes",
+      "bytes": 449,
+      "sha256": "35c9aa405b385d01c0747186f8908ac7bf055236025d75b468125842a3d7c5a5"
+    },
+    {
+      "file": ".gitignore",
+      "bytes": 361,
+      "sha256": "6d072c7ebdbf2352ff211bc4fe322ac3aeb008c81062c048af84847e6048a29a"
+    },
+    {
+      "file": "Start-Demo.ps1",
+      "bytes": 741,
+      "sha256": "4d5820844d564cff4e1b90a4d8149e9a34f1954f82f8be2ec19b45d278e4b280"
+    },
+    {
+      "file": "Start-LocalAI.ps1",
+      "bytes": 1361,
+      "sha256": "e5b26d9339c573dcd298ec5c4cae126592002342c915bc66356e09cdaf033f3b"
+    },
+    {
+      "file": "ai-documents.json",
+      "bytes": 7533,
+      "sha256": "c6cfa790eba19f732dafbc796e5e7749f866dd6753000870f8f4496d728e1908"
+    },
+    {
+      "file": "alembic.ini",
+      "bytes": 80,
+      "sha256": "55f6227b037e8558031bdca3ace12a01bd14b7fea0df8d7285d35a508c04a671"
+    },
+    {
+      "file": "app.js",
+      "bytes": 219688,
+      "sha256": "9d6c2db637ae9f4d0a74bca82a99afce4b21c371ff8b03fc8f98f4cf23b921d0"
+    },
+    {
+      "file": "backend/__init__.py",
+      "bytes": 38,
+      "sha256": "e1c6ec7f5d0d8bd69c848d97b8712751a4fe8a7715eced7d221258c5fc283ee4"
+    },
+    {
+      "file": "backend/__main__.py",
+      "bytes": 172,
+      "sha256": "5df3e96eb6ae003543b0c2473000d73bb0e730b7844e2b916ba2efe83a9f5aa0"
+    },
+    {
+      "file": "backend/account_services.py",
+      "bytes": 7603,
+      "sha256": "7712cf2d50296e46667d1ee98bcdc6f193d4eb4f67fac2f08caaaf2bc80a31de"
+    },
+    {
+      "file": "backend/advice_analysis.py",
+      "bytes": 10004,
+      "sha256": "dc767b1335aac8a9850048ee2edebb3fc164f9be0cd206de47028571bfc28d8d"
+    },
+    {
+      "file": "backend/ai/__init__.py",
+      "bytes": 84,
+      "sha256": "84237300bba412bf006748bc20abbaa4a94cd7c4a047e1c2acb336ee2768db1e"
+    },
+    {
+      "file": "backend/ai/provider.py",
+      "bytes": 6388,
+      "sha256": "485f472cd794325417a298b47dcbec845d76bcf9d00d293c7614032e43ebeaf4"
+    },
+    {
+      "file": "backend/ai/retrieval.py",
+      "bytes": 5432,
+      "sha256": "0fddcd29c64ab9215a3eb1883805e78f5b0b1f41e3d843f26695339cf868dbc4"
+    },
+    {
+      "file": "backend/ai/scope.py",
+      "bytes": 4302,
+      "sha256": "50f741466f5b51297d819ffaa205d5e6c07987c99c77c535098b0a522709545f"
+    },
+    {
+      "file": "backend/ai/support_drafts.py",
+      "bytes": 3820,
+      "sha256": "4d3e0c2d434cf54dbd58ee9f2dedd383a46258aad6d8e5620901f3044f6f7a54"
+    },
+    {
+      "file": "backend/ai/workflow.py",
+      "bytes": 59141,
+      "sha256": "2cf900b650a09459af237b009cc10cb535d3e64b4d1a0b39b6cbba6cb54790c5"
+    },
+    {
+      "file": "backend/alerts.py",
+      "bytes": 3398,
+      "sha256": "4df220e945f33d54f024b34763f20a8487cfb99f731960ee05f16cfd961d58be"
+    },
+    {
+      "file": "backend/app.py",
+      "bytes": 8307,
+      "sha256": "e2a6addbcedf40141e2994d12ee2dd1560338bf679594a664bbd988def340af0"
+    },
+    {
+      "file": "backend/asgi.py",
+      "bytes": 48,
+      "sha256": "627a9bfa2de78588e6094cdca7aeaabbe1ec2cbc3028656a825e0811ba8ceafd"
+    },
+    {
+      "file": "backend/attachments.py",
+      "bytes": 7427,
+      "sha256": "ade7e7aa57bd23c6d0e5402f7c570069a9183e23a0c8dbcf46cf9f73e3dc1729"
+    },
+    {
+      "file": "backend/bill_payments.py",
+      "bytes": 8013,
+      "sha256": "cbe5bb73a9b31c3a45aaa9539e736729ea00ee01d42fda167ea00d1cbb5bbe43"
+    },
+    {
+      "file": "backend/business_records.py",
+      "bytes": 19961,
+      "sha256": "2ce4bb7aec18e3f2a41441e338c668ef3a2b61e312b72fba310f7b114285f835"
+    },
+    {
+      "file": "backend/card_products.py",
+      "bytes": 11548,
+      "sha256": "b1bffa741542deae5233dce8affa2334da4a011b46984ba1fe83d2474104207a"
+    },
+    {
+      "file": "backend/cards.py",
+      "bytes": 8834,
+      "sha256": "83bbae4d31cf1fcc6d25e300bd85546309641664a74e7672775fda63c6db0762"
+    },
+    {
+      "file": "backend/checking.py",
+      "bytes": 8425,
+      "sha256": "e1f094c8d7be9eb8dc76db3bc173c8f5705a248dc6a79f61266e63e63fd9cfbf"
+    },
+    {
+      "file": "backend/db.py",
+      "bytes": 4366,
+      "sha256": "8669424dae9bacf5cf4dfe65601139def19610c0e4d65c6400e71aec98ac738b"
+    },
+    {
+      "file": "backend/domain.py",
+      "bytes": 59579,
+      "sha256": "27322f299bb9ace36821cc2b331efe54f9e9abca91a6c4f0e569d78d9ba2e2ab"
+    },
+    {
+      "file": "backend/everyday_chat.py",
+      "bytes": 6403,
+      "sha256": "aa05433e2564c32fc1cf0c08db3fcec47b0d5563eaeb2cf456f474df84abc209"
+    },
+    {
+      "file": "backend/everyday_schemas.py",
+      "bytes": 2493,
+      "sha256": "7260c8273670780b1672497c9aee12295cabcf3c956923e71ff7bb0f4e2fa642"
+    },
+    {
+      "file": "backend/financial_summary.py",
+      "bytes": 7247,
+      "sha256": "a118418be777d1d7a49ae4bdb143d50f3616ddbf4ebb35c08c5a625f91916c28"
+    },
+    {
+      "file": "backend/foreign_exchange.py",
+      "bytes": 4616,
+      "sha256": "5c87df88f3bbe64438dc763a96132746c3f4303857dcc95642a8ddd5261d4a79"
+    },
+    {
+      "file": "backend/goals.py",
+      "bytes": 7331,
+      "sha256": "07236c36233973e657b779344e8f5fd0175cbc6a6853aa34de429b2e0a075600"
+    },
+    {
+      "file": "backend/import_legacy.py",
+      "bytes": 5236,
+      "sha256": "f6d295791443b4adfc99b9bc45af12a47d9205e0cb660c11d9944ae04800fa19"
+    },
+    {
+      "file": "backend/ledger.py",
+      "bytes": 8252,
+      "sha256": "5953fcdb2fc1467c13b7a5eb4dac1b5dd1a6a170c490d8053ca06ac7ebb366d2"
+    },
+    {
+      "file": "backend/maturity_alerts.py",
+      "bytes": 3488,
+      "sha256": "c6344b243544db6ebff1068b0bc6b3b1d29e756dd78cb605b539c9d4560d7a9a"
+    },
+    {
+      "file": "backend/models.py",
+      "bytes": 15373,
+      "sha256": "69788381ac26e15f620cafcbad1707ca4bb0e28388e457d1b774d330a1f63714"
+    },
+    {
+      "file": "backend/policy_updates.py",
+      "bytes": 6379,
+      "sha256": "124bd1c887d900a93988f649b57afed69f0109bb23cacea988c6c238417f7f20"
+    },
+    {
+      "file": "backend/preferences.py",
+      "bytes": 1830,
+      "sha256": "3d2906526fad71c43a8f1b17b73794c222b3b00c398147fd2f7a2e6189ed8097"
+    },
+    {
+      "file": "backend/product_revision_schemas.py",
+      "bytes": 1582,
+      "sha256": "ba2ccee53796b72df4dbf7dfafee1114ffcba885f1395ef4f4b35f4af1724c04"
+    },
+    {
+      "file": "backend/product_revisions.py",
+      "bytes": 9607,
+      "sha256": "e0c6dac8463669a806dc8982b54e8ee267de3c8f1578d0865a968caee67e309b"
+    },
+    {
+      "file": "backend/products.py",
+      "bytes": 22379,
+      "sha256": "98e1b6fc9c309855f6c38a853e3585b6eafd21afe0b22370b338eb519afacdeb"
+    },
+    {
+      "file": "backend/reconciliation.py",
+      "bytes": 13275,
+      "sha256": "c7655724c53be8fc819511b8f6bfeb13ff7ad1122e5f8d8b9d1997bd1efb6ef6"
+    },
+    {
+      "file": "backend/recurring.py",
+      "bytes": 9303,
+      "sha256": "6e181747026014cb3ffca57577e3dcb753a560c76efbff4ec145299c7b1ba22a"
+    },
+    {
+      "file": "backend/runtime.py",
+      "bytes": 1181,
+      "sha256": "da9c71c4158956569bdfebad9477111e67caa81b46d52a0c98958fe274fab45a"
+    },
+    {
+      "file": "backend/runtime_backup.py",
+      "bytes": 14678,
+      "sha256": "b5db1126d7f9bc89b23e28fbc56d47590008d11511c980857d8178bfaf5ac821"
+    },
+    {
+      "file": "backend/savings.py",
+      "bytes": 18824,
+      "sha256": "ffb6eb80de423bf9c1999eafdfae577a8f397a506065d9e4ef304c16bac1ab83"
+    },
+    {
+      "file": "backend/savings_management.py",
+      "bytes": 4160,
+      "sha256": "76a381ce81c9f448ce7bb6df8fb1c72d68bccd8d30bd4018bc4669b628f30b8d"
+    },
+    {
+      "file": "backend/schemas.py",
+      "bytes": 19943,
+      "sha256": "64e750791c74d2400dd642197cea02f3e7a4d0c1d43931b03ef8503714711730"
+    },
+    {
+      "file": "backend/transcription.py",
+      "bytes": 10184,
+      "sha256": "aadc05fa25b9116afc7622560ea9f8d1a66e72f4ced02c21144daf1e94c0d4d5"
+    },
+    {
+      "file": "backend/work_plans.py",
+      "bytes": 19287,
+      "sha256": "9ffeca76b52d62ffde779b6369174453d3b17ec77ba8d4c017997faf30b4806b"
+    },
+    {
+      "file": "docs/human-review.html",
+      "bytes": 24723,
+      "sha256": "ddc58c944847a08a6646602e368dd79cf9a25db80e1a2bad22f8a53b2b824d6d"
+    },
+    {
+      "file": "docs/stt-review.html",
+      "bytes": 8394,
+      "sha256": "68d269a28c306ff8a451c5e4c52c23bd0d714d0ce6f427bfff7ebfef7571db3d"
+    },
+    {
+      "file": "evaluate-policy.mjs",
+      "bytes": 1261,
+      "sha256": "3c9e5c52f559ea7585b1b84f1fd5d36f7e9c2c0afb655ceaed2ec73c35442922"
+    },
+    {
+      "file": "evaluation/extension-ai-cases.json",
+      "bytes": 2653,
+      "sha256": "befe197b1c1fc990d631385802481117d5764ca5872724f46b5c1eb328ea547e"
+    },
+    {
+      "file": "evaluation/extension-ai-first-2026-11-24.json",
+      "bytes": 24564,
+      "sha256": "9aaa6cedc4dccdef3bfe168acd39c26dabc0df961507150d3d379218c0360fef"
+    },
+    {
+      "file": "evaluation/extension-ai-replay-2026-11-24.json",
+      "bytes": 21681,
+      "sha256": "f683e7e0b422ab2a3d6dc5150dd3fa5194080c6c967ce9b3443df9bb503a5903"
+    },
+    {
+      "file": "evaluation/extension-ai-replay2-2026-11-24.json",
+      "bytes": 22195,
+      "sha256": "a036b06ddd515318215772a92efbb3a3e0df8de41c5263dbde03e24090c5b16b"
+    },
+    {
+      "file": "evaluation/grounding-reference-results-2026-11-24.json",
+      "bytes": 33495,
+      "sha256": "08be8ee35265d640b3b1dcb1646ac84b003d48d8c7c8cd129042262bfa6f44cc"
+    },
+    {
+      "file": "evaluation/grounding-regression.json",
+      "bytes": 1963,
+      "sha256": "52f96abf386f29cdf82516ea36be0b7056dc4d2e1c8b2fa9e1c0a338ca3875b2"
+    },
+    {
+      "file": "evaluation/grounding-results-2026-11-24.json",
+      "bytes": 32808,
+      "sha256": "8b0c59a30320bb308e3f3d92e20e22f8e4f79078fb23ff7b3388ddc25a0a2eec"
+    },
+    {
+      "file": "evaluation/grounding-sentence-results-2026-11-24.json",
+      "bytes": 33005,
+      "sha256": "5f27c74b507a25dcd89727dd1a446c990412e3cc39c1bac1cc46ad427fe75777"
+    },
+    {
+      "file": "evaluation/intent-lora-training-v1.json",
+      "bytes": 5892,
+      "sha256": "fc29c0e0e58e5fd2ca528e022fd74f3b3001cf86dd40967cfb6890f75bef9bd7"
+    },
+    {
+      "file": "evaluation/intent-review-candidates-2026-11-24.json",
+      "bytes": 2451,
+      "sha256": "5ada5b497c835686b08ed5a4066333f4a3ff12c550df90d15f4b03c143885b14"
+    },
+    {
+      "file": "evaluation/local-ai-cases.json",
+      "bytes": 2830,
+      "sha256": "40b4c4f5b3da655db08d8cd7c7a94951df8969ba9a93ddd4eb1ed5dc32853b96"
+    },
+    {
+      "file": "evaluation/results-local-2026-11-24.json",
+      "bytes": 25365,
+      "sha256": "3ea2bcadf1fa8512da630347918e0aa60c46499526a24b26ddb010a6771895ec"
+    },
+    {
+      "file": "evaluation/retrieval-calibration.json",
+      "bytes": 2526,
+      "sha256": "ade2c9b3fd230f00e7a517e0bfe370b0f6ab78eba64cc943a2ca7ded6882038e"
+    },
+    {
+      "file": "evaluation/retrieval-development-scores.json",
+      "bytes": 10992,
+      "sha256": "722bacb0df593d68033f641e399588eefe4b30614a76defd7f58fbf40eb9bdf4"
+    },
+    {
+      "file": "evaluation/retrieval-development.json",
+      "bytes": 1730,
+      "sha256": "cadf164561b239aec8bca54d05ebe970a4814f61b229dfe687c795aa22b26836"
+    },
+    {
+      "file": "evaluation/retrieval-heldout-results.json",
+      "bytes": 33383,
+      "sha256": "1485259506bd1b43fa8c86694899a93e530ce6ba996a5dc1339554b3c82bd892"
+    },
+    {
+      "file": "evaluation/retrieval-heldout.json",
+      "bytes": 2432,
+      "sha256": "8822905a332ea8c2f839c60180dcdd8e3211c4bd2aab69f211addf4846630f42"
+    },
+    {
+      "file": "evaluation/retrieval-regression-corpus9-2026-11-24.json",
+      "bytes": 41308,
+      "sha256": "989d23f9c897db7980b15c28e4ca83cdb615f0db84466ad0fc46ff9de439334c"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1341,
+      "sha256": "cda418adefe60a391dda5b1b0c805b77d5353c3d84fbc8cc3e2cf01fc3f65429"
+    },
+    {
+      "file": "main.tsx",
+      "bytes": 1730,
+      "sha256": "7b195ff08a2dcda3ab9f63b6e96bdb974f9e31c4dc641d00a5389d25b063906e"
+    },
+    {
+      "file": "migrations/env.py",
+      "bytes": 607,
+      "sha256": "ebe4928fd84b1cb5b110c37a79cbb8070b68059ab378ea56077621263c8aae74"
+    },
+    {
+      "file": "migrations/versions/20261124_ai_workflows.py",
+      "bytes": 917,
+      "sha256": "0ed2af81b12c0ea30fcd8cbf74143121021c50d64bf12acf8f4a51627c7d56fb"
+    },
+    {
+      "file": "migrations/versions/20261124_alerts.py",
+      "bytes": 1511,
+      "sha256": "e26bc3f61c9edf357daa92856c225434a7c46b1f1e61ae5a45802614b1210610"
+    },
+    {
+      "file": "migrations/versions/20261124_annotations.py",
+      "bytes": 644,
+      "sha256": "176790668ad66856dea2099021699a883cd73a3443d4c193ecfe115804b1d904"
+    },
+    {
+      "file": "migrations/versions/20261124_attachments.py",
+      "bytes": 1396,
+      "sha256": "6b86bd1276a44f96ba88ef5cba2de8e993bd700765c32b29622c99aadafadb1f"
+    },
+    {
+      "file": "migrations/versions/20261124_audio_transcripts.py",
+      "bytes": 780,
+      "sha256": "e3564d35951a327aa77629ca7d607dfff8a0509e93b0a5a1dbc16f30a6616f24"
+    },
+    {
+      "file": "migrations/versions/20261124_cards.py",
+      "bytes": 1549,
+      "sha256": "76d566fc086dc45d95bd5212ee1e4d0e8232c65b862861b5f6097ec849a9b104"
+    },
+    {
+      "file": "migrations/versions/20261124_foreign_exchange.py",
+      "bytes": 1088,
+      "sha256": "3b30f3172b2da5d58f99be8cb7ae4e21721ce9155f5241d480f83e19953726ec"
+    },
+    {
+      "file": "migrations/versions/20261124_payees.py",
+      "bytes": 716,
+      "sha256": "4b757835771f79055fdb06fdd1b0b3c59216d2bcf8af5dc1280ee113308ca01d"
+    },
+    {
+      "file": "migrations/versions/20261124_preferences.py",
+      "bytes": 925,
+      "sha256": "15b8d2f5c84856fa4df98b05f2447008f0cc33c151e6a606f1704de96514f696"
+    },
+    {
+      "file": "migrations/versions/20261124_reconciliation.py",
+      "bytes": 1744,
+      "sha256": "252f2c482b9b726cf63ea19c43c6bb3e814b948222df1007024c0e10d332a024"
+    },
+    {
+      "file": "migrations/versions/20261124_recurring.py",
+      "bytes": 1752,
+      "sha256": "b0a134cb40f0d6dadf1c3541a45ee2ea017da7121e30720ffa16232cc33848af"
+    },
+    {
+      "file": "migrations/versions/20261124_savings.py",
+      "bytes": 1386,
+      "sha256": "ed77b851ec7b09b311350ad4c7823cb54cf3b8d1e406e9d92a5575bfa27055ed"
+    },
+    {
+      "file": "migrations/versions/20261124_work_plans.py",
+      "bytes": 813,
+      "sha256": "34e2b34b64525093f94f33343c2e48faa60724a6bd3c111995108a0ce3cb1490"
+    },
+    {
+      "file": "migrations/versions/20261125_everyday.py",
+      "bytes": 1890,
+      "sha256": "314bb2528e9ea06982158a32f1613801a246080e57f0dc974fb937d247e75675"
+    },
+    {
+      "file": "migrations/versions/78d257c70005_owned_banking_ledger_and_durable_.py",
+      "bytes": 7991,
+      "sha256": "f7142ebe0917a59733c236a0014e77cfa0c26b485b8abb549e0e3c89d5799d2b"
+    },
+    {
+      "file": "package.json",
+      "bytes": 792,
+      "sha256": "303838d0f1724f3813bbde9536bf671251f99fb93bfe4a5a4f3d9da520e26801"
+    },
+    {
+      "file": "pnpm-lock.yaml",
+      "bytes": 23700,
+      "sha256": "809c84a37b5085b41434ff00751813b6e20302484683cbf32cc2740231e870c9"
+    },
+    {
+      "file": "pnpm-workspace.yaml",
+      "bytes": 29,
+      "sha256": "ac02d96368617c760f093cfe61fdec64b6244007ab3553e0d6621f706f54a353"
+    },
+    {
+      "file": "policy-data.json",
+      "bytes": 1611,
+      "sha256": "d55670f75119b47aa1ca3a8f9b06c8282a74dd5d53dc50a56cdb4157358c59c5"
+    },
+    {
+      "file": "policy.mjs",
+      "bytes": 953,
+      "sha256": "a9b6c894816918c03e203141040913b5c5e85a3cab785591f69d4baafcd4ab69"
+    },
+    {
+      "file": "requirements-stt-lora.txt",
+      "bytes": 108,
+      "sha256": "479f4bd5e408bbd73285558d33d41da10076ee3ac071981df001769a9c9fac23"
+    },
+    {
+      "file": "requirements-stt.txt",
+      "bytes": 136,
+      "sha256": "adc22594724606db90b7b893e1723c1dddbcaa8d4ab23a8576b6adfec8eaa98c"
+    },
+    {
+      "file": "requirements.in",
+      "bytes": 254,
+      "sha256": "7d6b90c3b21a7d4d17c67a5bd68a11f2aac1aeb6e7c2e62a8c01de601e0798e4"
+    },
+    {
+      "file": "requirements.txt",
+      "bytes": 1149,
+      "sha256": "3fa45fb06adb73aeeee081c4c7ae40281645d1f1d2bad3054570685080220333"
+    },
+    {
+      "file": "scripts/calibrate-retrieval.py",
+      "bytes": 2170,
+      "sha256": "bd0d2ef5d6983d87be879b6dab99d70623033b3aa9c895e4b85eea61674915ea"
+    },
+    {
+      "file": "scripts/check-ai-restart.cjs",
+      "bytes": 2262,
+      "sha256": "fac5e42e275a3f1c78dcf7a3bde9f9c0632b92b5500ad9e432e8d6c57a91bf8b"
+    },
+    {
+      "file": "scripts/check-all.cjs",
+      "bytes": 6630,
+      "sha256": "771f06b5f9ab61f53b40850e2623d00d6a7c60094fc22f807a904c67e61c03cc"
+    },
+    {
+      "file": "scripts/check-everyday-restart.cjs",
+      "bytes": 7966,
+      "sha256": "871be59b062eb65e4748dc32bf264d5f84eb9084ba458fdfe3db03b3728a7c63"
+    },
+    {
+      "file": "scripts/check-extended-restart.cjs",
+      "bytes": 4783,
+      "sha256": "1f00ea2d4072bf5115fa64e531b7e40d6cfa6d2d690915af0a69b3400e92725c"
+    },
+    {
+      "file": "scripts/check-launchers.cjs",
+      "bytes": 3449,
+      "sha256": "77da290cfe62140ae5f77475a1fb5c6418f0954313d27bc193bb47de11c8659b"
+    },
+    {
+      "file": "scripts/check-migrations.py",
+      "bytes": 3710,
+      "sha256": "c853c0cc25fd90a82a4e34750cf332f2f54b27db2f0fd3e7140e20cbddc233d3"
+    },
+    {
+      "file": "scripts/check-product-ai.cjs",
+      "bytes": 5709,
+      "sha256": "d3fe14678204b7b008bf9b580781c15f234fabd87850338c69f55f5920209212"
+    },
+    {
+      "file": "scripts/check-product-revision-ai.cjs",
+      "bytes": 4057,
+      "sha256": "599578ea9df5d14c6bf956ef059168bb440af9e81631a307168d3c7395e54eac"
+    },
+    {
+      "file": "scripts/check-restart.cjs",
+      "bytes": 2038,
+      "sha256": "7ce995e3fd406554f3395841d6ec34372eb716f3aef4bc8a412aa9ee5c7e868f"
+    },
+    {
+      "file": "scripts/check-runtime-backup.cjs",
+      "bytes": 4636,
+      "sha256": "ce58fff000cc109df3ada4fb76525094008f8c5e32ee6b827f85ce4870bac75d"
+    },
+    {
+      "file": "scripts/check-soak.cjs",
+      "bytes": 15554,
+      "sha256": "8169a82f4739a6abe7ad3079e23b2ca1c4257095eb0bad572601b1ddb4aa0282"
+    },
+    {
+      "file": "scripts/check-work-restart.cjs",
+      "bytes": 3133,
+      "sha256": "d94cdf38d77b2d8bf965b7924660aff92c652ef73514bf6ab60063c56dcf2d91"
+    },
+    {
+      "file": "scripts/evaluate-extension-ai.py",
+      "bytes": 6955,
+      "sha256": "5910583d68d705b44d09056379647f98e82a6b14839514e8b1bdc4c4bc3de077"
+    },
+    {
+      "file": "scripts/evaluate-grounding.py",
+      "bytes": 4321,
+      "sha256": "75b178f6c7145435890e67373b83e509597a8f9cb0d6240edf1eadc9645863b6"
+    },
+    {
+      "file": "scripts/evaluate-intent-lora.py",
+      "bytes": 162,
+      "sha256": "330ea8f7196c071b5571999e5e1c1a24ee90990aa34e67c67f760b815b700df0"
+    },
+    {
+      "file": "scripts/evaluate-local-ai.py",
+      "bytes": 5489,
+      "sha256": "e07452403262cb333190846add2d9d333e593fa39458e8d6adaa1d3d0500b965"
+    },
+    {
+      "file": "scripts/evaluate-retrieval-heldout.py",
+      "bytes": 3211,
+      "sha256": "32145ed4dbf946589c987da165c3d972caa11513d2a4a18928f21ac35b8b44f4"
+    },
+    {
+      "file": "scripts/evaluate-stt-lora.py",
+      "bytes": 5873,
+      "sha256": "45e936884763c476c2e1b1354adf9e3da6ac2fd1cf283577e7017913ec84bd8c"
+    },
+    {
+      "file": "scripts/intent_evaluation.py",
+      "bytes": 20260,
+      "sha256": "81fa8241485642e9948f2787d7610dd37903bfed9d4e76ee527a891646213809"
+    },
+    {
+      "file": "scripts/prepare-stt-training-subset.py",
+      "bytes": 3544,
+      "sha256": "2edd37a730d96e0b1f848fa924daf161f7c7ee6ec17611e7e9502d275c82d324"
+    },
+    {
+      "file": "scripts/probe-local.py",
+      "bytes": 770,
+      "sha256": "29de531cb864fdde83a6a433744568f8dd4b9880dabf8223e90c83306059d286"
+    },
+    {
+      "file": "scripts/probe-retrieval.py",
+      "bytes": 1985,
+      "sha256": "063337269c4a4f501a6c3216e902ef11c5b8fd21d53b231dcedc20d868b12d83"
+    },
+    {
+      "file": "scripts/runtime-backup.py",
+      "bytes": 1927,
+      "sha256": "33df2b5ab4cf83256f8b4c5d82818947b4ce7687a6254cb7621ba93dd5292c70"
+    },
+    {
+      "file": "scripts/source-fingerprint.cjs",
+      "bytes": 2190,
+      "sha256": "a77610063e60ed8450186f555b9c00a3c1283ca2c9c38e10823fb43b598809b5"
+    },
+    {
+      "file": "scripts/test-server.cjs",
+      "bytes": 2439,
+      "sha256": "32994105529867564a4aaa118df844af985f72bce4f8b0aff87101a3bc1ee558"
+    },
+    {
+      "file": "scripts/train-intent-lora.py",
+      "bytes": 9132,
+      "sha256": "df8207150fc1ecc777200eca3fd8686d384e3e34606888813c853bcfa304112a"
+    },
+    {
+      "file": "scripts/train_stt_lora.py",
+      "bytes": 5780,
+      "sha256": "e291662b6f8c4cfe55c336abd980045d8de891a747ce9dd2bbf6ff1a101e5b01"
+    },
+    {
+      "file": "scripts/transcribe-local.py",
+      "bytes": 1159,
+      "sha256": "1931ffc0200d76830b98ad54996e55196d37ca091cf6bd791c6286a5cacfc891"
+    },
+    {
+      "file": "server.mjs",
+      "bytes": 1061,
+      "sha256": "3a1a2a5090509c4915cf898ada854e52c151918138233c02799a2af9bbc3ea25"
+    },
+    {
+      "file": "smoke.cjs",
+      "bytes": 14351,
+      "sha256": "1cf19b8cc65c4efc4ff2e66713c188c0689429d90707fca0c5334cc151f9a9f4"
+    },
+    {
+      "file": "style.css",
+      "bytes": 43498,
+      "sha256": "bbe416af10a5a0966cd7034514e3b650acfabbb88ae56833824845cb4d1d7b36"
+    },
+    {
+      "file": "tests/account-services-ui.cjs",
+      "bytes": 5749,
+      "sha256": "066d7d928dfad15065b1de259f79f2970c93428f9e7035e92968d5d21e6b776a"
+    },
+    {
+      "file": "tests/advice-analysis-ui.cjs",
+      "bytes": 6779,
+      "sha256": "ed38ce9c9eb18af9d5d83ed32d0647b71c1be9689ce1f1c495a8a95db8214830"
+    },
+    {
+      "file": "tests/attachments-ui.cjs",
+      "bytes": 5059,
+      "sha256": "0983dfc78f63ff932607ba22c142f4d3c75b37c48634e4ee0fdb299f578c9451"
+    },
+    {
+      "file": "tests/business-ui.cjs",
+      "bytes": 13625,
+      "sha256": "735417db055a5307f014dff1e49f3b792305e27cc33178df120a7f0666d877b5"
+    },
+    {
+      "file": "tests/card-products-ui.cjs",
+      "bytes": 4979,
+      "sha256": "9f587399522731cb3bf1cd266604c368086a2945e246fbe93fa2758572f103c9"
+    },
+    {
+      "file": "tests/cards-ui.cjs",
+      "bytes": 3958,
+      "sha256": "5514812257fd6cb2612355215c5321b63c75eebc6930cc32f9efa7836fd0179d"
+    },
+    {
+      "file": "tests/chat-drafts-ui.cjs",
+      "bytes": 4864,
+      "sha256": "dec6a0433b339715e0e810fd19b91c7fe86ef0c2444322e69ac124e85a5d7617"
+    },
+    {
+      "file": "tests/content-ui.cjs",
+      "bytes": 3681,
+      "sha256": "af6bcadced3d047053f56aac9ce471ced484802f96ef18233567b77aa224b513"
+    },
+    {
+      "file": "tests/design-ui.cjs",
+      "bytes": 5014,
+      "sha256": "ef48e2224c4534dce7a52cd1f35dff032957432464d55a69ee9cdf4d9e808248"
+    },
+    {
+      "file": "tests/everyday-ui.cjs",
+      "bytes": 10558,
+      "sha256": "3adb238096449102aeb658aeb8f6c8398a4d60a2311a96ac67dd149ed9cad1b3"
+    },
+    {
+      "file": "tests/evidence-request-ui.cjs",
+      "bytes": 3140,
+      "sha256": "59f8b4b83662f6a639599e3dab8670ca78be021df3f547cc024933188e1ef81b"
+    },
+    {
+      "file": "tests/financial-ui.cjs",
+      "bytes": 4047,
+      "sha256": "ba5720381dbe09f47d089322be16e9a5c97e66b9f57f9294517be24095fdf1d1"
+    },
+    {
+      "file": "tests/human-review-ui.cjs",
+      "bytes": 3112,
+      "sha256": "ab5336d6daaadff6aea05ff62a6cdd4d771c996ea67831b34cb87d03f5b157cb"
+    },
+    {
+      "file": "tests/intent-review-ui.cjs",
+      "bytes": 6063,
+      "sha256": "f71e186bb49f60e353d431ff226f12a0f84983b48de9c21103692aa524f1b1d9"
+    },
+    {
+      "file": "tests/ledger-ui.cjs",
+      "bytes": 4377,
+      "sha256": "7b89a6dce4ee3610afc94e417b8c2949dad48a1eab5dbe549edb3e64e63c9126"
+    },
+    {
+      "file": "tests/local-ai-extensions-ui.cjs",
+      "bytes": 4594,
+      "sha256": "e6e813c02db49857d2e457887c9c7cce129d9eaa6ad2e70cce6b2a41078062ff"
+    },
+    {
+      "file": "tests/local-ai-ui.cjs",
+      "bytes": 4749,
+      "sha256": "f4468e9bbc559d99d26fda77b1a3339829f513b36fac13692b8607830dc0ca7a"
+    },
+    {
+      "file": "tests/local-transcription-ui.cjs",
+      "bytes": 3968,
+      "sha256": "fc776a2292009eee80808ac678e3d711e77e7a9f84f61371b24073de1dfc7950"
+    },
+    {
+      "file": "tests/ownership-ui.cjs",
+      "bytes": 7466,
+      "sha256": "7fc946946daf743d9f36bab49ae078340d2374cd6ef22b9ed2f443c5f5bc0dc8"
+    },
+    {
+      "file": "tests/personal-tools-ui.cjs",
+      "bytes": 4630,
+      "sha256": "3af503012fc894eaa8ab56af693f887d581e89fb35785917dcab7737ae025d95"
+    },
+    {
+      "file": "tests/preferences-ui.cjs",
+      "bytes": 2590,
+      "sha256": "cd2bce52360b4227ced8c9595348a62ee607cfce8ab985560a2adaa77541a65f"
+    },
+    {
+      "file": "tests/print-ui.cjs",
+      "bytes": 6397,
+      "sha256": "84cde46d7e4386b28b9b0545c19f5d860937578f03082326d304afe438088374"
+    },
+    {
+      "file": "tests/product-revisions-ui.cjs",
+      "bytes": 8206,
+      "sha256": "922815bb14a862f121bb97444ba4d21d17b8b0f6dc33caac782c5603d6601793"
+    },
+    {
+      "file": "tests/products-ui.cjs",
+      "bytes": 7680,
+      "sha256": "245f20ac98ca2608b1c4d89cb3f1ccb34eb954aecd3b6e2ca3c65ea5bfd4d148"
+    },
+    {
+      "file": "tests/reconciliation-ui.cjs",
+      "bytes": 8639,
+      "sha256": "cd54754274bc4820b45258c2d80d645cc6a6d3acb84181f03589aded3516c374"
+    },
+    {
+      "file": "tests/recovery-ui.cjs",
+      "bytes": 4218,
+      "sha256": "546b98c7959c5cb3423d3b0658140a3bfd5977d88c7b965f8467267efcad4a1c"
+    },
+    {
+      "file": "tests/recurring-ui.cjs",
+      "bytes": 3787,
+      "sha256": "a56e1fd9df53267cf03899abdebd9de35c4b1327601ae5e4cccff1cd3135487d"
+    },
+    {
+      "file": "tests/savings-ui.cjs",
+      "bytes": 10528,
+      "sha256": "3c0aed376511016d16ad264478738c581211b0d2007fbce1155e8ae4f765d1e1"
+    },
+    {
+      "file": "tests/stt-review-ui.cjs",
+      "bytes": 2791,
+      "sha256": "8dbbb3c76705b6a817ae144026f5b08cd211c6a4b90386454286c3789fb653ca"
+    },
+    {
+      "file": "tests/test_account_services.py",
+      "bytes": 7701,
+      "sha256": "2c3b87ff4bf358e9d4be9a776ad012098c7479addc1a9da05e6f6e5cd0209afc"
+    },
+    {
+      "file": "tests/test_advice_analysis.py",
+      "bytes": 8595,
+      "sha256": "e58a9861c642f30c780de2c8cbe7d5b62a1110a3aabe33dad2c5211794948d2c"
+    },
+    {
+      "file": "tests/test_ai.py",
+      "bytes": 42137,
+      "sha256": "4c30254c56f6094e4b96d5a6625f05f7d8de349f562a9ea4069575164a67df3d"
+    },
+    {
+      "file": "tests/test_alerts.py",
+      "bytes": 6025,
+      "sha256": "74e36f0299e9d4bf01de7cf1f981163dc38d844047da790509dad40a7760e617"
+    },
+    {
+      "file": "tests/test_annotations.py",
+      "bytes": 3148,
+      "sha256": "79ddff10dc8552e38b8b295ad90548db0b3c76d0de46698dc646cb6c97a2159e"
+    },
+    {
+      "file": "tests/test_api.py",
+      "bytes": 18623,
+      "sha256": "e020e33b63574c20c2c62c43850bdc41a468f16943ac53ec06e1a1f5327b2e07"
+    },
+    {
+      "file": "tests/test_attachments.py",
+      "bytes": 11837,
+      "sha256": "d80c2d2e341f5b12bb0a2e52eb6f615f5fa3c45f6c497a9c7e0b706de1fe3fa2"
+    },
+    {
+      "file": "tests/test_business_records.py",
+      "bytes": 25159,
+      "sha256": "ddaaf75c1ab5ebe00975bb84c58838fab0388378f93fd09e4c6bb169ab1384f1"
+    },
+    {
+      "file": "tests/test_card_products.py",
+      "bytes": 6457,
+      "sha256": "bef213ed2b37499101aca4549eb9f9c62942928a368963329175834a455b3d84"
+    },
+    {
+      "file": "tests/test_cards.py",
+      "bytes": 5146,
+      "sha256": "ded338029eedee06bde52d4724c0cda0fc0f1da4c8f7127129be679351c7ae05"
+    },
+    {
+      "file": "tests/test_checking.py",
+      "bytes": 7805,
+      "sha256": "5dc9906c030fef3c52ef4981950fa28f74f2689e55a73be6855ac44e0b0e4e62"
+    },
+    {
+      "file": "tests/test_everyday_finance.py",
+      "bytes": 16606,
+      "sha256": "ac16a2cff9ccfdfa12eb8477231d32b43f985b1920d3f19a5b205f7df8f6eae4"
+    },
+    {
+      "file": "tests/test_financial_summary.py",
+      "bytes": 2835,
+      "sha256": "aa4c7f087e6ad9c7deb81429771b936c3753e7a636c706784f62043bb9e53b0f"
+    },
+    {
+      "file": "tests/test_intent_evaluation.py",
+      "bytes": 12884,
+      "sha256": "eb4d35c00245f04939ffad0f7a45c30754771d09c5ae856a58bde0b44897448d"
+    },
+    {
+      "file": "tests/test_ledger.py",
+      "bytes": 3732,
+      "sha256": "c212f4847fa874af5803e022437a21ed1f1bf118643eb6976b8efed6c49d67c9"
+    },
+    {
+      "file": "tests/test_policy_updates.py",
+      "bytes": 4493,
+      "sha256": "1f213bc8688fd855632ee04e249ad52f6373525cd21d83fcee17bc1799eb92d2"
+    },
+    {
+      "file": "tests/test_preferences.py",
+      "bytes": 2531,
+      "sha256": "9a00843323bb2a2def42a4af638aa8ca232905af62ded1dde37c1bddd332255e"
+    },
+    {
+      "file": "tests/test_product_revisions.py",
+      "bytes": 12742,
+      "sha256": "d0b4f81857a2809896515401793e5848b5d8b782fec0e07dea23b6f68828351a"
+    },
+    {
+      "file": "tests/test_products.py",
+      "bytes": 16020,
+      "sha256": "ca0def00a8e2f2408393481ceb79f8b6dbe64091646cec1fc429c794b036d390"
+    },
+    {
+      "file": "tests/test_reconciliation.py",
+      "bytes": 5985,
+      "sha256": "d75b2ef38152e20818a41100d8f68313d5dbb33d080018e6849b6cb550605885"
+    },
+    {
+      "file": "tests/test_recurring.py",
+      "bytes": 7454,
+      "sha256": "de4e4b0a6ef3713e8f124554d08d3a9ee08efd46c795011c35b80606e9caf776"
+    },
+    {
+      "file": "tests/test_runtime_backup.py",
+      "bytes": 13239,
+      "sha256": "cecabe8629ca04509b30dda7beb7115349b739471e9f74f52d06170762a78d74"
+    },
+    {
+      "file": "tests/test_savings.py",
+      "bytes": 15604,
+      "sha256": "452085de69b9f7278f66262e644326400b10128a15a7666a05f7ea241d4fd3fa"
+    },
+    {
+      "file": "tests/test_scope.py",
+      "bytes": 1641,
+      "sha256": "7d857d6f2180b59e6983d61f0df4ead90ac4c7272e8888520ca5aa6f220fa328"
+    },
+    {
+      "file": "tests/test_transcription.py",
+      "bytes": 6276,
+      "sha256": "6bbbc4954359a0ff978b85a3fe87b9c78820368c210158d9cd880e37d8982e17"
+    },
+    {
+      "file": "tests/test_work_plans.py",
+      "bytes": 8345,
+      "sha256": "2d215932e091f944e04eba8ef63786ffbd769bb1ec196ee45ff5b61c1be2ea13"
+    },
+    {
+      "file": "tests/voice-evidence-ui.cjs",
+      "bytes": 3277,
+      "sha256": "72db5aad8d18a59766ead042fd54df12c715b1e5ce83d1fa0abd1b410f9b70dc"
+    },
+    {
+      "file": "tests/work-plans-ui.cjs",
+      "bytes": 4625,
+      "sha256": "85d09709f54c368224fd7bff1a19ab7678ef1df71e81d1a21f43475ff4ff0b43"
+    },
+    {
+      "file": "tests_helpers.py",
+      "bytes": 755,
+      "sha256": "ea11b3f82723938b3c4e80e0c79652b6fa7348af104e1c5a370449f464d7bef9"
+    },
+    {
+      "file": "tsconfig.json",
+      "bytes": 225,
+      "sha256": "b792450a935d94943ee053b6097e14b072cd5ed14976153d4e6ceb29183b5527"
+    },
+    {
+      "file": "vite.config.ts",
+      "bytes": 167,
+      "sha256": "20707c6481f0e0a83d663ff7bbbb463912d49b4bca1c520d7fb84238e14ec37c"
+    },
+    {
+      "file": "web.html",
+      "bytes": 270,
+      "sha256": "c3077ab81307cb86cbe8440ff11d502d87aaa29e73b7f1fdc78f0f5eb3e88978"
+    },
+    {
+      "file": "화면미리보기.html",
+      "bytes": 6047,
+      "sha256": "e3d6995d8dfa99fb0881f05e64130396f1d50628c51c3f23aa7ea8d514e3c02b"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+AssertionError [ERR_ASSERTION]: overflow {"name":"맞춤 알림","width":320,"textPercent":200,"viewport":320,"document":351,"offenders":[]}
+    at main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-readability.cjs:22:386) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

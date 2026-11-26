@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-11-26T02:42:04.179Z",
+  "scope": "same PC; synthetic temporary database; automated keyboard and text-scale geometry checks, not independent accessibility certification",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "03e7800e4e0b900e8e81588c39df8056ecb5d2ba0fcd40a9c86472948b98016a"
+  },
+  "probeSHA256": "0fcc4cf5366286356995e31230c7f1a02ccf891407d3faa3facf508b9ed928b5",
+  "checks": [],
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"JSON 요청과 입력 형식을 확인해 주세요.\"}\n\n422 !== 200\n\n    at post (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-readability.cjs:9:136)\n    at async approve (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-readability.cjs:10:44)\n    at async main (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-readability.cjs:12:15)",
+  "finishedAt": "2026-11-26T02:42:06.768Z"
+}

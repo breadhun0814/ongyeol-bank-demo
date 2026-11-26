@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scope": "same Windows PC; synthetic owned runtime; rules billing tools; no real biller call/model extraction; not another physical PC",
+  "restarts": 3,
+  "offlineUnicodeRestore": true,
+  "originalDatabaseByteHashPreserved": true,
+  "sourceBytesAndHashPreserved": true,
+  "otherCustomerSourceDenied": true,
+  "consentRevocationCancelledOnlyPending": true,
+  "staleManualApprovalRejected": true,
+  "freshManualApprovalPaidOnce": true,
+  "automaticConsentContractPreserved": true,
+  "staleAIStopRequiredNewApproval": true,
+  "paidInvoiceNotRefundedByConsentStop": true,
+  "duplicateCSVNotRebooked": true,
+  "projectionMatchesExecution": true,
+  "finalSelectedBalance": 127000,
+  "finalPrimaryBalance": 3650000,
+  "billCount": 3,
+  "paidCount": 2
+}

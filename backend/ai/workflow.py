@@ -541,9 +541,15 @@ class LocalAssistant:
             output = {"text": "요청을 취소했습니다. 원장은 변경하지 않았습니다."}
         elif "result" in output:
             result = output.pop("result")
-            if state['operation'].startswith(('own-move-', 'bill-', 'goal-', 'checking-')):
+            if state['operation'] in {'bill-sync-confirm','bill-csv-confirm'}:
+                output.update(text='가상 청구서 '+str(result['count'])+'건 등록 · 중복 '+str(result['duplicateCount'])+'건 · 자동 예약 '+str(result['autoReserved'])+'건입니다. 지금은 출금하지 않았습니다.',billSourceId=result['sourceId'],everydayPage='납부')
+            elif state['operation'].startswith('bill-connection-'):
+                output.update(text='가상 납부 기관 '+result['connection']['alias']+'의 연결 조건을 처리했습니다. 취소한 미실행 자동 예약 '+str(len(result['cancelledBillIds']))+'건입니다. 지금은 출금하지 않았습니다.',everydayPage='납부 기관 연결')
+            elif state['operation'].startswith(('own-move-', 'bill-', 'goal-', 'checking-', 'funding-')):
                 output.update(text='승인한 가상 업무를 처리했습니다. '+('예약 납부를 등록했으며 아직 출금하지 않았습니다.' if result.get('status')=='예약 중' else '계좌와 거래내역에서 결과를 확인할 수 있습니다.'),
-                              everydayPage='납부' if state['operation'].startswith('bill-') else '목표저축' if state['operation'].startswith('goal-') else '입출금계좌 관리')
+                              everydayPage='출금 계좌 연결' if state['operation'].startswith('funding-') else '납부' if state['operation'].startswith('bill-') else '목표저축' if state['operation'].startswith('goal-') else '입출금계좌 관리')
+            elif state['operation'] in {'schedule-confirm','recurring-confirm'}:
+                output.update(text='승인한 출금 계좌로 '+('1회 예약 이체' if state['operation']=='schedule-confirm' else '반복 이체')+'를 등록했습니다. 지금은 출금하지 않았으며 실행일의 해당 계좌 잔액으로 처리합니다.',everydayPage='이체')
             elif state['operation']=='transfer-limit-confirm':
                 output.update(text='가상 즉시 이체 한도를 1회 '+won(result['limits']['perTransfer'])+' / 하루 '+won(result['limits']['daily'])+'으로 변경했습니다.')
             elif state['operation']=='card-product-confirm':

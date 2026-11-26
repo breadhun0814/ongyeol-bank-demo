@@ -57,7 +57,11 @@ def parameters(bank, data):
     require(1 <= (first - clock_date(bank)).days <= 365, "첫 실행일은 모의 날짜 다음 날부터 365일 이내여야 합니다.", 409)
     # Bound every future date before a plan is accepted.
     occurrence_date(data["firstDate"], data["unit"], data["interval"], data["remainingRuns"] - 1)
-    return {k: data[k] for k in ("recipient", "amount", "unit", "interval", "firstDate", "remainingRuns")}
+    from .checking import view, PRIMARY
+    from .funding_accounts import source_id
+    source=data.get('sourceAccountId') or source_id(bank,'recurring')
+    return {**{k: data[k] for k in ("recipient", "amount", "unit", "interval", "firstDate", "remainingRuns")},
+            'sourceAccountId':source,'sourceAccount':view(bank,source)}
 
 
 def audit(bank, plan, action, before):
@@ -83,14 +87,14 @@ def route(bank, path, data):
     plan = active(bank, data["planId"])
     snapshot = {"planId": plan.id, "revision": plan.revision, "processed": plan.body["processed"], "previous": view(plan)}
     if path == "recurring-update-preview":
-        params = parameters(bank, data)
+        params = parameters(bank, {**data,'sourceAccountId':data.get('sourceAccountId') or plan.body.get('sourceAccountId')})
         return bank.preview(path, {**params, **snapshot, "estimatedTotal": params["amount"] * params["remainingRuns"]})
     return bank.preview(path, snapshot)
 
 
 def confirm(bank, path, data):
     if path == "recurring-confirm":
-        params = parameters(bank, data)
+        params = parameters(bank, {**data,'sourceAccountId':data.get('sourceAccountId') or 'DEMO-CHECKING'})
         require(sum(p.body["status"] == "진행 중" for p in bank.rows(RecurringPlan)) < 30, "진행 중인 반복 이체는 30개까지 등록할 수 있습니다.", 409)
         plan = RecurringPlan(id=uid(), owner=bank.owner, revision=1,
                              body={**{k: v for k, v in params.items() if k != "remainingRuns"}, "anchorRun": 0,
@@ -104,7 +108,7 @@ def confirm(bank, path, data):
                 "반복 이체 상태가 바뀌었습니다. 미리보기를 다시 생성해 주세요.", 409)
         before = view(plan)
         if path == "recurring-update-confirm":
-            params = parameters(bank, data)
+            params = parameters(bank, {**data,'sourceAccountId':data.get('sourceAccountId') or plan.body.get('sourceAccountId') or 'DEMO-CHECKING'})
             plan.body = {**plan.body, **{k: v for k, v in params.items() if k != "remainingRuns"},
                          "anchorRun": plan.body["processed"], "totalRuns": plan.body["processed"] + params["remainingRuns"]}
             action = "변경"
@@ -151,9 +155,12 @@ def advance(bank, day):
         if kind == 2:
             pay_installment(bank, row, base_date(bank) + timedelta(days=due_day))
             continue
-        params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"],
+        from .checking import owned, view as account_view, PRIMARY
+        source=row.body.get('sourceAccountId') or PRIMARY
+        params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"], 'sourceAccountId':source,
+                  'sourceAccount':account_view(bank,source,owner=row.owner),
                   'transferType':'scheduled','mockDate':(base_date(bank)+timedelta(days=due_day)).isoformat()}
-        success = bank.account(row.owner).balance >= params["amount"]
+        success = owned(bank,source,owner=row.owner).balance >= params["amount"]
         entry = bank.execute_transfer(params, row.owner) if success else None
         status = "처리 완료" if success else "실패 · 잔액 부족"
         if not success:

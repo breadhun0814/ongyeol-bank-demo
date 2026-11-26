@@ -24,7 +24,7 @@ def project(bank, horizon):
     installments = {}
     for row in bank.rows(Schedule):
         if row.body["status"] == "예약 중" and bank.day() < row.body["day"] <= end_day:
-            planned.append({"sourceId": row.id, "kind": "schedule", "day": row.body["day"], "name": row.body["recipient"], "amount": row.amount, "occurrence": 1})
+            planned.append({"sourceId": row.id, "kind": "schedule", "day": row.body["day"], "name": row.body["recipient"], "amount": row.amount, "occurrence": 1,'accountId':row.body.get('sourceAccountId') or PRIMARY})
     for row in bank.rows(RecurringPlan):
         body = row.body
         if body["status"] != "진행 중":
@@ -35,7 +35,7 @@ def project(bank, horizon):
             if day > end_day:
                 break
             if day > bank.day():
-                planned.append({"sourceId": row.id, "kind": "recurring", "day": day, "name": body["recipient"], "amount": body["amount"], "occurrence": index+1})
+                planned.append({"sourceId": row.id, "kind": "recurring", "day": day, "name": body["recipient"], "amount": body["amount"], "occurrence": index+1,'accountId':body.get('sourceAccountId') or PRIMARY})
     for row in bank.rows(TermDeposit):
         body = row.body
         if body["status"] != "운용 중":
@@ -46,10 +46,10 @@ def project(bank, horizon):
                 day = (installment_date(body, index) - base_date(bank)).days
                 if bank.day() < day <= end_day:
                     planned.append({"sourceId": row.id, "kind": "savings-installment", "day": day,
-                                    "name": body["contract"]["name"]+" 납입", "amount": body["monthlyAmount"], "occurrence": index+1})
+                                    "name": body["contract"]["name"]+" 납입", "amount": body["monthlyAmount"], "occurrence": index+1,'accountId':body.get('sourceAccountId') or PRIMARY})
         if bank.day() < body["maturityDay"] <= end_day:
             planned.append({"sourceId": row.id, "kind": "savings-maturity", "direction": "credit", "day": body["maturityDay"],
-                            "name": body["contract"]["name"]+" 만기", "amount": row.principal+body["estimatedInterest"], "occurrence": 1})
+                            "name": body["contract"]["name"]+" 만기", "amount": row.principal+body["estimatedInterest"], "occurrence": 1,'accountId':body.get('sourceAccountId') or PRIMARY})
     planned.sort(key=lambda r: (r["day"], {"savings-maturity": -1, "schedule": 0, "recurring": 1, "savings-installment": 2, "bill":3}[r["kind"]], r["sourceId"], r["occurrence"]))
     balance = bank.account().balance
     attempted_total = payable_total = failures = income = 0
