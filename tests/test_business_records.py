@@ -313,6 +313,25 @@ def test_advice_eml_import_returns_only_plain_body_without_saving(bank):
     assert ok(bank, owner, "state")["deposits"] == before["deposits"]
 
 
+def test_advice_eml_does_not_silently_drop_a_second_inline_plain_body(bank):
+    token=login(bank,"business")
+    before=ok(bank,token,"state")["deposits"]
+    message=EmailMessage()
+    message["Subject"]="복수 본문"
+    message.set_content("INV-205에 600원을 보냈습니다.")
+    message.make_mixed()
+    second=EmailMessage()
+    second.set_content("INV-206에 700원을 보냈습니다.")
+    message.attach(second)
+    def payload():
+        return {"payload":b64encode(message.as_bytes()).decode("ascii")}
+    response=post(bank,token,"advice-mail",payload())
+    assert response.status_code==400 and "본문이 여러 개" in response.text
+    second.add_header("Content-Disposition","attachment",filename="other.txt")
+    assert ok(bank,token,"advice-mail",payload())=={"text":"INV-205에 600원을 보냈습니다."}
+    assert ok(bank,token,"state")["deposits"]==before
+
+
 def test_advice_candidates_are_read_only_and_require_explicit_unique_pairs(bank):
     owner, personal = login(bank, "business"), login(bank)
     text = "안녕하세요. 입금 내역입니다.\nINV-205 건에 1,650원을 보냈습니다.\nINV-206 배분액은 700원입니다."

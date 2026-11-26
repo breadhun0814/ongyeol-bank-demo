@@ -49,6 +49,8 @@ const checks=[
       ['voice-evidence','검토한 공유 전사 상담 근거','tests/voice-evidence-ui.cjs'],['intent-review','후보 검토 양식·평가 사전검사','tests/intent-review-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
   ...(process.argv.includes('--local-ai')?[['local-ai','실제 Ollama·임베딩·Qdrant 화면',node,['tests/local-ai-ui.cjs']],['local-ai-extensions','실제 로컬 AI의 새 계좌·기업·카드 범위',node,['tests/local-ai-extensions-ui.cjs']]]:[])
 ];
+if(process.argv.includes('--local-ai'))checks.push(['local-ai-restart','실제 로컬 AI 승인 프로세스 재시작',node,['scripts/check-ai-restart.cjs','--local-ai']]);
+if(process.argv.includes('--local-ai'))checks.push(['local-ai-runtime-backup','실제 로컬 AI 승인·근거의 새 경로 복원',node,['scripts/check-runtime-backup.cjs','--local-ai']]);
 if(process.argv.includes('--local-ai'))checks.push(['product-ai','실제 로컬 AI 상품 상담·비교·가입',node,['scripts/check-product-ai.cjs']]);
 if(process.argv.includes('--local-ai'))checks.push(['product-revision-ai','실제 로컬 AI의 개정 상품과 기존 적용 조건 구분',node,['scripts/check-product-revision-ai.cjs']]);
 if(process.argv.includes('--local-ai'))checks.push(['funding-ai','실제 로컬 AI 상품 상담의 새 출금 기본값과 명시 계좌 보존',node,['scripts/check-funding-ai.cjs']]);
@@ -57,6 +59,7 @@ const report={startedAt:new Date().toISOString(),localAIRequested:process.argv.i
 report.sourceFingerprint=fingerprint(root);
 function save(){writeFileSync('test-results/check-all-results.json',JSON.stringify(report,null,2)+'\n','utf-8');}
 save();
+let checksPassed=true;
 for(const [id,label,command,args] of checks){
   const started=Date.now();
   const result=spawnSync(command,args,{cwd:root,env,encoding:'utf-8',windowsHide:true,maxBuffer:8*1024*1024});
@@ -64,7 +67,13 @@ for(const [id,label,command,args] of checks){
   const record={id,label,status:result.status===0?'passed':'failed',elapsedMs:Date.now()-started,exitCode:result.status,log:'test-results/check-'+id+'.log'};
   writeFileSync(record.log,log,'utf-8');report.checks.push(record);save();
   console.log((record.status==='passed'?'PASS':'FAIL')+' '+label+' · '+record.elapsedMs+'ms');
-  if(result.status!==0){report.finishedAt=new Date().toISOString();report.passed=false;save();console.error(log);process.exit(1);}
+  if(result.status!==0){checksPassed=false;console.error(log);break;}
 }
-report.finishedAt=new Date().toISOString();report.passed=true;save();
-console.log('PASS: '+report.checks.length+'개 검사 묶음 · '+(report.localAIRequested?'실제 로컬 AI 포함':'모델 미사용 검사. 실제 모델은 --local-ai 옵션')+' · test-results/check-all-results.json');
+report.finishedSourceFingerprint=fingerprint(root);
+report.sourceMatches=report.sourceFingerprint.value===report.finishedSourceFingerprint.value;
+report.finishedAt=new Date().toISOString();
+report.passed=checksPassed&&report.sourceMatches;
+save();
+if(!report.sourceMatches)console.error('검사 중 소스가 바뀌었습니다. 새 소스로 검사를 다시 실행해 주세요.');
+if(report.passed)console.log('PASS: '+report.checks.length+'개 검사 묶음 · '+(report.localAIRequested?'실제 로컬 AI 포함':'모델 미사용 검사. 실제 모델은 --local-ai 옵션')+' · test-results/check-all-results.json');
+else process.exitCode=1;

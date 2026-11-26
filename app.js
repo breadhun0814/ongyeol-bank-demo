@@ -33,9 +33,10 @@ let transcriptJobs=[], transcriptId, transcriptAudio;
 let ticketAudio;
 let financialData,financialFilters={period:'this-month',horizon:30};
 let billsData, maturityData, checkingDetail, goalDetail, billReceipt;
+let billFilters={month:'',status:''},billFocusId;
 let productAdminData,productAdminDetail,fundingData,billConnectionsData,billSource;
 const everydayPages=['납부 기관 연결','청구서 원본','출금 계좌 연결','입출금계좌 관리','입출금계좌 내역','납부','납부 확인증','목표저축','목표저축 내역','만기 알림'];
-const everydayLabels={'bill-connection-open':'납부 기관 연결','bill-connection-update':'납부 기관 조건 변경','bill-connection-stop':'납부 기관 연결 해지','bill-sync':'연결 청구서 불러오기','bill-csv':'CSV 청구서 가져오기','funding-change':'출금 계좌 연결 변경','schedule':'예약 이체','recurring':'반복 이체','checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
+const everydayLabels={'bill-connection-open':'납부 기관 연결','bill-connection-update':'납부 기관 조건 변경','bill-connection-stop':'납부 기관 연결 해지','bill-sync':'연결 청구서 불러오기','bill-csv':'CSV 청구서 가져오기','bill-correction':'청구서 정정','funding-change':'출금 계좌 연결 변경','schedule':'예약 이체','recurring':'반복 이체','checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
 const won = value => Number(value).toLocaleString('ko-KR') + '원';
 const foreignAmount = (minor,currency,digits) => currency+' '+(minor/10**digits).toLocaleString('ko-KR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,7 +65,7 @@ async function api(name, input={}) {
   const body=JSON.stringify(input);
   const signature=token+':'+name+':'+body;
   const mutation=!['login','state','receipt','statement','rule-test','ai-status','ai-list','ai-evaluation','ai-ticket-draft','work-list','work-get','work-parse','recurring-history','ledger-search','advice-candidates','advice-mail','advice-analyze','transaction-details','attachment-read','alert-list','login-history','financial-summary','remittance-draft-get','stt-list','stt-audio','stt-ticket-audio'].includes(name) && !name.endsWith('-preview');
-  const readProduct=['bill-connections','bill-csv-template','bill-source-read','funding-settings','product-admin-list','product-admin-detail','product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','maturity-list'].includes(name);
+  const readProduct=['bill-connections','bill-csv-template','bill-correction-template','bill-source-read','funding-settings','product-admin-list','product-admin-detail','product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','maturity-list'].includes(name);
   if (mutation && !readProduct && !retryKeys.has(signature)) retryKeys.set(signature,crypto.randomUUID());
   const headers={'Content-Type':'application/json',Authorization:'Bearer '+token};
   if (mutation && !readProduct) headers['Idempotency-Key']=retryKeys.get(signature);
@@ -127,6 +128,8 @@ async function login(nextRole) {
   alertData=editingAlert=undefined;
   financialData=undefined;financialFilters={period:'this-month',horizon:30};
   billsData=maturityData=checkingDetail=goalDetail=billReceipt=undefined;
+  billFilters={month:'',status:''};
+  billFocusId=undefined;
   productAdminData=productAdminDetail=fundingData=billConnectionsData=billSource=undefined;
   productData=productDetail=productCalculation=productComparison=undefined;
   savingsDetail=undefined;
@@ -161,7 +164,7 @@ function payeesPage(){
   const e=editingPayee||{};
   return panel('받는 분 즐겨찾기',`<p class="muted">이름·시연 은행/계좌·기본 메모를 최대 20명까지 저장합니다. 실제 수취인 조회나 계좌 실명 확인은 하지 않습니다.</p><form data-form="payee"><label>받는 분 이름<input name="name" required maxlength="40" value="${esc(e.name||'')}"></label><label>표시 이름 (선택)<input name="alias" maxlength="40" value="${esc(e.alias||'')}" placeholder="예: 월세"></label><label>시연 은행명 (선택)<input name="bankName" maxlength="40" value="${esc(e.bankName||'')}" placeholder="예: 가상 새봄은행"></label><label>시연 계좌번호 (선택)<input name="accountNumber" maxlength="40" value="${esc(e.accountNumber||'')}" placeholder="예: DEMO-100-200"></label><label>기본 이체 메모 (선택)<input name="memo" maxlength="40" value="${esc(e.memo||'')}"></label><div class="buttons"><button>${editingPayee?'받는 분 수정 저장':'받는 분 저장'}</button>${editingPayee?btn('받는 분 수정 취소','payee-edit-cancel'):''}</div></form>`+state.payees.map(p=>`<div class="saved-work">${row(esc(p.alias||p.name),p.alias?esc(p.name):'')}${p.bankName?`<p>${esc(p.bankName)} · ${esc(p.accountNumber)}</p>`:''}${p.memo?`<p>기본 메모 · ${esc(p.memo)}</p>`:''}<div class="buttons">${btn('이 받는 분으로 이체','payee-use:'+p.id,true)}${btn('받는 분 수정','payee-edit:'+p.id)}${btn('즐겨찾기 삭제','payee-delete:'+p.id)}</div></div>`).join('')+(!state.payees.length?'<p class="muted">아직 저장한 받는 분이 없습니다.</p>':''));
 }
-function details(evidence) {
+function details(evidence, label='조회 범위·근거 보기') {
   if (!evidence) return '';
   const sources=(evidence.documents??[]).map(doc=>
     `<p><strong>${esc(doc.title)} · ${esc(doc.article)} · v${esc(doc.version)}</strong><br>적용 시작일 ${esc(doc.effective)}<br>${esc(doc.text)}</p>`).join('');
@@ -169,7 +172,7 @@ function details(evidence) {
   const trace=evidence.trace;
   const quotes=(evidence.quotes||[]).map(q=>`<blockquote><p>${esc(q.quote)}</p><small>${esc(q.documentId)} · ${q.sentence}번 문장 · 서버 원문</small></blockquote>`).join('');
   const traceHtml=trace?`<p>${esc(trace.intent)} · ${esc(trace.tool)}<br>적용 기준일 ${esc(trace.asOf)} · 결과 ${esc(trace.count)}건 · ${esc(trace.elapsedMs)}ms</p>`:'';
-  return `<details><summary>조회 범위·근거 보기</summary><p>${esc(evidence.scope)}</p><p>${date(evidence.at)} · 데이터 v${evidence.version}</p><p>근거 ID ${evidence.ids.map(esc).join(', ') || '조회 결과 0건'}</p>${revision}${quotes}${sources}${traceHtml}<small>${esc(evidence.model)}</small></details>`;
+  return `<details><summary>${esc(label)}</summary><p>${esc(evidence.scope)}</p><p>${date(evidence.at)} · 데이터 v${evidence.version}</p><p>근거 ID ${evidence.ids.map(esc).join(', ') || '조회 결과 0건'}</p>${revision}${quotes}${sources}${traceHtml}<small>${esc(evidence.model)}</small></details>`;
 }
 function transferScopeChanges(changes) {
   if(!changes)return '';
@@ -185,6 +188,7 @@ function messages() {
   const latestSearch=log.findLast(message=>message.type==='transfer-search');
   return log.map(m=>{
     const prior=log.find(p=>p.id===m.prior);
+    const priorEvidence=m.type==='policy-correction'&&prior?details(prior.evidence,'이전 답변의 원문 근거'):'';
     const items=m.items?.length?`<ol>${m.items.map(item=>`<li>${esc(item.recipient)} · ${won(item.amount)} ${btn('이 거래 선택','select:'+item.id)}</li>`).join('')}</ol>`:'';
     const filters=m.type==='transfer-search'&&m.evidence?.scope?`<p class="muted transfer-search-scope">조회 조건 · ${esc(m.evidence.scope)}</p>${transferScopeChanges(m.filterChanges)}`:'';
     const edit=role==='personal'&&m===latestSearch&&m.filters?`<details><summary>조회 조건 수정</summary>
@@ -194,8 +198,8 @@ function messages() {
         <label>최대 금액 (원)<input name="max" type="number" min="0" max="100000000" value="${esc(m.filters.max)}"></label>
         <button>수정한 조건으로 조회</button></form></details>`:'';
     const deposits=m.deposits?.length?`<ul>${m.deposits.map(item=>`<li>${esc(item.id)} · ${won(item.amount)}</li>`).join('')}</ul>`:'';
-    const document=(m.billSourceId?btn('청구서 답변 원본 열기','everyday-bill-source:'+m.billSourceId):'')+(m.everydayPage?btn('관련 화면 열기','page:'+m.everydayPage):'')+(m.statement?btn(m.statement.contract?.kind==='installment'?'발급한 적금 증명서 열기':m.statement.kind==='term-deposit'?'발급한 예금 증명서 열기':'발급한 잔액증명서 열기','chat-statement:'+m.id):'')+(m.remittanceForm?btn('채팅에서 초안 작성','chat-remittance-start'):'')+(m.remittanceDraftId?btn('저장한 해외송금 초안 열기','remittance-draft:'+m.remittanceDraftId):'')+(m.workPlanId?btn('업무 계획 열기','work-open:'+m.workPlanId):'')+(m.correctionId?btn('정정 보고서','page:'+m.correctionId):'');
-    return `<div class="bubble ${m.user?'mine':''} ${prior?'correction':''}"><p>${esc(m.text)}</p>${filters}${edit}${m.type==='ticket-evidence-request'?btn('고객 문의에서 제출','page:고객 문의'):''}${items}${deposits}${details(m.evidence)}${aiDetails(m.ai)}${document}${chatProducts(m)}${m.accountOverview?btn('계좌 상세·이체 한도','page:계좌 상세'):''}${prior?`<details><summary>이전 답변</summary><p>${esc(prior.text)}</p></details>`:''}${m.transferId?`<div class="buttons">${btn('이체확인증','receipt:'+m.transferId)} ${btn('이 거래에 문의','inquire:'+m.transferId)}</div>`:''}</div>`;
+    const document=(m.billSourceId?btn('청구서 답변 원본 열기','everyday-bill-source:'+m.billSourceId):'')+(m.previousBillSourceId?btn('직전 청구서 원본 열기','everyday-bill-source:'+m.previousBillSourceId):'')+(m.everydayPage?btn('관련 화면 열기','page:'+m.everydayPage):'')+(m.statement?btn(m.statement.contract?.kind==='installment'?'발급한 적금 증명서 열기':m.statement.kind==='term-deposit'?'발급한 예금 증명서 열기':'발급한 잔액증명서 열기','chat-statement:'+m.id):'')+(m.remittanceForm?btn('채팅에서 초안 작성','chat-remittance-start'):'')+(m.remittanceDraftId?btn('저장한 해외송금 초안 열기','remittance-draft:'+m.remittanceDraftId):'')+(m.workPlanId?btn('업무 계획 열기','work-open:'+m.workPlanId):'')+(m.correctionId?btn('정정 보고서','page:'+m.correctionId):'');
+    return `<div class="bubble ${m.user?'mine':''} ${prior?'correction':''}"><p>${esc(m.text)}</p>${filters}${edit}${m.type==='ticket-evidence-request'?btn('고객 문의에서 제출','page:고객 문의'):''}${items}${deposits}${details(m.evidence)}${aiDetails(m.ai)}${document}${chatProducts(m)}${m.accountOverview?btn('계좌 상세·이체 한도','page:계좌 상세'):''}${prior?`<details><summary>이전 답변</summary><p>${esc(prior.text)}</p>${priorEvidence}</details>`:''}${m.transferId?`<div class="buttons">${btn('이체확인증','receipt:'+m.transferId)} ${btn('이 거래에 문의','inquire:'+m.transferId)}</div>`:''}</div>`;
   }).join('');
 }
 function aiDetails(ai) {
@@ -849,8 +853,17 @@ function adviceEvidenceRows(items){
   const methods={'explicit-pair':'같은 줄의 번호·원화 금액','labelled-amount':'명시된 배분액','labelled-block':'줄이 나뉜 배분액','allocation-column':'표의 배분액 열'};
   return items.map(item=>`<article class="advice-proof-item">${row(esc(item.invoiceId),won(item.amount))}<p class="advice-proof-caption">${esc(methods[item.method]||'원문 대조')} · ${item.source.lineStart===item.source.lineEnd?esc(item.source.lineStart)+'행':esc(item.source.lineStart)+'–'+esc(item.source.lineEnd)+'행'}</p><blockquote>${esc(item.source.quote)}</blockquote>${item.headerSource?`<details><summary>표 머리글 확인</summary><blockquote>${esc(item.headerSource.quote)}</blockquote></details>`:''}</article>`).join('');
 }
+
+function adviceWarning(item){
+  const message=esc(item.message);
+  if(!item.source)return `<p class="advice-proof-warning">${message}</p>`;
+  return `<details class="advice-proof-warning"><summary>${esc(item.source.lineStart)}행 · ${message}</summary><blockquote>${esc(item.source.quote)}</blockquote></details>`;
+}
+function adviceTableTotals(totals=[]){
+  return totals.map(({amount,source})=>`<details><summary>원문 표 합계 ${won(amount)} · ${esc(source.lineStart)}행</summary><blockquote>${esc(source.quote)}</blockquote></details>`).join('');
+}
 function remittanceSource(text,reviewedLines,proof){
-  return text?`<details><summary>가상 송금 안내 원문</summary><p>${esc(text).replace(/\r?\n/g,'<br>')}</p>${reviewedLines?`<p><strong>검토한 배분 항목</strong><br>${esc(reviewedLines).replace(/\r?\n/g,'<br>')}</p>`:''}${proof?`<div class="advice-proof"><h3>원문에서 확인한 배분 근거</h3>${adviceEvidenceRows(proof.selected)}${proof.notSelected?.length?`<p>검토에 포함하지 않은 원문 후보 ${proof.notSelected.length}건</p>`:''}</div>`:''}</details>`:'';
+  return text?`<details><summary>가상 송금 안내 원문</summary><p>${esc(text).replace(/\r?\n/g,'<br>')}</p>${reviewedLines?`<p><strong>검토한 배분 항목</strong><br>${esc(reviewedLines).replace(/\r?\n/g,'<br>')}</p>`:''}${proof?`<div class="advice-proof"><h3>원문에서 확인한 배분 근거</h3>${adviceTableTotals(proof.tableTotals)}${adviceEvidenceRows(proof.selected)}${proof.notSelected?.length?`<p>검토에 포함하지 않은 원문 후보 ${proof.notSelected.length}건</p>`:''}</div>`:''}</details>`:'';
 }
 function batchMatchRows(proposal){
   return row('대상 입금',esc(proposal.depositId))+
@@ -1035,7 +1048,7 @@ document.addEventListener('click', event=>{
     if(segment&&player)player.currentTime=segment.start;
     return;
   }
-  if (name==='page')return run(async()=>{page=id;if(mobileView.matches)chatOpen=false;await refresh();window.scrollTo({top:0,left:0,behavior:'instant'});});
+  if (name==='page')return run(async()=>{page=id;billFocusId=undefined;if(mobileView.matches)chatOpen=false;await refresh();window.scrollTo({top:0,left:0,behavior:'instant'});});
   if(name==='payee-use'){const p=state.payees.find(p=>p.id===id);selectedPayee=p.name;selectedPayeeId=p.id;transferDraft={memo:p.memo||''};page='이체';transferTab='instant';pending=undefined;if(mobileView.matches)chatOpen=false;return renderProductDestination();}
   if(name==='work-new'){workDraft={mode:'create',name:role==='business'?'기업 정산 업무':'나의 업무',steps:role==='business'?[defaultStep('settlement'),defaultStep('receivables-query'),defaultStep('settlement-report')]:[defaultStep('transfer'),defaultStep('card')]};return render();}
   if(name==='work-editor-close'){workDraft=undefined;return render();}
@@ -1291,10 +1304,12 @@ document.addEventListener('click',event=>{
       form.querySelector('[data-advice-proof]')?.remove();
       const proof=document.createElement('div');proof.dataset.adviceProof='';proof.className='advice-proof';
       proof.setAttribute('aria-label','배분 후보의 원문 근거');
-      proof.innerHTML=`<h3>원문 대조 결과</h3><p class="muted">규칙 기반으로 명시된 항목만 찾습니다. 입금 등록과 정산은 미리보기에서 따로 확인합니다.</p>${analysis.warnings.map(item=>`<p class="advice-proof-warning">${esc(item.message)}</p>`).join('')}<div class="advice-proof-list">${adviceEvidenceRows(analysis.suggestions)}</div>`;
+      proof.innerHTML=`<h3>원문 대조 결과</h3><p class="muted">규칙 기반으로 명시된 항목만 찾습니다. 입금 등록과 정산은 미리보기에서 따로 확인합니다.</p>${analysis.warnings.map(adviceWarning).join('')}${adviceTableTotals(analysis.tableTotals)}<div class="advice-proof-list">${adviceEvidenceRows(analysis.suggestions)}</div>`;
       status.after(proof);
       if(!analysis.canApply){
-        status.textContent='배분 후보를 찾지 못했습니다. 원문을 확인하고 청구서 번호와 금액을 직접 입력해 주세요.';
+        status.textContent=analysis.suggestions.length
+          ?'일부 항목을 찾았습니다. 표시된 원문을 검토하고 청구서 번호와 금액을 직접 입력해 주세요.'
+          :'배분 후보를 찾지 못했습니다. 원문을 확인하고 청구서 번호와 금액을 직접 입력해 주세요.';
         return;
       }
       reviewed.value=analysis.suggestions.map(item=>item.invoiceId+'='+item.amount).join('\n');
@@ -1522,7 +1537,24 @@ function everydayRows(p,operation){
   if(p.serviceLabel)html+=row('적용할 업무',esc(p.serviceLabel))+row('기존 연결 계좌',esc(p.previousAccount.name))+row('변경 사유',esc(p.reason));
   if(p.bills)html+=p.bills.map(b=>row(esc(b.name),won(b.amount))+row('청구 번호·납기일',esc(b.reference)+' · '+esc(b.dueDate))+(b.sourceAccount?row('출금 계좌',esc(b.sourceAccount.name))+row('자동 납부 예약',b.plannedAutomatic?'등록 후 모의 납기일에 1회 예약':esc(b.autoPayHoldReason))+row('기관별 월 승인 한도',won(b.monthlyLimit)):'')).join('');
   if(p.alertRules)html+=row('함께 중지할 맞춤 알림',p.alertRules.length+'개')+p.alertRules.map(r=>row(esc(r.name),'발생 이력 보존 · 조건 중지')).join('')+'<p class="form-help">이 계좌를 해지하면 해당 계좌의 활성 맞춤 알림을 중지합니다. 기존 발생 기록은 보존합니다.</p>';
-  if(p.source)html+=row('원본 파일',esc(p.source.filename))+row('원본 파일 지문',`<code class="bill-code">${esc(p.source.sourceId)}</code>`)+row('새 청구서 / 중복',p.newCount+'건 / '+p.duplicateCount+'건')+row('자동 납부 예약',p.autoReservedCount+'건')+`<p class="form-help">${esc(p.sourceNotice)}</p>`;
+  if(p.source){
+    html+=row('원본 파일',esc(p.source.filename))+row('원본 파일 지문',`<code class="bill-code">${esc(p.source.sourceId)}</code>`);
+    if(operation==='bill-correction-confirm'){
+      html+=row('정정 대상',esc(p.replacement.reference))+row('청구 금액',won(p.previous.amount)+' → '+won(p.replacement.amount))+
+        row('납기일',esc(p.previous.dueDate)+' → '+esc(p.replacement.dueDate))+row('이전 메모',esc(p.previous.memo||'없음'))+
+        row('정정 메모',esc(p.replacement.memo||'없음'))+row('사유',esc(p.reason))+
+        (p.scheduledDate?row('취소할 예약일',esc(p.scheduledDate)):'');
+      if(p.impact){
+        html+=row('미납·예약 합계 예상',won(p.impact.unpaidBefore)+' → '+won(p.impact.unpaidAfter));
+        if(p.impact.scheduledAccount){
+          html+=row('예정 출금에서 빠질 금액',won(p.impact.scheduledOutflowRemoved)+' · '+esc(p.impact.scheduledAccount.name));
+        }
+      }
+    }else{
+      html+=row('새 청구서 / 중복',p.newCount+'건 / '+p.duplicateCount+'건')+row('자동 납부 예약',p.autoReservedCount+'건')+
+        `<p class="form-help">${esc(p.sourceNotice)}</p>`;
+    }
+  }
   if(p.connection)html+=billConnectionPreviewRows(p);
   if(p.bill)html+=row('청구서',esc(p.bill.name))+row('청구 번호',esc(p.bill.reference))+row('납부 금액',won(p.bill.amount))+row('청구 납기일',esc(p.bill.dueDate));
   if(p.fromAccount)html+=row('출금 계좌',esc(p.fromAccount.name))+row('입금 계좌',esc(p.toAccount.name))+row('이동 금액',won(p.amount))+row('이동 후 출금 계좌',won(p.fromBalanceAfter))+row('이동 후 입금 계좌',won(p.toBalanceAfter))+(p.memo?row('메모',esc(p.memo)):'');
@@ -1542,6 +1574,16 @@ function everydayApproval(p){
 function everydayHistory(rows){
   return rows.length?rows.map(r=>`<article class="everyday-history">${row(esc(r.name),(r.direction==='credit'?'+':'−')+won(r.amount))}<small>${date(r.at)} · ${esc(r.mockDate||'')} · ${esc(r.status)}</small>${r.memo?`<p>${esc(r.memo)}</p>`:''}</article>`).join(''):'<p class="muted">아직 거래가 없습니다.</p>';
 }
+function billMonth(bill){
+  return bill.billingMonth||bill.reference.match(/\d{4}-\d{2}$/)?.[0]||'';
+}
+function billFilterRows(bills,shown){
+  const months=[...new Set(bills.map(billMonth).filter(Boolean))].sort().reverse();
+  return `<form data-form="everyday-bill-filters">
+    <label>청구월 필터<select name="month">${options({'':'전체 청구월',...Object.fromEntries(months.map(month=>[month,month]))},billFilters.month)}</select></label>
+    <label>납부 상태 필터<select name="status">${options({'':'전체 상태','미납':'미납','예약 중':'예약 중','납부 실패':'납부 실패','납부 완료':'납부 완료'},billFilters.status)}</select></label>
+    <button>청구서 필터 적용</button></form><p role="status">청구서 ${shown.length} / ${bills.length}건</p>`;
+}
 function everydayPage(){
   const preview=pending?.type==='everyday'?everydayApproval(pending):'';
   const nav=everydayNavigation();
@@ -1557,12 +1599,15 @@ function everydayPage(){
     return heading('입출금계좌 내역')+nav+panel(esc(a.name),row('시연 계좌번호',esc(a.number))+row('잔액',won(a.balance))+row('상태',esc(a.status))+btn('계좌번호 복사','everyday-copy:'+a.id)+btn('이 계좌 잔액증명서','everyday-statement:'+a.id)+(a.status==='사용 중'&&!a.isLinked?`<form data-form="everyday-rename" data-id="${esc(a.id)}" data-revision="${a.revision}"><label>계좌 이름<input name="name" required maxlength="40" value="${esc(a.name)}"></label><button>계좌 이름 저장</button></form>`:'')+`<p class="form-help">${esc(checkingDetail.notice)}</p>`)+panel('이 계좌의 거래내역',everydayHistory(checkingDetail.ledger.transactions)+(checkingDetail.ledger.nextOffset!==null?'<p>최근 50건입니다. 계좌 메뉴의 거래 필터에서 이전 내역을 볼 수 있습니다.</p>':''));
   }
   if(page==='납부'){
-    const d=billsData;
-    return heading('납부')+nav+panel('나의 가상 청구서',row('미납·예약 금액 합계',won(d?.unpaidTotal||0))+btn('기관 연결·CSV 가져오기','page:납부 기관 연결')+btn('이번 달 가상 청구서 불러오기','everyday-preview:bill-import',true)+`<p class="form-help">${esc(d?.notice)}</p><p>모의 기준일 ${esc(state.clockDate)} · 전기요금 45,000원 / 통신요금 55,000원 / 관리비 120,000원의 예시를 불러옵니다.</p>`)+preview+`<div class="everyday-grid">`+(d?.bills||[]).map(b=>`<section data-bill-id="${esc(b.id)}"><div class="section-heading"><h2>${esc(b.name)}</h2><span class="status-tag">${esc(b.status)}${b.overdue?' · 납기 경과':''}</span></div>${row('청구 금액',won(b.amount))}${row('청구 번호',esc(b.reference))}${row('청구 납기일',esc(b.dueDate))}${billProofRows(b)}${b.status==='납부 완료'?btn('가상 납부 확인증','everyday-receipt:'+b.id):b.status==='예약 중'?row('예약 출금일',esc(b.scheduledDate))+btn('예약 납부 취소 미리보기','everyday-preview:bill-stop|'+b.id):`<form data-form="everyday-bill-pay" data-id="${esc(b.id)}"><label>출금 계좌<select name="accountId">${checkingOptions(b.accountId)}</select></label><label>예약일 (비워 두면 지금 납부)<input name="scheduledDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(365)}"></label>${b.failure?`<p class="form-help">${esc(b.failure)}</p>`:''}<button>납부 내용 미리보기</button></form>`}${b.attempts.length?`<details><summary>납부·예약 이력</summary>${b.attempts.map(a=>row(esc(a.date),esc(a.status))).join('')}</details>`:''}</section>`).join('')+`</div>`+(!d?.bills.length?panel('아직 청구서가 없습니다','<p>이번 달 예시 청구서를 불러온 뒤 금액과 계좌를 확인해 납부하세요.</p>'):'');
+    const d=billsData,bills=d?.bills||[];
+    const shown=bills.filter(bill=>billFocusId?bill.id===billFocusId:
+      (!billFilters.month||billMonth(bill)===billFilters.month)&&(!billFilters.status||bill.status===billFilters.status));
+    const filters=billFocusId?btn('기존 필터 결과 보기','everyday-bill-clear-focus'):billFilterRows(bills,shown);
+    return heading('납부')+nav+panel('나의 가상 청구서',row('전체 미납·예약 금액 합계',won(d?.unpaidTotal||0))+filters+btn('기관 연결·CSV 가져오기','page:납부 기관 연결')+btn('이번 달 가상 청구서 불러오기','everyday-preview:bill-import',true)+`<p class="form-help">${esc(d?.notice)}</p><p>모의 기준일 ${esc(state.clockDate)} · 전기요금 45,000원 / 통신요금 55,000원 / 관리비 120,000원의 예시를 불러옵니다.</p>`)+preview+`<div class="everyday-grid">` +shown.map(b=>`<section data-bill-id="${esc(b.id)}"><div class="section-heading"><h2>${esc(b.name)}</h2><span class="status-tag">${esc(b.status)}${b.overdue?' · 납기 경과':''}</span></div>${row('청구 금액',won(b.amount))}${row('청구 번호',esc(b.reference))}${row('청구 납기일',esc(b.dueDate))} ${billProofRows(b)}${billCorrectionRows(b)}${b.status==='납부 완료'?btn('가상 납부 확인증','everyday-receipt:'+b.id):b.status==='예약 중'?row('예약 출금일',esc(b.scheduledDate))+btn('예약 납부 취소 미리보기','everyday-preview:bill-stop|'+b.id):`<form data-form="everyday-bill-pay" data-id="${esc(b.id)}"><label>출금 계좌<select name="accountId">${checkingOptions(b.accountId)}</select></label><label>예약일 (비워 두면 지금 납부)<input name="scheduledDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(365)}"></label>${b.failure?`<p class="form-help">${esc(b.failure)}</p>`:''}<button>납부 내용 미리보기</button></form>`}${b.attempts.length?`<details><summary>납부·예약 이력</summary>${b.attempts.map(a=>row(esc(a.date),esc(a.status))).join('')}</details>`:''}</section>`).join('')+`</div>`+(!bills.length?panel('아직 청구서가 없습니다','<p>이번 달 예시 청구서를 불러온 뒤 금액과 계좌를 확인해 납부하세요.</p>'):!shown.length?panel('조건에 맞는 청구서가 없습니다','<p>청구월이나 납부 상태를 바꿔 보세요.</p>'):'');
   }
   if(page==='납부 확인증'&&billReceipt){
     const r=billReceipt;
-    return heading('납부 확인증')+nav+`<section class="receipt"><h2>가상 납부 확인증</h2>${row('납부 항목',esc(r.name))}${row('청구 번호',esc(r.reference))}${row('납부 금액',won(r.amount))}${row('출금 계좌',esc(r.sourceAccount.name))}${row('시연 계좌번호',esc(r.sourceAccount.number))}${row('납부 기준일',esc(r.paidDate))}${row('처리 시각',date(r.at))}${row('납부 방식',r.automatic?'예약일 실행':'즉시 납부')}${row('납부 후 계좌 잔액',won(r.balanceAfter))}${billProofRows(r)}<p class="form-help">${esc(r.notice)}</p><p class="document-id">납부 ID ${esc(r.id)}</p>${btn('인쇄·PDF 저장','print')}</section>`;
+    return heading('납부 확인증')+nav+`<section class="receipt"><h2>가상 납부 확인증</h2>${row('납부 항목',esc(r.name))}${row('청구 번호',esc(r.reference))}${row('납부 금액',won(r.amount))}${row('출금 계좌',esc(r.sourceAccount.name))}${row('시연 계좌번호',esc(r.sourceAccount.number))}${row('납부 기준일',esc(r.paidDate))}${row('처리 시각',date(r.at))}${row('납부 방식',r.automatic?'예약일 실행':'즉시 납부')}${row('납부 후 계좌 잔액',won(r.balanceAfter))}${billProofRows(r)}${billReceiptCorrectionRows(r.correctionSummary,r.sourceId)}<p class="form-help">${esc(r.notice)}</p><p class="document-id">납부 ID ${esc(r.id)}</p>${btn('인쇄·PDF 저장','print')}</section>`;
   }
   if(page==='목표저축'){
     const d=state.goals;
@@ -1579,12 +1624,48 @@ function everydayPage(){
   return heading(page)+nav;
 }
 async function everydayAction(name,id){
-  if(['everyday-bill-sync','everyday-bill-source','everyday-bill-template','everyday-bill-download'].includes(name))return billConnectionAction(name,id);
+  if(name==='everyday-bill-clear-focus'){billFocusId=undefined;return renderProductDestination();}
+  if(name==='everyday-bill-open-item'){
+    const data=await api('bill-list');
+    if(!data.bills.some(bill=>bill.id===id))throw new Error('이 고객의 납부 목록에서 청구서를 찾을 수 없습니다.');
+    billsData=data;
+    billFocusId=id;
+    pending=undefined;
+    page='납부';
+    if(mobileView.matches)chatOpen=false;
+    renderProductDestination();
+    const title=main.querySelector(`[data-bill-id="${CSS.escape(id)}"] h2`);
+    if(title){title.tabIndex=-1;title.focus();}
+    return;
+  }
+  if(['everyday-bill-sync','everyday-bill-source','everyday-bill-template','everyday-bill-correction-template','everyday-bill-download'].includes(name))return billConnectionAction(name,id);
   if(name==='everyday-confirm'){
     if(!pending||!['everyday','chat-everyday'].includes(pending.type))throw new Error('미리보기를 다시 생성해 주세요.');
-    const operation=pending.operation,result=await api(operation,{id:pending.id});
+    const {operation,id:previewId}=pending;
+    let result;
+    try{result=await api(operation,{id:previewId});}
+    catch(error){
+      if(operation!=='bill-correction-confirm'||error.status!==409||!pending.source?.content)throw error;
+      const {invoiceId,invoiceRevision,source,reason}=pending;
+      let preview;
+      try{
+        preview=await api('bill-correction-preview',{id:invoiceId,revision:invoiceRevision,
+          filename:source.filename,content:source.content,reason});
+      }catch(refreshError){
+        if(refreshError.status!==409&&refreshError.status!==404)throw refreshError;
+        pending=undefined;
+        completionNotice={page,title:'최신 청구서를 확인해 주세요',detail:refreshError.message};
+        return refresh();
+      }
+      pending={type:'everyday',operation,...preview};
+      completionNotice={page,title:'정정 미리보기를 갱신했습니다',detail:'갱신된 미납 합계를 확인한 뒤 새로 승인해 주세요.'};
+      render();
+      const title=main.querySelector('.everyday-preview h2');
+      if(title){title.tabIndex=-1;title.focus();}
+      return;
+    }
     pending=undefined;
-    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:operation==='checking-close-confirm'?`계좌를 해지하고 맞춤 알림 ${result.disabledAlertIds?.length||0}개를 중지했습니다. 기존 발생 기록은 보존했습니다.`:['bill-sync-confirm','bill-csv-confirm'].includes(operation)?`신규 ${result.count}건 · 중복 ${result.duplicateCount}건 · 자동 예약 ${result.autoReserved}건. 지금은 출금하지 않았습니다.`:['schedule-confirm','recurring-confirm'].includes(operation)?'승인한 계좌의 이체 일정을 등록했습니다. 아직 출금하지 않았습니다.':result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
+    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:operation==='bill-correction-confirm'?'정정본을 저장했습니다. 납부하려면 새로 승인해 주세요.':operation==='checking-close-confirm'?`계좌를 해지하고 맞춤 알림 ${result.disabledAlertIds?.length||0}개를 중지했습니다. 기존 발생 기록은 보존했습니다.`:['bill-sync-confirm','bill-csv-confirm'].includes(operation)?`신규 ${result.count}건 · 중복 ${result.duplicateCount}건 · 자동 예약 ${result.autoReserved}건. 지금은 출금하지 않았습니다.`:['schedule-confirm','recurring-confirm'].includes(operation)?'승인한 계좌의 이체 일정을 등록했습니다. 아직 출금하지 않았습니다.':result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
     return refresh();
   }
   if(name==='everyday-preview'){
@@ -1607,10 +1688,21 @@ async function everydayForm(form,data){
   let operation,payload;
   const id=form.dataset.id,revision=Number(form.dataset.revision);
   switch(form.dataset.form){
+    case 'everyday-bill-filters':
+      billFilters={month:data.get('month'),status:data.get('status')};
+      return render();
     case 'everyday-bill-open':operation='bill-connection-open';payload={...billConnectionFields(data),billerId:data.get('billerId'),customerNumber:data.get('customerNumber'),registryRevision:billConnectionsData.registryRevision};break;
     case 'everyday-bill-update':operation='bill-connection-update';payload={...billConnectionFields(data),id,revision};break;
     case 'everyday-bill-stop':operation='bill-connection-stop';payload={id,revision,reason:data.get('reason')};break;
-    case 'everyday-bill-csv':{const file=data.get('csv');if(!file?.size||file.size>65536||!file.name.toLowerCase().endsWith('.csv'))throw new Error('CSV 파일을 64KB 이내로 선택해 주세요.');operation='bill-csv';payload={filename:file.name,content:await readFileBase64(file)};break;}
+    case 'everyday-bill-correction':
+    case 'everyday-bill-csv': {
+      const file=data.get('csv');
+      if(!file?.size||file.size>65536||!file.name.toLowerCase().endsWith('.csv'))throw new Error('CSV 파일을 64KB 이내로 선택해 주세요.');
+      operation=form.dataset.form==='everyday-bill-correction'?'bill-correction':'bill-csv';
+      payload={filename:file.name,content:await readFileBase64(file)};
+      if(operation==='bill-correction')Object.assign(payload,{id,revision,reason:data.get('reason')});
+      break;
+    }
     case 'everyday-funding':operation='funding-change';payload={service:form.dataset.service,accountId:data.get('accountId'),revision:fundingData.revision,reason:data.get('reason')};break;
     case 'everyday-open':operation='checking-open';payload={name:data.get('name')};break;
     case 'everyday-move':operation='own-move';payload={fromAccountId:data.get('fromAccountId'),toAccountId:data.get('toAccountId'),amount:Number(data.get('amount')),memo:data.get('memo')};break;
@@ -1735,6 +1827,28 @@ document.addEventListener('input',event=>{
 function billConnectionFields(data){return {alias:data.get('alias')||'',accountId:data.get('accountId'),automatic:data.has('automatic'),monthlyLimit:Number(data.get('monthlyLimit')),reason:data.get('reason')};}
 function billConnectionInputs(c={}){return `<label>표시 이름 (선택)<input name="alias" maxlength="40" value="${esc(c.alias||'')}" placeholder="예: 우리 집 전기"></label><label>출금 계좌<select name="accountId">${checkingOptions(c.accountId)}</select></label><label class="check-label"><input type="checkbox" name="automatic" ${c.automatic?'checked':''}>새 청구서를 확인해 불러오면 자동 납부 예약</label><label>기관별 월 승인 한도 (원)<input name="monthlyLimit" type="number" min="1" max="100000000" step="1" required value="${c.monthlyLimit||100000}"></label><label>확인·변경 사유<input name="reason" maxlength="240" required placeholder="예: 매달 요금 납부용"></label>`;}
 function billConnectionPreviewRows(p){const c=p.connection;return row('납부 기관',esc(c.billerName))+row('시연 고객번호',esc(c.customerNumberMasked))+row('표시 이름',esc(c.alias))+row('연결 상태',esc(c.status))+row('새 청구서 자동 예약',c.automatic?'켜짐':'꺼짐')+row('기관별 월 승인 한도',won(c.monthlyLimit))+row('확인 사유',esc(p.reason))+row('함께 취소할 미실행 자동 예약',p.cancelReservations.length+'건')+p.cancelReservations.map(b=>row(esc(b.reference),won(b.amount)+' · '+esc(b.scheduledDate))).join('')+`<p class="form-help">${esc(p.reservationNotice)}</p>`;}
+function billCorrectionRows(b){
+  const history=b.corrections?.length?`<details><summary>청구서 정정 이력</summary>${[...b.corrections].reverse().map(previous=>
+    `<article class="bill-history">${row('정정 전 금액·납기일',won(previous.amount)+' · '+esc(previous.dueDate))}
+    ${row('정정 사유',esc(previous.reason))}${row('정정 시각',date(previous.at))}
+    ${btn('이전 청구서 원본 보기','everyday-bill-source:'+previous.sourceId)}</article>`).join('')}</details>`:'';
+  if(!b.sourceId||!b.connectionId||b.status==='납부 완료')return history;
+  return history+`<details><summary>청구서 정정</summary><form data-form="everyday-bill-correction" data-id="${esc(b.id)}" data-revision="${b.revision}">
+    <p class="form-help">같은 기관·고객번호·청구월의 정정 내역 한 행이 담긴 CSV를 선택하세요.</p>
+    ${btn('이 청구서의 정정 CSV 양식 받기','everyday-bill-correction-template:'+b.id)}
+    <label>정정 청구서 CSV<input type="file" name="csv" accept=".csv,text/csv" required></label>
+    <label>정정 사유<input name="reason" maxlength="240" required></label>
+    <button>청구서 정정 미리보기</button></form></details>`;
+}
+function billReceiptCorrectionRows(summary,sourceId){
+  if(!summary)return '';
+  return row('정정 반영',summary.count+'회')+
+    row('직전 청구 금액·납기일',won(summary.previousAmount)+' · '+esc(summary.previousDueDate))+
+    row('적용된 납기일',esc(summary.appliedDueDate))+
+    row('적용 원본 지문',`<code class="bill-code">${esc(sourceId)}</code>`)+
+    row('직전 원본 지문',`<code class="bill-code">${esc(summary.previousSourceId)}</code>`)+
+    btn('직전 청구서 원본 열기','everyday-bill-source:'+summary.previousSourceId);
+}
 function billProofRows(b){return (b.connectionId?row('청구월·시연 고객번호',esc(b.billingMonth)+' · '+esc(b.customerNumberMasked||'')):'')+(b.autoPayConsent?row('예약 당시 자동 납부 한도',won(b.autoPayConsent.monthlyLimit)):'')+(b.autoPayHoldReason&&b.status!=='납부 완료'?`<p class="form-help">${esc(b.autoPayHoldReason)}</p>`:'')+(b.sourceId?row('청구서 출처',esc(b.sourceFilename||'가상 기관 고지서'))+(b.sourceRow?row('원본 항목',b.sourceRow+'번째'+(b.sourceLineStart?' · CSV '+b.sourceLineStart+'~'+b.sourceLineEnd+'줄':'')):'')+btn('청구서 원본 보기','everyday-bill-source:'+b.sourceId):'<p class="form-help">기본 가상 예시 청구서</p>');}
 function billConnectionsPage(preview,nav){
  const d=billConnectionsData;if(!d)return heading('납부 기관 연결')+nav;
@@ -1743,10 +1857,11 @@ function billConnectionsPage(preview,nav){
  `<div class="bill-connection-grid">${connections||'<section class="empty-state"><p>연결한 기관이 없습니다.</p><span>아래에서 가상 기관과 시연 고객번호를 등록해 주세요.</span></section>'}</div>`+
  `<div class="bill-connection-grid">${panel('가상 납부 기관 연결',`<form data-form="everyday-bill-open"><label>가상 기관<select name="billerId">${d.directory.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.category)}</option>`).join('')}</select></label><label>시연 고객번호<input name="customerNumber" pattern="[A-Za-z0-9-]{3,32}" required maxlength="32" placeholder="DEMO-1001"></label>${billConnectionInputs()}<button>기관 연결 미리보기</button></form>`)}${panel('청구서 CSV 가져오기',`<p>내 연결 정보로 만든 CSV 예시를 받아 금액·납기일·메모를 편집할 수 있습니다. 실제 기관에서 받은 파일이 아니며, 확정 전에 새 청구서와 자동 예약 대상을 다시 확인합니다.</p>${btn('내 연결로 CSV 예시 받기','everyday-bill-template')}<form data-form="everyday-bill-csv"><label>청구서 CSV 파일 (UTF-8·64KB·30행 이내)<input name="csv" type="file" accept=".csv,text/csv" required></label><button>CSV 청구서 검토</button></form><p class="form-help">기관코드·고객번호·청구월·금액·납기일·메모 열을 사용합니다. 같은 청구월의 금액/납기일이 이미 등록한 값과 다르면 기존 청구서를 덮어쓰지 않습니다.</p>`)}</div>`+billSourceIndexRows(d.sources||[]);
 }
-function billSourcePage(nav){const r=billSource;let original;try{original=new TextDecoder('utf-8').decode(Uint8Array.from(atob(r.content),c=>c.charCodeAt(0)));}catch{original='원본 표시 형식을 확인해 주세요.';}return heading('청구서 원본')+nav+`<div class="buttons">${btn('납부 목록으로','page:납부')}${btn('원본 파일 저장','everyday-bill-download')}</div>`+panel('등록한 원본과 최초 처리 결과',row('파일 이름',esc(r.filename))+row('출처',r.kind==='csv'?'직접 가져온 CSV':'가상 기관의 합성 고지서')+row('파일 크기',r.bytes.toLocaleString()+'바이트')+row('원본 파일 지문',`<code class="bill-code">${esc(r.sourceId)}</code>`)+row('최초 등록 시각',date(r.at))+row('새 청구서 / 당시 중복',r.receipt.count+'건 / '+r.receipt.duplicateCount+'건')+row('당시 자동 예약',r.receipt.autoReserved+'건')+`<p class="form-help">서버에 보존한 원본 바이트의 지문입니다. 실제 기관 발급이나 수납을 증명하지는 않습니다. 줄바꿈·따옴표를 포함한 파일 원본을 그대로 저장할 수 있습니다.</p>`)+panel('이 원본과 연결된 청구서',r.receipt.rows.map(item=>row(esc(item.reference),item.created?'최초 등록':'기존 청구서 · 중복 보존')).join(''))+panel('원본 내용',`<pre class="bill-source-content">${esc(original)}</pre>`);}
+function billSourcePage(nav){const r=billSource;let original;try{original=new TextDecoder('utf-8').decode(Uint8Array.from(atob(r.content),c=>c.charCodeAt(0)));}catch{original='원본 표시 형식을 확인해 주세요.';}return heading('청구서 원본')+nav+`<div class="buttons">${btn('납부 목록으로','page:납부')}${btn('원본 파일 저장','everyday-bill-download')}</div>`+panel('등록한 원본과 최초 처리 결과',row('파일 이름',esc(r.filename))+row('출처',r.kind==='csv'?'직접 가져온 CSV':'가상 기관의 합성 고지서')+row('파일 크기',r.bytes.toLocaleString()+'바이트')+row('원본 파일 지문',`<code class="bill-code">${esc(r.sourceId)}</code>`)+row('최초 등록 시각',date(r.at))+row('새 청구서 / 당시 중복',r.receipt.count+'건 / '+r.receipt.duplicateCount+'건')+row('당시 자동 예약',r.receipt.autoReserved+'건')+`<p class="form-help">서버에 보존한 원본 바이트의 지문입니다. 실제 기관 발급이나 수납을 증명하지는 않습니다. 줄바꿈·따옴표를 포함한 파일 원본을 그대로 저장할 수 있습니다.</p>`)+panel('이 원본과 연결된 청구서',r.receipt.rows.map(item=>`<article class="bill-history">${row(esc(item.reference),item.corrected?'청구서 정정':item.created?'최초 등록':'기존 청구서 · 중복 보존')}${btn('연결된 청구서 열기','everyday-bill-open-item:'+item.id)}</article>`).join(''))+panel('원본 내용',`<pre class="bill-source-content">${esc(original)}</pre>`);}
 function downloadBillSource(source){const bytes=Uint8Array.from(atob(source.content),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:source.kind==='demo-provider'?'application/json':'text/csv'})),link=document.createElement('a');link.href=url;link.download=source.filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function billConnectionAction(name,id){
  if(name==='everyday-bill-template'){const source=await api('bill-csv-template');downloadBillSource(source);return;}
+ if(name==='everyday-bill-correction-template'){downloadBillSource(await api('bill-correction-template',{id}));return;}
  if(name==='everyday-bill-download'){downloadBillSource(billSource);return;}
  if(name==='everyday-bill-source'){billSource=await api('bill-source-read',{sourceId:id});page='청구서 원본';if(mobileView.matches)chatOpen=false;return renderProductDestination();}
  if(name==='everyday-bill-sync'){pending={type:'everyday',operation:'bill-sync-confirm',...await api('bill-sync-preview',{connectionIds:[id]})};render();main.querySelector('.everyday-preview')?.scrollIntoView({block:'center'});}
@@ -1755,4 +1870,4 @@ async function billConnectionAction(name,id){
 
 function alertAccountOptions(id){const account=state.checking.accounts.find(a=>a.id===(id||'DEMO-CHECKING'));return (account?.status==='해지 완료'?'<option value="" selected disabled>해지된 계좌 · 새 대상 계좌를 선택하세요</option>':'')+checkingOptions(id||'DEMO-CHECKING');}
 function alertChangeRows(rule){return rule.changes?.length?`<details><summary>조건 변경 이력 ${rule.changes.length}건</summary>${[...rule.changes].reverse().map(item=>`<article class="history-entry">${row(esc(item.action||'조건 변경'),date(item.at))}${row('대상 계좌',esc(checkingName(item.after.accountId||item.before.accountId)))}${row('알림 상태',item.after.enabled===false?'중지':'사용')}${row('기준 금액',won(item.after.threshold??item.before.threshold))}</article>`).join('')}</details>`:'';}
-function billSourceIndexRows(sources){return panel('청구서 원본 가져오기 이력',sources.length?`<div class="bill-source-index">${sources.map(source=>`<article class="bill-history" data-source-id="${esc(source.sourceId)}"><h3>${esc(source.filename)}</h3>${row('출처·등록 시각',(source.kind==='csv'?'CSV':'합성 고지서')+' · '+date(source.at))}${row('최초 새 청구서 / 중복',source.newCount+'건 / '+source.duplicateCount+'건')}${row('파일 크기',source.bytes.toLocaleString()+'바이트')}${row('원본 파일 지문',`<code class="bill-code">${esc(source.sourceId)}</code>`)}${btn('이 원본 열기','everyday-bill-source:'+source.sourceId)}</article>`).join('')}</div>`:'<p class="muted">확정해 가져온 원본이 없습니다. 다른 파일로 들어온 같은 청구서도 원본은 각각 보존하고 이 목록에서 열 수 있습니다.</p>');}
+function billSourceIndexRows(sources){return panel('청구서 원본 가져오기 이력',sources.length?`<div class="bill-source-index">${sources.map(source=>`<article class="bill-history" data-source-id="${esc(source.sourceId)}"><h3>${esc(source.filename)}</h3>${row('출처·등록 시각',(source.kind==='csv'?'CSV':'합성 고지서')+' · '+date(source.at))}${row('최초 새 청구서 / 중복',source.newCount+'건 / '+source.duplicateCount+'건')+(source.correctedCount?row('정정한 청구서',source.correctedCount+'건'):'')}${row('파일 크기',source.bytes.toLocaleString()+'바이트')}${row('원본 파일 지문',`<code class="bill-code">${esc(source.sourceId)}</code>`)}${btn('이 원본 열기','everyday-bill-source:'+source.sourceId)}</article>`).join('')}</div>`:'<p class="muted">확정해 가져온 원본이 없습니다. 다른 파일로 들어온 같은 청구서도 원본은 각각 보존하고 이 목록에서 열 수 있습니다.</p>');}

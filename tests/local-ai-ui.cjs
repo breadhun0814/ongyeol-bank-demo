@@ -60,6 +60,16 @@ async function main() {
     await page.setViewportSize({width:1280,height:900});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.screenshot({path:'test-results/ai-rag-desktop.png',fullPage:true});
+    const shorthandResponse=page.waitForResponse(response=>response.url().endsWith('/api/ai-chat'));
+    await chat('이체 출금 수취 약관');
+    const shorthand=await (await shorthandResponse).json();
+    assert.equal(shorthand.status,'done');
+    assert.equal(shorthand.ai.mode,'local');
+    assert.equal(shorthand.ai.retrieval.method,'hybrid');
+    assert.equal(shorthand.answerMode,'명시적 약관 조회 · 서버 원문');
+    assert(!shorthand.proposal);
+    assert(shorthand.citations.some(id=>id.startsWith('TRANSFER-04-v')));
+    await visible('3,838,000원');
     await click('AI 평가');
     await page.getByRole('heading',{name:'로컬 AI 평가 기록',exact:true}).waitFor();
     await visible('6/8');

@@ -1,0 +1,414 @@
+{
+  "startedAt": "2026-11-26T09:22:02.063Z",
+  "localAIRequested": true,
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "id": "javascript",
+      "label": "JavaScript 문법",
+      "status": "passed",
+      "elapsedMs": 87,
+      "exitCode": 0,
+      "log": "test-results/check-javascript.log"
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript 검사",
+      "status": "passed",
+      "elapsedMs": 1483,
+      "exitCode": 0,
+      "log": "test-results/check-typescript.log"
+    },
+    {
+      "id": "build",
+      "label": "Vite 프로덕션 빌드",
+      "status": "passed",
+      "elapsedMs": 1329,
+      "exitCode": 0,
+      "log": "test-results/check-build.log"
+    },
+    {
+      "id": "launchers",
+      "label": "Windows 로컬 AI 실행기·명시 다운로드",
+      "status": "passed",
+      "elapsedMs": 4562,
+      "exitCode": 0,
+      "log": "test-results/check-launchers.log"
+    },
+    {
+      "id": "python",
+      "label": "Python 전체 회귀",
+      "status": "passed",
+      "elapsedMs": 146437,
+      "exitCode": 0,
+      "log": "test-results/check-python.log"
+    },
+    {
+      "id": "migrations",
+      "label": "이전 스키마 업그레이드·왕복",
+      "status": "passed",
+      "elapsedMs": 3802,
+      "exitCode": 0,
+      "log": "test-results/check-migrations.log"
+    },
+    {
+      "id": "restart",
+      "label": "원장 프로세스 재시작",
+      "status": "passed",
+      "elapsedMs": 9216,
+      "exitCode": 0,
+      "log": "test-results/check-restart.log"
+    },
+    {
+      "id": "ai-restart",
+      "label": "AI 승인 프로세스 재시작 · 규칙 대체",
+      "status": "passed",
+      "elapsedMs": 9178,
+      "exitCode": 0,
+      "log": "test-results/check-ai-restart.log"
+    },
+    {
+      "id": "extended-restart",
+      "label": "0.5 신규 업무 실제 재시작",
+      "status": "passed",
+      "elapsedMs": 9373,
+      "exitCode": 0,
+      "log": "test-results/check-extended-restart.log"
+    },
+    {
+      "id": "work-restart",
+      "label": "저장 업무·반복 이체 재시작",
+      "status": "passed",
+      "elapsedMs": 9456,
+      "exitCode": 0,
+      "log": "test-results/check-work-restart.log"
+    },
+    {
+      "id": "runtime-backup",
+      "label": "오프라인 백업·새 경로 복원·승인·첨부",
+      "status": "passed",
+      "elapsedMs": 10441,
+      "exitCode": 0,
+      "log": "test-results/check-runtime-backup.log"
+    },
+    {
+      "id": "everyday-restart",
+      "label": "복수 계좌·납부·목표·만기 알림 재시작/복원",
+      "status": "passed",
+      "elapsedMs": 15088,
+      "exitCode": 0,
+      "log": "test-results/check-everyday-restart.log"
+    },
+    {
+      "id": "account-routing-restart",
+      "label": "선택 출금 계좌·예약·반복·AI/저장 업무 승인 재시작/복원",
+      "status": "passed",
+      "elapsedMs": 15177,
+      "exitCode": 0,
+      "log": "test-results/check-account-routing-restart.log"
+    },
+    {
+      "id": "bill-connections-restart",
+      "label": "기관 동의·원본·자동 예약·수동 재승인 재시작/복원",
+      "status": "passed",
+      "elapsedMs": 15019,
+      "exitCode": 0,
+      "log": "test-results/check-bill-connections-restart.log"
+    },
+    {
+      "id": "smoke",
+      "label": "기존 11개 은행 시연",
+      "status": "passed",
+      "elapsedMs": 10346,
+      "exitCode": 0,
+      "log": "test-results/check-smoke.log"
+    },
+    {
+      "id": "ownership",
+      "label": "소유권·문의 배정",
+      "status": "passed",
+      "elapsedMs": 8498,
+      "exitCode": 0,
+      "log": "test-results/check-ownership.log"
+    },
+    {
+      "id": "design",
+      "label": "은행 디자인·상담·반응형",
+      "status": "passed",
+      "elapsedMs": 6925,
+      "exitCode": 0,
+      "log": "test-results/check-design.log"
+    },
+    {
+      "id": "recurring",
+      "label": "반복 이체",
+      "status": "passed",
+      "elapsedMs": 6276,
+      "exitCode": 0,
+      "log": "test-results/check-recurring.log"
+    },
+    {
+      "id": "chat-drafts",
+      "label": "상담 작성문·은행 입력 유지·계정 분리",
+      "status": "passed",
+      "elapsedMs": 6271,
+      "exitCode": 0,
+      "log": "test-results/check-chat-drafts.log"
+    },
+    {
+      "id": "products",
+      "label": "금융상품몰·비교·계산·계약·가입 상담",
+      "status": "passed",
+      "elapsedMs": 8732,
+      "exitCode": 0,
+      "log": "test-results/check-products.log"
+    },
+    {
+      "id": "card-products",
+      "label": "카드 상품·할인·실제 출금·취소·상담",
+      "status": "passed",
+      "elapsedMs": 6593,
+      "exitCode": 0,
+      "log": "test-results/check-card-products.log"
+    },
+    {
+      "id": "account-services",
+      "label": "계좌 상세·즉시 한도·수취인·메모·확인증",
+      "status": "passed",
+      "elapsedMs": 6848,
+      "exitCode": 0,
+      "log": "test-results/check-account-services.log"
+    },
+    {
+      "id": "everyday",
+      "label": "복수 계좌·납부·목표저축·만기 알림·반응형",
+      "status": "passed",
+      "elapsedMs": 10002,
+      "exitCode": 0,
+      "log": "test-results/check-everyday.log"
+    },
+    {
+      "id": "product-revisions",
+      "label": "관리자 상품 개정·예약·기존 계약·판매 중지",
+      "status": "passed",
+      "elapsedMs": 8476,
+      "exitCode": 0,
+      "log": "test-results/check-product-revisions.log"
+    },
+    {
+      "id": "account-routing",
+      "label": "예약·반복 이체·저장 업무의 출금 계좌 선택",
+      "status": "passed",
+      "elapsedMs": 7129,
+      "exitCode": 0,
+      "log": "test-results/check-account-routing.log"
+    },
+    {
+      "id": "funding",
+      "label": "카드·새 예적금 출금 연결과 기존 환급·계약 보존",
+      "status": "passed",
+      "elapsedMs": 8664,
+      "exitCode": 0,
+      "log": "test-results/check-funding.log"
+    },
+    {
+      "id": "bill-connections",
+      "label": "가상 납부 기관·CSV·원본·자동 동의/철회",
+      "status": "passed",
+      "elapsedMs": 10320,
+      "exitCode": 0,
+      "log": "test-results/check-bill-connections.log"
+    },
+    {
+      "id": "account-alerts",
+      "label": "선택 계좌 맞춤 알림·해지 중지·이력·대상 변경",
+      "status": "passed",
+      "elapsedMs": 6161,
+      "exitCode": 0,
+      "log": "test-results/check-account-alerts.log"
+    },
+    {
+      "id": "print",
+      "label": "보고서 원문·인쇄 PDF·미확정 입력 제외",
+      "status": "passed",
+      "elapsedMs": 6059,
+      "exitCode": 0,
+      "log": "test-results/check-print.log"
+    },
+    {
+      "id": "work-plans",
+      "label": "복합 업무·양식",
+      "status": "passed",
+      "elapsedMs": 6949,
+      "exitCode": 0,
+      "log": "test-results/check-work-plans.log"
+    },
+    {
+      "id": "reconciliation",
+      "label": "규칙·정산 정정",
+      "status": "passed",
+      "elapsedMs": 7752,
+      "exitCode": 0,
+      "log": "test-results/check-reconciliation.log"
+    },
+    {
+      "id": "business",
+      "label": "기업 복수 청구서·입금·업무 양식",
+      "status": "passed",
+      "elapsedMs": 9220,
+      "exitCode": 0,
+      "log": "test-results/check-business.log"
+    },
+    {
+      "id": "savings",
+      "label": "가상 예금 가입·해지·만기",
+      "status": "passed",
+      "elapsedMs": 9994,
+      "exitCode": 0,
+      "log": "test-results/check-savings.log"
+    },
+    {
+      "id": "cards",
+      "label": "카드 업무",
+      "status": "passed",
+      "elapsedMs": 7074,
+      "exitCode": 0,
+      "log": "test-results/check-cards.log"
+    },
+    {
+      "id": "ledger",
+      "label": "거래 필터·즐겨찾기",
+      "status": "passed",
+      "elapsedMs": 6447,
+      "exitCode": 0,
+      "log": "test-results/check-ledger.log"
+    },
+    {
+      "id": "advice-analysis",
+      "label": "기업 원문 배분 근거·수정·보고서",
+      "status": "passed",
+      "elapsedMs": 6410,
+      "exitCode": 0,
+      "log": "test-results/check-advice-analysis.log"
+    },
+    {
+      "id": "preferences",
+      "label": "설정·알림·로그인 이력",
+      "status": "passed",
+      "elapsedMs": 6213,
+      "exitCode": 0,
+      "log": "test-results/check-preferences.log"
+    },
+    {
+      "id": "recovery",
+      "label": "응답 유실·재승인 복구 · 규칙 대체",
+      "status": "passed",
+      "elapsedMs": 6844,
+      "exitCode": 0,
+      "log": "test-results/check-recovery.log"
+    },
+    {
+      "id": "personal-tools",
+      "label": "거래 표시·소비 분류·맞춤 알림",
+      "status": "passed",
+      "elapsedMs": 6755,
+      "exitCode": 0,
+      "log": "test-results/check-personal-tools.log"
+    },
+    {
+      "id": "attachments",
+      "label": "일반 문의·첨부·배정 다운로드",
+      "status": "passed",
+      "elapsedMs": 7409,
+      "exitCode": 0,
+      "log": "test-results/check-attachments.log"
+    },
+    {
+      "id": "evidence-request",
+      "label": "문의 자료 보완 요청·제출",
+      "status": "passed",
+      "elapsedMs": 6150,
+      "exitCode": 0,
+      "log": "test-results/check-evidence-request.log"
+    },
+    {
+      "id": "voice-evidence",
+      "label": "검토한 공유 전사 상담 근거",
+      "status": "passed",
+      "elapsedMs": 5741,
+      "exitCode": 0,
+      "log": "test-results/check-voice-evidence.log"
+    },
+    {
+      "id": "intent-review",
+      "label": "후보 검토 양식·평가 사전검사",
+      "status": "passed",
+      "elapsedMs": 2634,
+      "exitCode": 0,
+      "log": "test-results/check-intent-review.log"
+    },
+    {
+      "id": "content",
+      "label": "최대 길이 콘텐츠·문자 표시",
+      "status": "passed",
+      "elapsedMs": 5609,
+      "exitCode": 0,
+      "log": "test-results/check-content.log"
+    },
+    {
+      "id": "financial",
+      "label": "금융 요약·계획 예측·복합 조회",
+      "status": "passed",
+      "elapsedMs": 6524,
+      "exitCode": 0,
+      "log": "test-results/check-financial.log"
+    },
+    {
+      "id": "local-ai",
+      "label": "실제 Ollama·임베딩·Qdrant 화면",
+      "status": "passed",
+      "elapsedMs": 14107,
+      "exitCode": 0,
+      "log": "test-results/check-local-ai.log"
+    },
+    {
+      "id": "local-ai-extensions",
+      "label": "실제 로컬 AI의 새 계좌·기업·카드 범위",
+      "status": "passed",
+      "elapsedMs": 10850,
+      "exitCode": 0,
+      "log": "test-results/check-local-ai-extensions.log"
+    },
+    {
+      "id": "product-ai",
+      "label": "실제 로컬 AI 상품 상담·비교·가입",
+      "status": "passed",
+      "elapsedMs": 9137,
+      "exitCode": 0,
+      "log": "test-results/check-product-ai.log"
+    },
+    {
+      "id": "product-revision-ai",
+      "label": "실제 로컬 AI의 개정 상품과 기존 적용 조건 구분",
+      "status": "passed",
+      "elapsedMs": 7018,
+      "exitCode": 0,
+      "log": "test-results/check-product-revision-ai.log"
+    },
+    {
+      "id": "funding-ai",
+      "label": "실제 로컬 AI 상품 상담의 새 출금 기본값과 명시 계좌 보존",
+      "status": "passed",
+      "elapsedMs": 5811,
+      "exitCode": 0,
+      "log": "test-results/check-funding-ai.log"
+    }
+  ],
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "7d9c0284363641a5201264e06b9e10911739873f1f3d26edc75d17b810f9281a"
+  },
+  "finishedAt": "2026-11-26T09:30:45.039Z",
+  "passed": true
+}

@@ -177,7 +177,13 @@ class LocalTranscription:
                 segments.append({"start": start, "end": min(end, duration), "text": text})
         except subprocess.TimeoutExpired:
             return {"status": "실패", "error": "전사 시간이 초과되었습니다. 더 짧은 파일로 시도해 주세요."}
-        except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
+        except subprocess.CalledProcessError:
+            try:
+                subprocess.run([self.python, "--version"], capture_output=True, timeout=5, check=True)
+            except (OSError, subprocess.SubprocessError):
+                return {"status": "실패", "error": "전사용 Python을 시작하지 못했습니다. 이 PC의 가상환경을 BANK_STT_PYTHON으로 지정해 주세요."}
+            return {"status": "실패", "error": "로컬 전사 엔진이 파일을 처리하지 못했습니다."}
+        except (OSError, ValueError, KeyError, TypeError):
             return {"status": "실패", "error": "로컬 전사 엔진이 파일을 처리하지 못했습니다."}
         return {"status": "완료" if segments else "음성 없음", "segments": segments,
                 "engine": "faster-whisper · CPU int8", "model": self.model.name}

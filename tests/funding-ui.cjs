@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require('@playwright/test');
+const {chromium}=require(process.env.BANK_PLAYWRIGHT || '@playwright/test');
 const {startTestServer}=require('../scripts/test-server.cjs');
 async function main(){
  const server=await startTestServer();let browser,page;

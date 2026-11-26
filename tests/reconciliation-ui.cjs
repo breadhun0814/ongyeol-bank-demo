@@ -32,7 +32,9 @@ async function main(){
     let s=await state();assert.equal(s.invoices[0].paid,450000);assert.equal(s.corrections[0].amount,300000);
     mkdirSync('test-results',{recursive:true});await page.screenshot({path:'test-results/reconciliation-correction-desktop.png',fullPage:true});
     await click('원본 보고서');await page.getByText('정정된 확정 기록',{exact:true}).waitFor();
-    await click('채팅 닫기');
+    const closeChat=page.getByRole('button',{name:'채팅 닫기',exact:true});
+    if(await closeChat.isVisible())await click('채팅 닫기');
+    await closeChat.waitFor({state:'hidden'});
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'report overflow '+width);}
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/reconciliation-correction-mobile.png',fullPage:true});
     await click('정산 목록');await click('규칙 사용 중지 미리보기');await click('규칙 사용 중지 확정');

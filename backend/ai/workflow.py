@@ -140,8 +140,13 @@ def card_target(text):
     return None
 
 
+RECEIPT_POLICY = re.compile(r"(?:이체|송금)\s*출금\s*(?:과\s*)?수취(?:\s*확인)?\s*(?:약관|규정|조항)")
+
+
 def literal_request(text, role):
     text = unicodedata.normalize("NFKC", text).strip().rstrip(".!?")
+    if RECEIPT_POLICY.fullmatch(text):
+        return Intent(intent="policy")
     if role == "personal":
         if re.fullmatch(r"(?:(?:입출금(?:계좌)?|예금)\s*)?잔액증명서(?:를)?\s*(?:발급(?:해\s*줘|해)?|만들어\s*줘)?", text):
             return Intent(intent="statement")
@@ -567,7 +572,14 @@ class LocalAssistant:
         elif kind == "policy":
             docs = state.get("documents", [])
             supporting = docs
-            if docs:
+            query = unicodedata.normalize("NFKC", state["text"]).strip().rstrip(".!?")
+            if docs and RECEIPT_POLICY.fullmatch(query) and docs[0]["id"].startswith("TRANSFER-04-v"):
+                doc = docs[0]
+                quotes = [{"documentId": doc["id"], "sentence": entry["number"], "quote": entry["text"]}
+                          for entry in document_sentences(doc["text"])]
+                output.update(text=doc["text"], citations=[doc["id"]], quotes=quotes, answerMode="명시적 약관 조회 · 서버 원문")
+                supporting = [doc]
+            elif docs:
                 try:
                     answer = self.provider.structured(Answer, GROUND, json.dumps({"question": state["text"], "documents": [{"id": d["id"], "title": d["title"], "sentences": document_sentences(d["text"])} for d in docs]}, ensure_ascii=False))
                     if not answer.sufficient:

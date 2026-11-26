@@ -18,9 +18,14 @@ async function main(){
     const card=await post('card-payment-preview',{merchant:'M'.repeat(40),amount:1000,category:'other'});await post('card-payment-confirm',{id:card.id});
     await page.goto('/');await page.getByRole('heading',{name:'나의 금융',exact:true}).waitFor();
     const check=async label=>{await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label);};
-    await check('long account alias/home');await page.getByRole('button',{name:'계좌 조회',exact:true}).click();await check('long recipients/ledger');
-    await page.getByRole('button',{name:'카드',exact:true}).click();await check('long merchant/card');
-    await page.getByRole('button',{name:'이체',exact:true}).click();await page.getByRole('button',{name:'받는 분',exact:true}).click();await check('long payee alias');
+    const navigate=async (button,heading)=>{
+      await page.getByRole('button',{name:button,exact:true}).click();
+      await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+    };
+    await check('long account alias/home');
+    await navigate('계좌 조회','내 계좌');await check('long recipients/ledger');
+    await navigate('카드','카드');await check('long merchant/card');
+    await navigate('이체','가상 이체');await page.getByRole('button',{name:'받는 분',exact:true}).click();await check('long payee alias');
     assert.equal(await page.locator('#main img').count(),0);assert.match(await page.locator('#main').innerText(),/<img src=x onerror=alert\(1\)>/);
     await page.getByRole('button',{name:'전체',exact:true}).click();await page.getByRole('button',{name:'내 업무·양식',exact:true}).click();await page.getByRole('button',{name:'열기·재개',exact:true}).click();await page.getByRole('heading',{name:'W'.repeat(60),exact:true}).waitFor();await check('long plan name');
     assert.deepEqual(errors,[]);console.log('PASS: 320px 최대 길이 별칭·받는 분·가맹점·업무명, HTML 문자 그대로 표시');

@@ -1,5 +1,7 @@
 import base64,csv,hashlib,io
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date,timedelta
+from threading import Barrier
 import pytest
 from backend.db import transaction
 from backend.models import BillInvoice
@@ -171,13 +173,143 @@ def test_reconnect_does_not_duplicate_same_customer_month_invoice(bank):
     assert len(ok(bank,token,'bill-list')['bills'])==1
 
 
-@pytest.mark.parametrize('amount',['0','-1','1.5','1e3','true','=SUM(A1)','01'])
+@pytest.mark.parametrize('amount',['0','-1','1.5','1e3','true','=SUM(A1)','01','100,000,001','9'*5000])
 def test_invalid_csv_amount_never_imports_partial_data(bank,amount):
     token=login(bank);connect(bank,token);payload,raw=csv_payload(bank,token)
     text=raw.decode('utf-8-sig');rows=list(csv.reader(io.StringIO(text,newline='')));rows[1][3]=amount
     out=io.StringIO(newline='');csv.writer(out).writerows(rows);bad,_=csv_payload(bank,token,raw=out.getvalue().encode('utf-8-sig'))
     assert post(bank,token,'bill-csv-preview',bad).status_code==400
     assert not ok(bank,token,'bill-list')['bills']
+
+
+def test_csv_amount_at_allowed_maximum(bank):
+    token=login(bank);connect(bank,token)
+    _,raw=csv_payload(bank,token)
+    payload,_=csv_payload(bank,token,raw=raw.replace(b'45,000',b'100,000,000'))
+    preview=ok(bank,token,'bill-csv-preview',payload)
+    assert preview['total']==100000000
+
+
+def test_corrected_csv_preserves_original_and_requires_new_payment_approval(bank):
+    token=login(bank)
+    other=login(bank,'personal','personal-2')
+    admin=login(bank,'admin')
+    connect(bank,token,automatic=True)
+    original,raw=csv_payload(bank,token)
+    receipt=approve(bank,token,'bill-csv',original)
+    old,=ok(bank,token,'bill-list')['bills']
+    template=ok(bank,token,'bill-correction-template',{'id':old['id']})
+    template_bytes=base64.b64decode(template['content'])
+    assert b'DEMO-1001' in template_bytes and '합성 메모'.encode() not in template_bytes
+    assert post(bank,other,'bill-correction-template',{'id':old['id']}).status_code==404
+    replacement,updated=csv_payload(bank,token,raw=template_bytes.replace(b',45000,',b',46000,'))
+    data={**replacement,'filename':'정정 청구서.csv','id':old['id'],'revision':old['revision'],'reason':'납부 금액 정정'}
+    assert old['status']=='예약 중'
+    assert post(bank,other,'bill-correction-preview',data).status_code==404
+    assert post(bank,token,'bill-csv-preview',replacement).status_code==409
+    preview=ok(bank,token,'bill-correction-preview',data)
+    duplicate_preview=ok(bank,token,'bill-correction-preview',data)
+    assert preview['previous']['amount']==45000 and preview['replacement']['amount']==46000
+    assert preview['impact']['unpaidBefore']==45000 and preview['impact']['unpaidAfter']==46000
+    assert preview['impact']['scheduledOutflowRemoved']==45000 and preview['impact']['scheduledAccount']['id']==MAIN
+    assert ok(bank,token,'bill-list')['bills']==[old]
+    result=ok(bank,token,'bill-correction-confirm',{'id':preview['id']})
+    assert result['cancelledReservation']
+    assert post(bank,token,'bill-correction-confirm',{'id':duplicate_preview['id']}).status_code==409
+    new,=ok(bank,token,'bill-list')['bills']
+    assert (new['amount'],new['status'],new['scheduledDate'],new['revision'])==(46000,'미납',None,old['revision']+1)
+    assert new['memo']==old['memo']
+    assert new['corrections'][0]['sourceId']==receipt['sourceId']
+    assert new['corrections'][0]['autoPayConsent']==old['autoPayConsent']
+    assert ok(bank,token,'state')['balance']==3850000
+    for source_id,content in ((receipt['sourceId'],raw),(new['sourceId'],updated)):
+        assert base64.b64decode(ok(bank,token,'bill-source-read',{'sourceId':source_id})['content'])==content
+    replay=ok(bank,token,'bill-csv-preview',{**original,'filename':'이전 원본 재제출.csv'})
+    assert replay['alreadyImported'] and replay['newCount']==replay['autoReservedCount']==0
+    assert replay['source']['filename']==original['filename']
+    repeated=ok(bank,token,'bill-csv-confirm',{'id':replay['id']})
+    assert repeated['duplicateIds']==[new['id']]
+    assert ok(bank,token,'bill-list')['bills']==[new]
+    days=due_days(bank,token,old)
+    assert days>0
+    ok(bank,admin,'clock',{'days':days+1})
+    overdue,=ok(bank,token,'bill-list')['bills']
+    for field in ('id','status','amount','scheduledDate','revision','sourceId','attempts'):
+        assert overdue[field]==new[field]
+    assert ok(bank,token,'state')['balance']==3850000
+    assert post(bank,token,'bill-receipt',{'id':new['id']}).status_code==409
+    approve(bank,token,'bill-pay',{'id':new['id'],'accountId':MAIN})
+    paid_receipt=ok(bank,token,'bill-receipt',{'id':new['id']})
+    assert paid_receipt['amount']==46000 and paid_receipt['sourceId']==new['sourceId']
+    assert paid_receipt['correctionSummary']=={'count':1,'previousAmount':45000,'previousDueDate':old['dueDate'],
+        'previousSourceId':receipt['sourceId'],'appliedDueDate':new['dueDate']}
+    paid,=ok(bank,token,'bill-list')['bills']
+    assert post(bank,token,'bill-correction-preview',{**data,'revision':paid['revision']}).status_code==409
+
+
+def test_correction_rejects_payment_preview_from_previous_revision(bank):
+    token=login(bank)
+    connect(bank,token)
+    original,raw=csv_payload(bank,token)
+    approve(bank,token,'bill-csv',original)
+    invoice,=ok(bank,token,'bill-list')['bills']
+    payment=ok(bank,token,'bill-pay-preview',{'id':invoice['id'],'accountId':MAIN})
+    updated,_=csv_payload(bank,token,raw=raw.replace(b'45,000',b'46,000'))
+    approve(bank,token,'bill-correction',{**updated,'id':invoice['id'],'revision':invoice['revision'],'reason':'금액 검토'})
+    assert post(bank,token,'bill-pay-confirm',{'id':payment['id']}).status_code==409
+    assert ok(bank,token,'state')['balance']==3850000
+
+
+def test_correction_requires_a_fresh_preview_when_total_unpaid_changes(bank):
+    token=login(bank)
+    connect(bank,token)
+    original,raw=csv_payload(bank,token)
+    approve(bank,token,'bill-csv',original)
+    invoice,=ok(bank,token,'bill-list')['bills']
+    other=approve(bank,token,'bill-import',{})['created'][0]
+    replacement,_=csv_payload(bank,token,raw=raw.replace(b'45,000',b'46,000'))
+    data={**replacement,'id':invoice['id'],'revision':invoice['revision'],'reason':'금액 정정'}
+    stale=ok(bank,token,'bill-correction-preview',data)
+    approve(bank,token,'bill-pay',{'id':other,'accountId':MAIN})
+    rejected=post(bank,token,'bill-correction-confirm',{'id':stale['id']})
+    assert rejected.status_code==409 and '미납 합계' in rejected.text
+    listing=ok(bank,token,'bill-list')
+    assert next(b for b in listing['bills'] if b['id']==invoice['id'])==invoice
+    fresh=ok(bank,token,'bill-correction-preview',data)
+    assert fresh['impact']['unpaidBefore']==listing['unpaidTotal']
+    corrected=ok(bank,token,'bill-correction-confirm',{'id':fresh['id']})
+    assert corrected['revision']==invoice['revision']+1
+
+
+def test_concurrent_corrections_save_only_one_source_and_revision(bank):
+    token = login(bank)
+    connect(bank, token, automatic=True)
+    original, raw = csv_payload(bank, token)
+    approve(bank, token, 'bill-csv', original)
+    invoice, = ok(bank, token, 'bill-list')['bills']
+    previews = []
+    for amount in (46000, 47000):
+        replacement, _ = csv_payload(bank, token, raw=raw.replace(b'45,000', str(amount).encode()))
+        previews.append(ok(bank, token, 'bill-correction-preview', {
+            **replacement, 'id': invoice['id'], 'revision': invoice['revision'], 'reason': '동시 정정 검토',
+        }))
+    barrier = Barrier(2, timeout=5)
+
+    def confirm(preview):
+        barrier.wait()
+        return post(bank, token, 'bill-correction-confirm', {'id': preview['id']})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(confirm, previews))
+    assert sorted(response.status_code for response in results) == [200, 409]
+    winner, = [proposal for proposal, response in zip(previews, results) if response.status_code == 200]
+    saved, = ok(bank, token, 'bill-list')['bills']
+    assert saved['revision'] == invoice['revision'] + 1
+    assert saved['amount'] == winner['replacement']['amount']
+    assert saved['sourceId'] == winner['source']['sourceId']
+    assert len(saved['corrections']) == 1 and saved['status'] == '미납'
+    assert len(ok(bank, token, 'bill-connections')['sources']) == 2
+    assert ok(bank, token, 'state')['balance'] == 3850000
 
 
 def test_unknown_customer_conflict_duplicate_month_and_invalid_csv_headers_rejected(bank):

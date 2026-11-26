@@ -57,11 +57,23 @@ def approve(client, token, run, approved=True):
     return ok(client, token, "ai-resume", {"workflowId": run["id"], "approved": approved})
 
 
-def test_policy_revision_replaces_the_ai_cited_version(ai_bank):
+def test_policy_revision_replaces_the_ai_cited_version(ai_bank, monkeypatch):
     token = login(ai_bank)
     admin = login(ai_bank, "admin")
     question = "이체 출금 수취 약관"
+    provider = ai_bank.app.state.assistant.provider
+    original = provider.structured
+
+    def ambiguous_policy_intent(schema, instruction, payload):
+        if schema is Intent and json.loads(payload)["text"] == question:
+            return Intent(intent="clarify")
+        return original(schema, instruction, payload)
+
+    monkeypatch.setattr(provider, "structured", ambiguous_policy_intent)
     previous = ask(ai_bank, token, question)
+    assert previous["status"] == "done" and "proposal" not in previous
+    assert previous["answerMode"] == "명시적 약관 조회 · 서버 원문"
+    assert any(step.get("corrected") and step["extracted"]["intent"] == "policy" for step in previous["ai"]["trace"])
     doc_id = previous["citations"][0]
     assert previous["policyDependency"]["ids"] == [doc_id]
     revision = {"id": doc_id, "text": "가상 이체에서 출금과 수취 확인은 별도로 표시합니다.",

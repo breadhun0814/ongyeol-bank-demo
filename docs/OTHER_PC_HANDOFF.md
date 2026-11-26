@@ -1,19 +1,18 @@
-# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-26
+# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-27
 
-**최신 전달 기준:** 비공개 저장소 `breadhun0814/ongyeol-bank-demo`의 main 및 `handoff-2026-11-26-accounts-bills`, 앱 0.5.0이다. 11월 26일 상품 개정·출금 연결·가상 기관/원본/자동 동의·계좌별 알림·확대 표시를 포함한다. 495개/50묶음은 완료했지만 180분 검사는 사용자 중단으로 미완료다. 정확한 커밋과 범위는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-26.md), 실제 실행/제한은 VALIDATION.md 최상단을 따른다.
+**GitHub 전달 기준**은 비공개 저장소 `breadhun0814/ongyeol-bank-demo`의 `main`, 앱 0.5.0이다. 최신 변경과 검증 범위는 [인수인계서](../HANDOFF.md)의 11월 27일 새벽 절에서 확인한다. 11월 26일 전달 태그와 문서는 이전 시점의 기록이다.
 
-기준은 비공개 저장소 **breadhun0814/ongyeol-bank-demo**의 `main`, 확인용 태그 **handoff-2026-11-26-accounts-bills**, 앱 **0.5.0**이다. 기능·코드 지도·검증 경계는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-26.md), 새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
+새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
 
 ## 1. 준비와 복제
 
-Git과 Python 3.13을 준비한다. 최소 Python은 3.12이며 현재 PC는 3.13.15다. 화면을 먼저 실행하는 데 Node·GPU·유료 API 키는 필요하지 않다. 개발 빌드와 화면 자동 검사를 하려면 Node 24·pnpm 11.25.0·Chrome이 추가로 필요하다. 첫 의존성 설치와 모델 다운로드에는 인터넷이 필요하다.
+Git과 Python 3.13을 준비한다. 최소 Python은 3.12이며 현재 PC의 새 환경은 3.13.18에서 검증했다. 화면을 먼저 실행하는 데 Node·GPU·유료 API 키는 필요하지 않다. 개발 빌드와 화면 자동 검사를 하려면 Node 24·pnpm 11.25.0·Chrome이 추가로 필요하다. 첫 의존성 설치와 모델 다운로드에는 인터넷이 필요하다.
 
 ```powershell
 git clone https://github.com/breadhun0814/ongyeol-bank-demo.git
 Set-Location .\ongyeol-bank-demo
 git status --short
 git log -1 --oneline
-git show --no-patch --oneline handoff-2026-11-26-accounts-bills
 python --version
 ```
 
@@ -43,6 +42,8 @@ $env:PORT = '4173'
 `http://127.0.0.1:4173/`을 연다. `dist/`가 없어도 `index.html`·`app.js`·`style.css`를 직접 제공한다. 역할 선택기에서 개인/개인2·기업/기업2·직원/직원2·관리자를 전환한다. 시연 비밀번호는 모두 `demo-bank`이며 UI가 입력한다. 서버 종료는 Ctrl+C다. 4173이 사용 중이면 시작 전 `$env:PORT='4174'`로 바꾸며 다른 서비스는 종료하지 않는다.
 
 실행기 대안은 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Demo.ps1`이다. 영구 실행 정책을 바꾸지 않는다. `.env`는 자동으로 읽지 않으므로 `.env.example`을 참고해 필요한 `$env:`를 설정한다. 이 PC의 4180 미리보기와 옛 절대 경로는 새 PC의 실행 주소/경로가 아니다.
+
+이미 만든 별도 Python 가상환경을 쓸 때는 실행기 호출 전에 `$env:BANK_PYTHON = (Resolve-Path '.\다른-가상환경\Scripts\python.exe').Path`처럼 실행 파일을 지정한다. 옮겨 온 `.venv`가 이전 PC의 Python을 가리키면 새 PC에서 만든 환경을 지정한다.
 
 ## 3. 새 기능 확인
 
@@ -86,6 +87,15 @@ node scripts/check-all.cjs
 Chrome 설치 경로가 다르면 실제 경로를 지정한다. **11월 25일 게시 소스**의 Windows 기본 구성은 38묶음·Python 384개이며 `node scripts/check-all.cjs --local-ai`는 실제 모델 회귀 3묶음을 더해 41묶음이다. **11월 26일 계좌별 알림까지 포함한 로컬 소스**는 기본 45묶음·Python 495개, `--local-ai`를 붙이면 실제 모델 5묶음을 더해 50묶음이다. 앞선 상품 개정 403개/43묶음·출금 연결 446개/47묶음·기관 482개/49묶음은 각 이전 소스의 기록이다. 실제 실행 여부와 소스별 결과는 VALIDATION.md를 확인한다. Windows 실행기 검사는 다른 운영체제에서 제외한다. 각 검사는 자체 임시 합성 DB를 사용하며 `test-results/check-all-results.json`과 개별 로그를 만든다. 사용자 DB를 초기화해 검사하지 않는다.
 
 특정 새 기능만 확인할 때는 `.\.venv\Scripts\python.exe -m pytest -q tests/test_checking.py tests/test_everyday_finance.py`, `node tests/everyday-ui.cjs`, `node scripts/check-everyday-restart.cjs`를 쓴다. 재시작 검사는 실제 서버 3회와 CLI 백업·한글 새 경로 복원을 포함한다.
+
+현재 로컬 작업본의 20:41 KST 기록은 **Python 514개와 실제 로컬 AI 포함 52묶음**이다. 이 작업본에서 로컬 채팅·임베딩 모델과 공통 테스트 환경이 준비됐다면 아래 두 검사만 실행할 수 있다. 각 검사가 사용하는 원장은 별도로 생성한 합성 DB다.
+
+```powershell
+node scripts/check-ai-restart.cjs --local-ai
+node scripts/check-runtime-backup.cjs --local-ai
+```
+
+빌드 없는 원본 화면 검사는 별도 폴더에 설치된 `@playwright/test` 패키지 경로를 `BANK_PLAYWRIGHT`에 지정해 실행할 수 있다. 전체 검사는 TypeScript 및 Vite 실행에도 저장소 의존성이 필요하므로 잠금 파일대로 설치한다. 최신 로컬 변경의 소스 지문과 결과는 [검증 기록](../VALIDATION.md)을 참고한다.
 
 현재 PC의 최종 통과·실패·사용 모델·실행 환경과 새 PC의 직접 실행 결과를 구분해 기록한다. 같은 PC의 새 체크아웃/새 가상환경 검사는 다른 물리 PC 설치 완료나 독립 사용자 평가가 아니다. [검증 기록](../VALIDATION.md)을 읽고 실제 출력으로 결과를 갱신한다.
 

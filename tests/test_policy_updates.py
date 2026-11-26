@@ -40,8 +40,22 @@ def test_policy_publication_preserves_history_and_corrects_only_dependent_answer
     assert by_id[historical["id"]] == historical
     assert unrelated in ok(bank, other, "state")["messages"]
     assert not any(item.get("type") == "policy-correction" for item in ok(bank, other, "state")["messages"])
-    assert ok(bank, customer, "chat", question)["text"] == revision["text"]
+    revised_answer = ok(bank, customer, "chat", question)
+    assert revised_answer["text"] == revision["text"]
     assert ok(bank, customer, "chat", {**question, "selected": historical_transfer["id"]})["text"] == historical["text"]
+
+    followup = {"id": "TRANSFER-04-v3", "text": "출금과 수취 확인의 기준을 구분합니다.", "reason": "두 번째 개정"}
+    next_preview = ok(bank, admin, "policy-publish-preview", followup)
+    assert next_preview["affectedCount"] == 3
+    next_confirm = {"id": next_preview["id"]}
+    updated = ok(bank, admin, "policy-publish-confirm", next_confirm)
+    assert updated == {"documentId": "TRANSFER-04-v4", "corrected": 3}
+    assert ok(bank, admin, "policy-publish-confirm", next_confirm) == updated
+    updated_messages = ok(bank, customer, "state")["messages"]
+    latest = [item for item in updated_messages if item.get("policyDependency", {}).get("ids") == [updated["documentId"]]]
+    assert [item["prior"] for item in latest] == [item["id"] for item in corrections] + [revised_answer["id"]]
+    assert all(item["evidence"]["previousDocumentId"] == followup["id"] for item in latest)
+    assert all(item in updated_messages for item in [current, historical, *corrections])
 
 
 def test_scheduled_policy_keeps_old_source_until_due_and_corrects_once(bank, monkeypatch):

@@ -1,8 +1,25 @@
 # 합성 업무 안정성 검사
 
+2026-11-27 00:52 KST에 새벽 전달 소스의 실행 사본 `d5ff8a33`에서 **60분·11,645요청·재시작 및 복원 3회**가 통과했다. [새벽 전달 사본 결과](validation/2026-11-27-nightly-final-60min-results.json)
+
+## 2026-11-26 재개 후 실행
+
+| 실행 | 대상 | 확인 결과 |
+| --- | --- | --- |
+| 17:28 KST 시작, 180분 | 청구서 정정 이전의 별도 소스 사본 `8f80ea73` | 34,763요청·재시작 및 복원 3회 통과. [결과](validation/2026-11-26-soak-180min-results.json) |
+| 19:22 KST 시작, 60분 | 청구서 정정·공개 문서 화면 포함 사본 `90b9304e` | 11,640요청·재시작 및 복원 3회 통과. [결과](validation/2026-11-26-soak-60min-results.json) |
+| 20:09 KST 시작, 90분 | 짧은 약관 조회와 서버 원문 표시 포함 사본 `c034222f` | 17,422요청·재시작 및 복원 3회 통과. [결과](validation/2026-11-26-soak-90min-results.json) |
+| 21:40 KST 시작, 19분 | 실제 AI 통합 52묶음을 통과한 최종 사본 `bbc385a6` | 3,757요청·재시작 및 복원 3회 통과. [결과](validation/2026-11-26-soak-final-19min-results.json) |
+
+각 실행은 표에 기재한 소스 사본과 임시 원장을 사용한다. 13:34 KST 중단 기록의 103.431분과 요청 수는 재개 후 성적에 포함하지 않는다.
+
+90분 사본과 20:33 KST 로컬 작업본의 지문 대상 파일을 바이트 단위로 대조했다. 차이는 이후 실제 AI 재시작·복원을 추가한 `scripts/check-ai-restart.cjs`, `scripts/check-runtime-backup.cjs`, 이를 묶는 `scripts/check-all.cjs` 세 파일이다. 90분 실행의 실제 전체 지문은 표에 표시한 사본의 지문을 사용한다.
+
 2026-11-25 오후 3시 전달 소스는 `--mixed-advice --retail`의 **20분·3,776요청**을 **14:49:29 KST**에 통과했다. 입력은 178파일 `acdad15654b48573463ad680cce598b36be6137933a4bab60db2f49df4051dbb`로 전체 39묶음의 소스와 같다. 3회 재시작/오프라인 백업·한글 새 경로 복원, 할인 환급·메모 이체 각 8회, 기업 정산 12회, 다른 고객 조회 598회, 90일 예측/진행 3회와 만료 승인 재생성을 확인했다. [결과](validation/2026-11-25-retail-20min-final-results.json). 앞선 40분·7,513요청은 도중 소스 변경으로 최종 지문 검사가 실패했으며 [실패 기록](validation/2026-11-25-retail-40min-source-changed.json)을 통과로 세지 않는다. 아래 90분/30분은 이전 소스의 별도 성적이다.
 
 빠른 전체 회귀는 `node scripts/check-all.cjs --local-ai`다. 별도 장시간 검사는 Node와 은행 Python 환경이 준비된 전용 터미널에서 다음처럼 실행한다. 실제 로컬 모델의 정확도나 운영 한계 부하를 측정하는 명령은 아니다.
+
+전체 회귀의 `test-results/check-all-results.json`은 실행 시작과 종료의 `sourceFingerprint`, `finishedSourceFingerprint`와 두 값의 일치 여부인 `sourceMatches`를 보존한다. 실행 도중 소스가 달라지면 모든 하위 검사가 통과하더라도 전체 결과의 `passed`는 `false`다.
 
 ```powershell
 Remove-Item Env:BANK_URL -ErrorAction SilentlyContinue
@@ -11,6 +28,14 @@ node scripts/check-soak.cjs --minutes 2 --mixed-advice --output test-results/soa
 ```
 
 상품·카드·계좌의 합성 흐름도 함께 실행하려면 `--retail`을 추가한다. 예: `node scripts/check-soak.cjs --minutes 20 --mixed-advice --retail --output test-results/soak-retail-new.json`. 상품 계산·납입 일정·관심상품 보존, 카드 즉시 할인·실제 출금·중복 취소 환급, 수취인 상세/메모 이체와 즉시 한도 거절을 기존 혼합 업무에 더한다. 메뉴와 실제 로컬 AI의 전체 검사는 별도의 통합 검사에서 수행한다.
+
+`--everyday`는 선택 계좌 이체·알림, 목표저축과 가상 납부 원본·자동 승인·영수증도 확인한다. 세 범위를 포함한 180분 검사는 작업 중인 폴더의 소스를 별도 폴더에 복사해 아래처럼 실행한다. 기본 `.venv`를 사용할 수 없다면 현재 PC에서 실행 가능한 Python을 `BANK_PYTHON`에 지정한다.
+
+```powershell
+node scripts/check-soak.cjs --minutes 180 --interval-ms 2000 --mixed-advice --retail --everyday --output test-results/soak-180-new.json
+```
+
+완료 기록에서 `status`와 `passed`, 세 차례의 `restarts`, 시작·종료 소스 지문을 대조한다. 새 중간 기록은 `activeTestElapsedMs`로 실제 업무 시작 뒤 경과를 보여준다. 출력에 재시작이 기록돼 있어도 `running`이면 완료 건수에 포함하지 않는다.
 
 `--minutes`는 0.1~180, 기본 2분이다. 기본 요청 간격은 2초이며 `--interval-ms`로 100~10000ms를 지정한다. 기존 결과 파일은 덮어쓰지 않는다. 새 `--output` 이름을 지정한다. 검사 중인 소스나 설정을 바꾸면 종료 시 지문이 달라져 실패로 기록한다. 코드뿐 아니라 실행기·Python 요구사항·Node 잠금 파일 등도 검사 입력에 포함한다. 전체 회귀와 장시간 검사는 같은 `source-fingerprint.cjs`를 사용한다. 생성된 `docs/validation/` 기록·전달 매니페스트·환경 폴더와 Markdown 설명은 동작 입력 지문에서 제외하고, 전달 매니페스트가 문서를 포함한 전체 파일을 따로 검증한다. Git이 없는 전달 소스에서도 동일한 동작 입력을 확인한다.
 
@@ -25,5 +50,7 @@ node scripts/check-soak.cjs --minutes 2 --mixed-advice --output test-results/soa
 - 오래 기다린 승인의 상태 변경/만료를 확인하고 새 미리보기를 거쳐 확정한 뒤 재시도에도 한 번만 반영되는지.
 
 요청별 지연 시간은 관측 기록이며 일정 간격의 작은 합성 요청이다. 개발 검사가 같은 PC에서 함께 실행될 수 있어 전용 환경의 성능 비교나 최대 처리량 결과로 사용하지 않는다. 종료 뒤 이번 실행이 소유한 서버·임시 원장·해시 캐시를 정리한다. 중간 결과도 `running` 또는 `failed` 상태로 보존하며 완료 전에는 통과로 표시하지 않는다.
+
+새 실행은 서버 시작 전부터 결과 파일을 만든다. 업무를 실제로 검사하기 시작한 시각과 경과 시간을 중간 기록에서 확인할 수 있다. 갱신할 때는 새 임시 파일에 JSON을 쓴 뒤 결과 파일을 교체하며, 완료 시 시작·종료 소스 지문을 함께 기록한다.
 
 2026-11-25에는 앞선 v1 원문/백업/상담 소스에서 90분·16,200요청을 통과했다. 이후 규칙 v1.1·인쇄·실행기·폴더 연결 보완을 합친 최종 소스는 과거/이번 배분액 혼합 30분·5,437요청을 12:46:18 KST에 통과했고, Python 301개·실제 로컬 AI 포함 35묶음도 통과했다. 두 장시간 검사 모두 세 차례 재시작/복원, 다른 고객 범위, 중복 반영 방지와 오래된 승인 재생성을 확인했지만 소스 시점은 서로 다르다. 실제 결과·시작 지문·최초 실패는 VALIDATION.md에 기록한다. 독립 사용자의 수동 평가, 실제 고객 자료, 실제 운영 부하·보안 검증과 실제 다른 물리 PC 복구는 남아 있다.

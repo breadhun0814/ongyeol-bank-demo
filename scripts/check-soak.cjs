@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {createHash}=require('node:crypto');
+const {createHash,randomUUID}=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const {startTestServer}=require('./test-server.cjs');
 const {fingerprint:sourceFingerprint}=require('./source-fingerprint.cjs');
@@ -21,7 +21,7 @@ async function main(){
  assert(!fs.existsSync(output),'기존 검사 결과를 덮어쓰지 않습니다. 새 --output을 지정해 주세요.');
  fs.mkdirSync(path.dirname(output),{recursive:true});
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'ongyeol-soak-')),initial=path.join(directory,'원본.sqlite'),relocated=path.join(directory,'복원.sqlite');
- let database=initial,server,sourceSnapshot,tick=0;
+ let database=initial,server,sourceSnapshot,tick=0,activeStarted,reportCreated=false;
  const ownedDatabases=[initial,relocated],cacheRoot=path.join(root,'ai-cache');
  const cache=db=>path.join(cacheRoot,createHash('sha256').update(path.resolve(db)).digest('hex').slice(0,16));
  const python=process.env.BANK_PYTHON||path.join(root,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
@@ -33,10 +33,25 @@ async function main(){
  report.retail=retail;report.checks.retailDiscountRoundtrips=0;report.checks.retailMemoTransfers=0;
  const samples=new Map();
  function stats(){return Object.fromEntries([...samples].map(([name,values])=>{const sorted=[...values].sort((a,b)=>a-b),percentile=p=>Math.round(sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*p)-1)]*100)/100;return [name,{count:values.length,p50Ms:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),maxMs:percentile(1)}];}));}
- function save(){report.updatedAt=new Date().toISOString();report.iterations=tick;report.latency=stats();fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');}
+ function save(){
+  report.updatedAt=new Date().toISOString();
+  report.iterations=tick;
+  report.activeTestElapsedMs=activeStarted===undefined?0:Date.now()-activeStarted;
+  report.latency=stats();
+  const serialized=JSON.stringify(report,null,2)+'\n';
+  if(!reportCreated){fs.writeFileSync(output,serialized,{flag:'wx'});reportCreated=true;return;}
+  const staging=output+'.'+randomUUID()+'.tmp';
+  try{
+   fs.writeFileSync(staging,serialized,{flag:'wx'});
+   fs.renameSync(staging,output);
+  }finally{
+   if(fs.existsSync(staging))fs.unlinkSync(staging);
+  }
+ }
  async function post(name,data={},token='',expected=200){const start=performance.now();const response=await fetch(server.url+'/api/'+name,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data),signal:AbortSignal.timeout(45000)});const body=await response.json();report.requests++;if(expected!==200)report.expectedRejections++;const elapsed=performance.now()-start;if(!samples.has(name))samples.set(name,[]);samples.get(name).push(elapsed);assert.equal(response.status,expected,name+': '+JSON.stringify(body));return body;}
  function cli(args){const result=spawnSync(python,['scripts/runtime-backup.py',...args],{cwd:root,env:{...process.env,PYTHONIOENCODING:'utf-8'},encoding:'utf-8',windowsHide:true,timeout:60000});assert.equal(result.status,0,result.stdout+result.stderr);return JSON.parse(result.stdout);}
  try{
+  save();
   server=await startTestServer({database});
   const login=async(role,username)=>(await post('login',{role,password:'demo-bank',...(username?{username}:{})})).token;
   const personal=await login('personal'),other=await login('personal','personal-2'),business=await login('business'),admin=await login('admin'),staff=await login('staff');
@@ -70,6 +85,9 @@ async function main(){
    if(everyday){assert.deepEqual(after.checking,before.checking);const original=await post('bill-source-read',{sourceId:everydayOriginal.sourceId},personal);assert.equal(original.content,everydayOriginal.content);assert.equal(original.sourceId,everydayOriginal.sourceId);assert((await post('bill-connections',{},personal)).sources.some(row=>row.sourceId===original.sourceId));assert.equal((await post('goal-detail',{id:everydayGoal.id},personal)).goal.balance,0);assert((await post('alert-list',{},personal)).events.every(e=>e.accountId===everydaySource.id));}
    assert.deepEqual(after.transfers,before.transfers);assert((await post('ai-list',{},personal)).workflows.some(item=>item.id===workflow.id));report.restarts.push({label,elapsedMs:Date.now()-started,at:new Date().toISOString()});save();}
   const started=Date.now(),duration=minutes*60000,phases=new Set();let snapshotAt=started;
+  activeStarted=started;
+  report.activeTestStartedAt=new Date(started).toISOString();
+  save();
   while(Date.now()-started<duration){
    const tickStarted=Date.now();
    const [ledger,summary,isolated]=await Promise.all([post('ledger-search',{kind:'all'},personal),post('financial-summary',{horizon:7},personal),post('state',{},other),post('state',{},business),post('state',{},staff)]);
@@ -111,9 +129,10 @@ async function main(){
   const renewed=await post('ai-retry',{workflowId:workflow.id},personal);assert.equal(renewed.status,'awaiting');const confirmed=await post('ai-resume',{workflowId:workflow.id,approved:true},personal);assert.equal(confirmed.status,'done');assert.deepEqual(await post('ai-resume',{workflowId:workflow.id,approved:true},personal),confirmed);assert.equal((await post('state',{},personal)).balance,before-100);report.renewedApprovalAfterLongWait=true;
   if(everyday){const bills=(await post('bill-list',{},personal)).bills;assert.equal(bills.length,1);assert.equal(bills[0].status,'납부 완료');const receipt=await post('bill-receipt',{id:everydayBill.id},personal);assert.equal(receipt.sourceAccount.id,everydaySource.id);assert.equal(receipt.sourceId,everydayOriginal.sourceId);assert.equal(receipt.autoPayConsent.monthlyLimit,45000);report.everydayEvidence={billPaidOnce:true,originalBytesPreserved:true,goalHeldBalance:0,selectedAccountAlertScope:true,selectedAccountBalance:expectedSelectedBalance,sourceId:everydayOriginal.sourceId};}
   if(sourceSnapshot)assert.equal(digest(initial),sourceSnapshot);
-  assert.deepEqual(fingerprint(),report.sourceFingerprint,'검사 시작 뒤 소스가 바뀌었습니다. 이 결과를 새 소스의 검증으로 쓰지 마세요.');
-  report.status='passed';report.passed=true;report.finishedAt=new Date().toISOString();report.activeTestElapsedMs=Date.now()-started;save();console.log('PASS: '+minutes+'분 합성 혼합 업무 · '+report.requests+'요청 · '+report.restarts.length+'회 재시작/복원 · '+output);
- }catch(error){report.status='failed';report.passed=false;report.error=error.stack||String(error);report.finishedAt=new Date().toISOString();save();throw error;}
+  report.finishedSourceFingerprint=fingerprint();
+  assert.deepEqual(report.finishedSourceFingerprint,report.sourceFingerprint,'검사 시작 뒤 소스가 바뀌었습니다. 이 결과를 새 소스의 검증으로 쓰지 마세요.');
+  report.status='passed';report.passed=true;report.finishedAt=new Date().toISOString();save();console.log('PASS: '+minutes+'분 합성 혼합 업무 · '+report.requests+'요청 · '+report.restarts.length+'회 재시작/복원 · '+output);
+ }catch(error){report.status='failed';report.passed=false;report.error=error.stack||String(error);report.finishedAt=new Date().toISOString();if(reportCreated)save();throw error;}
  finally{
   await server?.close();
   for(const db of ownedDatabases){const target=path.resolve(cache(db));assert.equal(path.dirname(target),path.resolve(cacheRoot));assert(/^[a-f0-9]{16}$/.test(path.basename(target)));fs.rmSync(target,{recursive:true,force:true,maxRetries:10,retryDelay:100});}

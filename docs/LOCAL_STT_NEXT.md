@@ -30,6 +30,8 @@ $env:BANK_STT_MODEL_DIR = '받아 둔 Whisper 모델의 로컬 폴더 절대 경
 
 개인 메뉴의 전사 화면에서 WAV를 요청하고 상태를 새로고침한다. 실제 Chrome 검사에는 `BANK_STT_FIXTURE`에 16비트 PCM 테스트 WAV의 절대 경로를 지정하고 `node tests/local-transcription-ui.cjs`를 실행한다. 공개 FLEURS 한국어 id 1883을 16kHz 모노 PCM16으로 변환한 검사본의 SHA-256은 `5933f48f2db7c39ca9447608fb2c30aade0db015f17cb6c2e63bbc4af51b9404`이다. 오디오·모델은 저장소에 포함하지 않는다.
 
+전사용 Python을 시작하지 못했다는 메시지가 보이면 `& $env:BANK_STT_PYTHON --version`으로 경로를 확인한다. 옮겨 온 가상환경이 이전 Python 설치를 참조한다면 이 PC에서 별도 가상환경을 만들고 `requirements-stt.txt`의 패키지를 설치한 뒤 그 실행 파일을 지정한다.
+
 ## 2026-11-24 로컬 CPU 사전 실행
 
 - 앱과 별도인 작업 폴더의 Python 3.12.14 가상환경에서 faster-whisper 1.2.1, CTranslate2 4.9.1, CPU int8을 실행했다. 의존성 기본 해석에 포함된 PyAV 19.0.2는 `metadata_errors` 인자를 받지 않아 첫 파일 디코딩에 실패했다. PyAV 15.1.0으로 바꾼 뒤 파일을 정상 디코딩했다. 은행 앱 requirements는 수정하지 않았다. [faster-whisper](https://github.com/SYSTRAN/faster-whisper)

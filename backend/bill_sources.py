@@ -31,7 +31,8 @@ def source_count(bank):return bank.s.scalar(select(func.count()).select_from(Met
 def source_index(bank):
     fields={'sourceId':Meta.body['sourceId'].as_string(),'filename':Meta.body['filename'].as_string(),'kind':Meta.body['kind'].as_string(),
             'bytes':Meta.body['bytes'].as_integer(),'at':Meta.body['at'].as_string(),'newCount':Meta.body['receipt']['count'].as_integer(),
-            'duplicateCount':Meta.body['receipt']['duplicateCount'].as_integer(),'autoReserved':Meta.body['receipt']['autoReserved'].as_integer()}
+            'duplicateCount':Meta.body['receipt']['duplicateCount'].as_integer(),
+            'correctedCount':Meta.body['receipt']['correctedCount'].as_integer(),'autoReserved':Meta.body['receipt']['autoReserved'].as_integer()}
     query=select(*(value.label(key) for key,value in fields.items())).where(Meta.key.like('bill-import-source:'+bank.owner+':%'),Meta.body['owner'].as_string()==bank.owner).order_by(Meta.body['at'].as_string().desc()).limit(MAX_SOURCES)
     return [dict(row._mapping) for row in bank.s.execute(query)]
 
@@ -81,7 +82,7 @@ def csv_rows(text):
     except csv.Error:require(False,'CSV의 따옴표·구분자·줄바꿈 형식을 확인해 주세요.')
 
 
-def compile_rows(bank,rows):
+def compile_rows(bank,rows,correction_id=None):
     connections=registry(bank)['items'];compiled=[];known=set();today=clock_date(bank)
     for raw in rows:
         code=raw['billerId'].upper();number=raw['customerNumber'].upper()
@@ -94,12 +95,21 @@ def compile_rows(bank,rows):
         require(0<=(due-start).days<=62 and -365<=(due-today).days<=365,'납기일은 청구월 시작부터 62일 이내이며 모의 오늘 전후 365일 이내여야 합니다.')
         literal=str(raw['amount'])
         require(bool(re.fullmatch(r'(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)',literal)),'청구 금액은 양의 정수 원화로 입력해 주세요.')
-        amount=int(literal.replace(',',''));require(amount<=100000000,'청구 금액은 가상 1억 원 이내입니다.')
-        memo=raw.get('memo','');require(len(memo)<=240,'청구서 메모는 240자 이내입니다.')
+        digits=literal.replace(',','')
+        limit_message='청구 금액은 가상 1억 원 이내입니다.'
+        require(len(digits)<=9,limit_message)
+        amount=int(digits)
+        require(amount<=100000000,limit_message)
         ref=reference(bank,connection,raw['billingMonth']);require(ref not in known,'한 파일에 같은 기관·고객번호·청구월이 중복되어 있습니다.');known.add(ref)
         source=account_view(bank,connection['accountId'])
         existing=bank.s.scalar(select(BillInvoice).where(BillInvoice.owner==bank.owner,BillInvoice.reference==ref))
-        if existing:require(existing.amount==amount and existing.body['dueDate']==due.isoformat(),'이미 등록한 같은 청구월의 금액/납기일과 다릅니다. 기존 청구서를 덮어쓰지 않습니다.',409)
+        if correction_id:
+            require(existing and existing.id==correction_id and existing.body.get('connectionId')==connection['id'],
+                    '선택한 청구서와 정정 CSV의 기관·고객번호·청구월이 일치해야 합니다.',409)
+        elif existing:
+            require(existing.amount==amount and existing.body['dueDate']==due.isoformat(),'이미 등록한 같은 청구월의 금액/납기일과 다릅니다. 기존 청구서를 덮어쓰지 않습니다.',409)
+        memo=raw.get('memo',existing.body.get('memo','') if correction_id else '')
+        require(len(memo)<=240,'청구서 메모는 240자 이내입니다.')
         automatic=bool(not existing and connection['automatic'] and amount<=connection['monthlyLimit'] and due>today)
         hold='이미 불러온 청구서 · 다시 예약하지 않음' if existing else '자동 납부 꺼짐' if not connection['automatic'] else '월 승인 한도 초과 · 수동 확인 필요' if amount>connection['monthlyLimit'] else '이미 도래한 납기일 · 수동 확인 필요' if due<=today else ''
         compiled.append({'reference':ref,'connectionId':connection['id'],'connectionRevision':connection['revision'],
@@ -112,13 +122,19 @@ def compile_rows(bank,rows):
 
 
 def prepare(bank,source,rows):
-    compiled=compile_rows(bank,rows);old=bank.s.get(Meta,source_key(bank,source['sourceId']))
-    require(old or source_count(bank)<MAX_SOURCES,'원본 청구서 보관 한도에 도달했습니다.',409)
+    old=bank.s.get(Meta,source_key(bank,source['sourceId']))
+    if old:
+        receipt=old.body['receipt']
+        return {'source':{**source,'filename':receipt['filename']},'bills':[],'newCount':0,'duplicateCount':len(receipt['rows']),
+                'autoReservedCount':0,'total':0,'alreadyImported':True,'notice':NOTICE,
+                'sourceNotice':'이미 보존한 원본입니다. 현재 청구서 금액과 예약은 그대로 유지합니다.'}
+    compiled=compile_rows(bank,rows)
+    require(source_count(bank)<MAX_SOURCES,'원본 청구서 보관 한도에 도달했습니다.',409)
     require(len(bank.rows(BillInvoice))+sum(not r['existingId'] for r in compiled)<=120,'시연 청구서 보관 한도 120건을 초과합니다.',409)
     return {'source':source,'bills':compiled,'newCount':sum(not r['existingId'] for r in compiled),
             'duplicateCount':sum(bool(r['existingId']) for r in compiled),'autoReservedCount':sum(r['plannedAutomatic'] for r in compiled),
             'total':sum(r['amount'] for r in compiled if not r['existingId']),'registryRevision':registry(bank)['revision'],
-            'clockDate':clock_date(bank).isoformat(),'alreadyImported':bool(old),'notice':NOTICE,
+            'clockDate':clock_date(bank).isoformat(),'alreadyImported':False,'notice':NOTICE,
             'sourceNotice':'원본 파일과 해시·행 번호를 보존합니다. 확정은 청구서 등록이며 지금 출금하지 않습니다. 켜 둔 자동 납부는 승인 한도 내의 새 청구서만 모의 납기일에 예약합니다.'}
 
 
@@ -133,17 +149,109 @@ def simulated_rows(bank,connection_ids,period):
     return rows
 
 
+def correction_target(bank,identifier,revision=None):
+    from .bill_payments import owned
+    invoice=owned(bank,identifier)
+    require(invoice.body.get('sourceId') and invoice.body.get('connectionId'),
+            '원본이 있는 연결 청구서만 정정할 수 있습니다.',409)
+    require((revision is None or invoice.revision==revision) and invoice.body['status'] in {'미납','납부 실패','예약 중'},
+            '청구서 상태가 바뀌었거나 이미 납부했습니다. 최신 청구서를 확인해 주세요.',409)
+    return invoice
+
+
+def csv_template(filename,rows,fields):
+    out=io.StringIO(newline='')
+    writer=csv.writer(out,lineterminator='\r\n')
+    names={canonical:label for label,canonical in HEADERS.items() if label!=canonical}
+    writer.writerow([names[field] for field in fields])
+    for item in rows:
+        writer.writerow([item[field] for field in fields])
+    raw=out.getvalue().encode('utf-8-sig')
+    return {'filename':filename,'content':base64.b64encode(raw).decode(),'sha256':hashlib.sha256(raw).hexdigest(),
+            'notice':'내 가상 연결을 사용해 만든 편집용 예시입니다. 실제 기관의 고지서가 아닙니다.'}
+
+
+def correction_preview(bank,data):
+    from .bill_payments import listing
+    invoice=correction_target(bank,data['id'],data['revision'])
+    raw,text=decode(data)
+    rows=csv_rows(text)
+    require(len(rows)==1,'정정할 청구서 한 행만 포함한 CSV를 선택해 주세요.')
+    replacement,=compile_rows(bank,rows,correction_id=invoice.id)
+    fields=('amount','dueDate','memo')
+    previous={key:invoice.amount if key=='amount' else invoice.body.get(key,'') for key in fields}
+    require(any(previous[key]!=replacement[key] for key in fields),'현재 청구서와 같은 내용입니다.')
+    identifier=hashlib.sha256(raw).hexdigest()
+    require(not bank.s.get(Meta,source_key(bank,identifier)),'이미 보존된 원본입니다. 정정 내용을 확인해 주세요.',409)
+    require(source_count(bank)<MAX_SOURCES,'원본 청구서 보관 한도에 도달했습니다.',409)
+    source={'sourceId':identifier,'filename':data['filename'],'kind':'csv','bytes':len(raw),
+            'content':base64.b64encode(raw).decode()}
+    unpaid=listing(bank)['unpaidTotal']
+    scheduled=invoice.body['status']=='예약 중'
+    impact={'unpaidBefore':unpaid,'unpaidAfter':unpaid-invoice.amount+replacement['amount'],
+            'scheduledOutflowRemoved':invoice.amount if scheduled else 0,
+            'scheduledAccount':account_view(bank,invoice.body['accountId']) if scheduled else None}
+    return bank.preview('bill-correction-preview',{'invoiceId':invoice.id,'invoiceRevision':invoice.revision,
+        'previous':previous,'currentStatus':invoice.body['status'],'scheduledDate':invoice.body.get('scheduledDate'),
+        'replacement':replacement,'source':source,'reason':data['reason'],'impact':impact,
+        'clockDate':clock_date(bank).isoformat(),
+        'notice':'정정 확정 시 기존 예약을 취소합니다. 정정한 청구서는 미납으로 남으며 새 납부 승인이 필요합니다.'})
+
+
+def confirm_correction(bank,data):
+    from .bill_payments import listing
+    invoice=correction_target(bank,data['invoiceId'],data['invoiceRevision'])
+    replacement,source=data['replacement'],data['source']
+    connection=find(bank,replacement['connectionId'])
+    require(connection['revision']==replacement['connectionRevision'] and data['clockDate']==clock_date(bank).isoformat(),
+            '기관 연결 조건이나 모의 날짜가 바뀌었습니다. 새로 검토해 주세요.',409)
+    impact=data.get('impact')
+    require(impact is None or listing(bank)['unpaidTotal']==impact['unpaidBefore'],
+            '전체 미납 합계가 바뀌었습니다. 정정 미리보기를 다시 확인해 주세요.',409)
+    key=source_key(bank,source['sourceId'])
+    require(not bank.s.get(Meta,key) and source_count(bank)<MAX_SOURCES,
+            '원본이 이미 등록되었거나 보관 한도에 도달했습니다.',409)
+    old=invoice.body
+    at=stamp()
+    history={**data['previous'],'status':old['status'],'revision':invoice.revision,'sourceId':old['sourceId'],
+             'sourceFilename':old.get('sourceFilename'),'scheduledDate':old.get('scheduledDate'),
+             'reservationKind':old.get('reservationKind'),'autoPayConsent':old.get('autoPayConsent'),
+             'accountId':old.get('accountId'),'reason':data['reason'],'at':at}
+    invoice.amount=replacement['amount']
+    invoice.revision+=1
+    body={k:v for k,v in old.items() if k not in {'failure','reservedAt','sourceLineStart','sourceLineEnd'}}
+    invoice.body={**body,**{key:replacement[key] for key in ('dueDate','memo','sourceRow','sourceLineStart','sourceLineEnd')},
+                  'origin':source['kind'],'sourceId':source['sourceId'],'sourceFilename':source['filename'],
+                  'status':'미납','scheduledDate':None,'reservationKind':None,'autoPayConsent':None,
+                  'autoPayHoldReason':'정정된 청구서 · 새 납부 승인 필요',
+                  'corrections':[*old.get('corrections',[]),history],
+                  'attempts':[*old.get('attempts',[]),{'date':data['clockDate'],'status':'청구서 정정',
+                              'sourceId':source['sourceId'],'cancelledReservation':old['status']=='예약 중'}]}
+    receipt={'sourceId':source['sourceId'],'filename':source['filename'],'sourceKind':source['kind'],
+             'count':0,'created':[],'duplicateIds':[],'duplicateCount':0,'correctedCount':1,'autoReserved':0,'at':at,
+             'rows':[{'id':invoice.id,'reference':invoice.reference,'created':False,'corrected':True,'sourceRow':1}]}
+    bank.s.add(Meta(key=key,body={**source,'owner':bank.owner,'receipt':receipt,'at':at,'by':bank.user.id}))
+    touch(bank)
+    return {'id':invoice.id,'revision':invoice.revision,'status':'미납','cancelledReservation':old['status']=='예약 중'}
+
+
 def route(bank,path,data):
+    if path=='bill-correction-preview':
+        return correction_preview(bank,data)
+    if path=='bill-correction-template':
+        invoice=correction_target(bank,data['id'])
+        connection=find(bank,invoice.body['connectionId'])
+        row={'billerId':connection['billerId'],'customerNumber':connection['customerNumber'],
+             'billingMonth':invoice.body['billingMonth'],'amount':invoice.amount,'dueDate':invoice.body['dueDate']}
+        return csv_template('온결-정정용-청구서.csv',[row],tuple(row))
     if path=='bill-source-read':
         row=bank.s.get(Meta,source_key(bank,data['sourceId']));require(row,'이 고객의 청구서 원본을 찾을 수 없습니다.',404)
         require(row.body['owner']==bank.owner,'이 고객의 청구서 원본이 아닙니다.',404)
         return row.body
     if path=='bill-csv-template':
         active=[c['id'] for c in registry(bank)['items'] if c['status']=='연결 중'];require(active,'먼저 가상 납부 기관을 연결해 주세요.')
-        rows=simulated_rows(bank,active,clock_date(bank).isoformat()[:7]);out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\r\n');writer.writerow(['기관코드','고객번호','청구월','금액','납기일','메모'])
-        for r in rows:writer.writerow([r[k] for k in ('billerId','customerNumber','billingMonth','amount','dueDate','memo')])
-        raw=out.getvalue().encode('utf-8-sig')
-        return {'filename':'온결-내연결-가상청구서.csv','content':base64.b64encode(raw).decode(),'sha256':hashlib.sha256(raw).hexdigest(),'notice':'내 가상 연결을 사용해 만든 편집용 예시입니다. 실제 기관의 고지서가 아닙니다.'}
+        rows=simulated_rows(bank,active,clock_date(bank).isoformat()[:7])
+        return csv_template('온결-내연결-가상청구서.csv',rows,('billerId','customerNumber','billingMonth','amount','dueDate','memo'))
     if path=='bill-csv-preview':
         raw,text=decode(data);rows=csv_rows(text);filename=data['filename'];kind='csv'
     else:
@@ -155,6 +263,8 @@ def route(bank,path,data):
 
 
 def confirm(bank,path,data):
+    if path=='bill-correction-confirm':
+        return confirm_correction(bank,data)
     source=data['source'];key=source_key(bank,source['sourceId']);existing_source=bank.s.get(Meta,key)
     if existing_source:
         receipt=existing_source.body['receipt']

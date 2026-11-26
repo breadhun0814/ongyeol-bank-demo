@@ -42,6 +42,12 @@ class BillCSV(Input):
     content:Annotated[str,Field(strict=True,min_length=1,max_length=87384)]
 
 
+class BillCorrection(BillCSV):
+    id:Identifier
+    revision:Version
+    reason:Reason
+
+
 class BillSource(Input):
     sourceId:Annotated[str,Field(strict=True,pattern=r'^[a-f0-9]{64}$')]
 
@@ -50,6 +56,7 @@ INPUTS={'bill-connections':Empty,'bill-connection-open-preview':ConnectionOpen,'
         'bill-connection-update-preview':ConnectionUpdate,'bill-connection-update-confirm':IdInput,
         'bill-connection-stop-preview':ConnectionStop,'bill-connection-stop-confirm':IdInput,
         'bill-sync-preview':BillSync,'bill-sync-confirm':IdInput,'bill-csv-preview':BillCSV,'bill-csv-confirm':IdInput,
-        'bill-csv-template':Empty,'bill-source-read':BillSource}
+        'bill-correction-preview':BillCorrection,'bill-correction-confirm':IdInput,
+        'bill-correction-template':IdInput,'bill-csv-template':Empty,'bill-source-read':BillSource}
 CONFIRMS={key:key.replace('-confirm','-preview') for key in INPUTS if key.endswith('-confirm')}
-READ_ONLY={'bill-connections','bill-csv-template','bill-source-read'}
+READ_ONLY={'bill-connections','bill-correction-template','bill-csv-template','bill-source-read'}

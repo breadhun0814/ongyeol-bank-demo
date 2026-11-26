@@ -4,6 +4,28 @@ from test_checking import opened,move,approve
 from test_bill_connections import connect,synchronize,csv_payload
 
 
+def test_chat_correction_history_uses_owned_current_and_prior_sources(ai_bank):
+    token=login(ai_bank)
+    other=login(ai_bank,'personal','personal-2')
+    connect(ai_bank,token)
+    original,raw=csv_payload(ai_bank,token)
+    prior=approve(ai_bank,token,'bill-csv',original)
+    bill,=ok(ai_bank,token,'bill-list')['bills']
+    request='우리 집 전기 청구서 정정 이력 보여 줘'
+    assert '정정 기록이 없습니다' in ask(ai_bank,token,request)['text']
+    changed,_=csv_payload(ai_bank,token,raw=raw.replace(b'45,000',b'46,000'))
+    approve(ai_bank,token,'bill-correction',{**changed,'id':bill['id'],'revision':bill['revision'],'reason':'검토한 정정'})
+    current,=ok(ai_bank,token,'bill-list')['bills']
+    reply=ask(ai_bank,token,request)
+    assert reply['ai']['mode']=='rules'
+    assert '현재 금액 46,000원' in reply['text'] and '직전 금액 45,000원' in reply['text']
+    assert reply['billSourceId']==current['sourceId'] and reply['previousBillSourceId']==prior['sourceId']
+    plain=ok(ai_bank,token,'chat',{'text':request})
+    assert plain['previousBillSourceId']==reply['previousBillSourceId']
+    foreign=ask(ai_bank,other,request)
+    assert not foreign.get('billSourceId') and not foreign.get('previousBillSourceId')
+
+
 def test_graph_sync_approval_once_original_source_fact_and_stopping_auto_consent(ai_bank):
     token=login(ai_bank);c=connect(ai_bank,token,automatic=True)
     pending=ask(ai_bank,token,'우리 집 전기 이번 달 고지서 불러와줘')

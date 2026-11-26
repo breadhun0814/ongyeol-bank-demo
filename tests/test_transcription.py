@@ -1,7 +1,10 @@
 import base64
 import io
+import subprocess
 import time
 import wave
+
+import pytest
 
 from test_api import bank, login, ok, post
 
@@ -45,6 +48,34 @@ def test_local_audio_is_owned_and_failure_can_be_retried(bank):
     assert post(bank, token, "stt-retry", {"id": job["id"]}).status_code == 409
     state = ok(bank, token, "state")
     assert state["balance"] == 3850000 and state["tickets"] == []
+
+
+@pytest.mark.parametrize(("python_starts", "message"), [
+    (False, "전사용 Python을 시작하지 못했습니다."),
+    (True, "로컬 전사 엔진이 파일을 처리하지 못했습니다."),
+])
+def test_transcription_distinguishes_unusable_python_and_worker_failure(bank, tmp_path, monkeypatch, python_starts, message):
+    worker = bank.app.state.transcription
+    executable = tmp_path / "python.exe"
+    executable.touch()
+    (tmp_path / "model.bin").touch()
+    worker.python = str(executable)
+    worker.model = tmp_path
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if args[-1] == "--version" and python_starts:
+            return subprocess.CompletedProcess(args, 0, stdout=b"Python 3.13")
+        raise subprocess.CalledProcessError(1, args, stderr=b"test diagnostic")
+
+    monkeypatch.setattr("backend.transcription.subprocess.run", run)
+    token = login(bank)
+    job = ok(bank, token, "stt-create", {"filename": "오류 안내.wav", "content": pcm_wav()})
+    failure = wait_for_status(bank, token, job["id"], "실패")
+    assert failure["error"].startswith(message)
+    assert "test diagnostic" not in failure["error"] and str(executable) not in failure["error"]
+    assert len(calls) == 2 and calls[-1] == [str(executable), "--version"]
 
 
 def test_shared_voice_is_a_snapshot_and_current_assignment_controls_audio(bank):

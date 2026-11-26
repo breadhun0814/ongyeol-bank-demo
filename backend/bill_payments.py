@@ -74,6 +74,14 @@ def pay(bank, row, on_date, automatic=False):
                "paidDate":on_date.isoformat(), "at":stamp(), "automatic":automatic, "status":"납부 완료",
                "notice":"가상 납부 확인증 · 외부 기관의 수납 확인이 아닙니다."}
     receipt.update({k:body.get(k) for k in ('origin','sourceId','sourceFilename','sourceRow','sourceLineStart','sourceLineEnd','connectionId','billerId','billingMonth','customerNumberMasked','memo','reservationKind','autoPayConsent')})
+    corrections = body.get("corrections", [])
+    if corrections:
+        latest = corrections[-1]
+        receipt["correctionSummary"] = {
+            "count": len(corrections), "previousAmount": latest["amount"],
+            "previousDueDate": latest["dueDate"], "previousSourceId": latest["sourceId"],
+            "appliedDueDate": body["dueDate"],
+        }
     entry = cash_entry(bank, body["accountId"], row.amount, "debit", "bill", body["name"], group,
                        billId=row.id, reference=row.reference, mockDate=on_date.isoformat(), receipt=receipt)
     row.body = {**body, "status":"납부 완료", "receipt":receipt, "entryId":entry.id,

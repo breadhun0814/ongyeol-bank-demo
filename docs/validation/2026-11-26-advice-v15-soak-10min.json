@@ -1,0 +1,533 @@
+{
+  "startedAt": "2026-11-26T09:44:07.371Z",
+  "requestedMinutes": 10,
+  "intervalMs": 1000,
+  "scope": "same Windows PC; synthetic isolated runtime; rules fallback; not production load or model accuracy",
+  "sourceFingerprint": {
+    "fileCount": 215,
+    "sha256": "703020ed918af3ae41e0c49529b837fbd8387109ac3795b6db48d4cab34d60b0"
+  },
+  "status": "passed",
+  "requests": 3879,
+  "expectedRejections": 20,
+  "iterations": 587,
+  "restarts": [
+    {
+      "label": "quarter restart",
+      "elapsedMs": 3196,
+      "at": "2026-11-26T09:46:44.462Z"
+    },
+    {
+      "label": "offline backup and relocation",
+      "elapsedMs": 4954,
+      "at": "2026-11-26T09:49:16.468Z"
+    },
+    {
+      "label": "restored runtime restart",
+      "elapsedMs": 3474,
+      "at": "2026-11-26T09:51:45.196Z"
+    }
+  ],
+  "checks": {
+    "duplicateTransfers": 59,
+    "staleApprovals": 6,
+    "cardRoundtrips": 20,
+    "corporateBatches": 12,
+    "projectionClockMatches": 3,
+    "otherCustomerChecks": 587,
+    "pastAdviceRejections": 12,
+    "selectedAccountTransfers": 6,
+    "goalRoundtrips": 6,
+    "billSourceReplays": 6,
+    "accountProjectionMatches": 3,
+    "retailDiscountRoundtrips": 8,
+    "retailMemoTransfers": 8
+  },
+  "snapshots": [
+    {
+      "at": "2026-11-26T09:45:11.680Z",
+      "iterations": 61,
+      "requests": 466,
+      "expectedRejections": 3
+    },
+    {
+      "at": "2026-11-26T09:46:12.141Z",
+      "iterations": 121,
+      "requests": 864,
+      "expectedRejections": 6
+    },
+    {
+      "at": "2026-11-26T09:47:12.731Z",
+      "iterations": 179,
+      "requests": 1225,
+      "expectedRejections": 7
+    },
+    {
+      "at": "2026-11-26T09:48:13.025Z",
+      "iterations": 239,
+      "requests": 1623,
+      "expectedRejections": 10
+    },
+    {
+      "at": "2026-11-26T09:49:16.472Z",
+      "iterations": 297,
+      "requests": 1980,
+      "expectedRejections": 10
+    },
+    {
+      "at": "2026-11-26T09:50:16.991Z",
+      "iterations": 358,
+      "requests": 2395,
+      "expectedRejections": 13
+    },
+    {
+      "at": "2026-11-26T09:51:17.428Z",
+      "iterations": 418,
+      "requests": 2793,
+      "expectedRejections": 16
+    },
+    {
+      "at": "2026-11-26T09:52:17.514Z",
+      "iterations": 475,
+      "requests": 3161,
+      "expectedRejections": 17
+    },
+    {
+      "at": "2026-11-26T09:53:17.966Z",
+      "iterations": 535,
+      "requests": 3559,
+      "expectedRejections": 20
+    }
+  ],
+  "adviceVariant": "mixed-past-current",
+  "everyday": true,
+  "retail": true,
+  "updatedAt": "2026-11-26T09:54:11.439Z",
+  "activeTestElapsedMs": 600434,
+  "latency": {
+    "login": {
+      "count": 5,
+      "p50Ms": 7.17,
+      "p95Ms": 53.8,
+      "p99Ms": 53.8,
+      "maxMs": 53.8
+    },
+    "state": {
+      "count": 1969,
+      "p50Ms": 33.29,
+      "p95Ms": 80.76,
+      "p99Ms": 98.19,
+      "maxMs": 182.62
+    },
+    "recurring-preview": {
+      "count": 1,
+      "p50Ms": 11.46,
+      "p95Ms": 11.46,
+      "p99Ms": 11.46,
+      "maxMs": 11.46
+    },
+    "recurring-confirm": {
+      "count": 1,
+      "p50Ms": 11.62,
+      "p95Ms": 11.62,
+      "p99Ms": 11.62,
+      "maxMs": 11.62
+    },
+    "savings-open-preview": {
+      "count": 2,
+      "p50Ms": 7.92,
+      "p95Ms": 8.85,
+      "p99Ms": 8.85,
+      "maxMs": 8.85
+    },
+    "savings-open-confirm": {
+      "count": 2,
+      "p50Ms": 8.99,
+      "p95Ms": 14.83,
+      "p99Ms": 14.83,
+      "maxMs": 14.83
+    },
+    "card-product-preview": {
+      "count": 1,
+      "p50Ms": 6.69,
+      "p95Ms": 6.69,
+      "p99Ms": 6.69,
+      "maxMs": 6.69
+    },
+    "card-product-confirm": {
+      "count": 1,
+      "p50Ms": 11.35,
+      "p95Ms": 11.35,
+      "p99Ms": 11.35,
+      "maxMs": 11.35
+    },
+    "transfer-limit-preview": {
+      "count": 1,
+      "p50Ms": 8.45,
+      "p95Ms": 8.45,
+      "p99Ms": 8.45,
+      "maxMs": 8.45
+    },
+    "transfer-limit-confirm": {
+      "count": 1,
+      "p50Ms": 8.73,
+      "p95Ms": 8.73,
+      "p99Ms": 8.73,
+      "maxMs": 8.73
+    },
+    "payee-create": {
+      "count": 1,
+      "p50Ms": 7.41,
+      "p95Ms": 7.41,
+      "p99Ms": 7.41,
+      "maxMs": 7.41
+    },
+    "product-favorite": {
+      "count": 1,
+      "p50Ms": 14.93,
+      "p95Ms": 14.93,
+      "p99Ms": 14.93,
+      "maxMs": 14.93
+    },
+    "checking-open-preview": {
+      "count": 1,
+      "p50Ms": 7.65,
+      "p95Ms": 7.65,
+      "p99Ms": 7.65,
+      "maxMs": 7.65
+    },
+    "checking-open-confirm": {
+      "count": 2,
+      "p50Ms": 2.97,
+      "p95Ms": 9.77,
+      "p99Ms": 9.77,
+      "maxMs": 9.77
+    },
+    "own-move-preview": {
+      "count": 1,
+      "p50Ms": 8.48,
+      "p95Ms": 8.48,
+      "p99Ms": 8.48,
+      "maxMs": 8.48
+    },
+    "own-move-confirm": {
+      "count": 2,
+      "p50Ms": 3.17,
+      "p95Ms": 10.43,
+      "p99Ms": 10.43,
+      "maxMs": 10.43
+    },
+    "alert-create": {
+      "count": 1,
+      "p50Ms": 8.22,
+      "p95Ms": 8.22,
+      "p99Ms": 8.22,
+      "maxMs": 8.22
+    },
+    "goal-open-preview": {
+      "count": 1,
+      "p50Ms": 8.47,
+      "p95Ms": 8.47,
+      "p99Ms": 8.47,
+      "maxMs": 8.47
+    },
+    "goal-open-confirm": {
+      "count": 2,
+      "p50Ms": 2.69,
+      "p95Ms": 8.41,
+      "p99Ms": 8.41,
+      "maxMs": 8.41
+    },
+    "bill-connection-open-preview": {
+      "count": 1,
+      "p50Ms": 11.29,
+      "p95Ms": 11.29,
+      "p99Ms": 11.29,
+      "maxMs": 11.29
+    },
+    "bill-connection-open-confirm": {
+      "count": 2,
+      "p50Ms": 2.52,
+      "p95Ms": 8.26,
+      "p99Ms": 8.26,
+      "maxMs": 8.26
+    },
+    "bill-sync-preview": {
+      "count": 7,
+      "p50Ms": 6.98,
+      "p95Ms": 19.6,
+      "p99Ms": 19.6,
+      "maxMs": 19.6
+    },
+    "bill-sync-confirm": {
+      "count": 14,
+      "p50Ms": 3.32,
+      "p95Ms": 9.95,
+      "p99Ms": 9.95,
+      "maxMs": 9.95
+    },
+    "bill-list": {
+      "count": 2,
+      "p50Ms": 4.83,
+      "p95Ms": 7.23,
+      "p99Ms": 7.23,
+      "maxMs": 7.23
+    },
+    "bill-source-read": {
+      "count": 10,
+      "p50Ms": 2.73,
+      "p95Ms": 15.36,
+      "p99Ms": 15.36,
+      "maxMs": 15.36
+    },
+    "alert-list": {
+      "count": 16,
+      "p50Ms": 3.54,
+      "p95Ms": 8.5,
+      "p99Ms": 8.5,
+      "maxMs": 8.5
+    },
+    "ai-chat": {
+      "count": 1,
+      "p50Ms": 86.16,
+      "p95Ms": 86.16,
+      "p99Ms": 86.16,
+      "maxMs": 86.16
+    },
+    "ledger-search": {
+      "count": 587,
+      "p50Ms": 49.29,
+      "p95Ms": 95.8,
+      "p99Ms": 100.62,
+      "maxMs": 156.96
+    },
+    "financial-summary": {
+      "count": 596,
+      "p50Ms": 53.11,
+      "p95Ms": 99.54,
+      "p99Ms": 104.67,
+      "maxMs": 189.35
+    },
+    "transfer-preview": {
+      "count": 93,
+      "p50Ms": 10.19,
+      "p95Ms": 14.2,
+      "p99Ms": 15.34,
+      "maxMs": 15.34
+    },
+    "transfer-confirm": {
+      "count": 150,
+      "p50Ms": 12.51,
+      "p95Ms": 26.85,
+      "p99Ms": 29.2,
+      "maxMs": 30.78
+    },
+    "card-payment-preview": {
+      "count": 28,
+      "p50Ms": 12.85,
+      "p95Ms": 19.05,
+      "p99Ms": 21.08,
+      "maxMs": 21.08
+    },
+    "card-payment-confirm": {
+      "count": 28,
+      "p50Ms": 22.81,
+      "p95Ms": 30.14,
+      "p99Ms": 32.24,
+      "maxMs": 32.24
+    },
+    "card-cancel-preview": {
+      "count": 28,
+      "p50Ms": 6.95,
+      "p95Ms": 8.56,
+      "p99Ms": 9.81,
+      "maxMs": 9.81
+    },
+    "card-cancel-confirm": {
+      "count": 56,
+      "p50Ms": 23.19,
+      "p95Ms": 37.97,
+      "p99Ms": 53.52,
+      "maxMs": 53.52
+    },
+    "product-calculate": {
+      "count": 8,
+      "p50Ms": 5.43,
+      "p95Ms": 8.68,
+      "p99Ms": 8.68,
+      "maxMs": 8.68
+    },
+    "savings-account-detail": {
+      "count": 8,
+      "p50Ms": 4.25,
+      "p95Ms": 5.54,
+      "p99Ms": 5.54,
+      "maxMs": 5.54
+    },
+    "product-catalog": {
+      "count": 8,
+      "p50Ms": 9.96,
+      "p95Ms": 10.68,
+      "p99Ms": 10.68,
+      "maxMs": 10.68
+    },
+    "receipt": {
+      "count": 8,
+      "p50Ms": 3.08,
+      "p95Ms": 4.4,
+      "p99Ms": 4.4,
+      "maxMs": 4.4
+    },
+    "account-overview": {
+      "count": 8,
+      "p50Ms": 4.56,
+      "p95Ms": 4.88,
+      "p99Ms": 4.88,
+      "maxMs": 4.88
+    },
+    "invoice-preview": {
+      "count": 24,
+      "p50Ms": 6.45,
+      "p95Ms": 8.27,
+      "p99Ms": 8.88,
+      "maxMs": 8.88
+    },
+    "invoice-confirm": {
+      "count": 24,
+      "p50Ms": 7.35,
+      "p95Ms": 9.21,
+      "p99Ms": 10.26,
+      "maxMs": 10.26
+    },
+    "advice-analyze": {
+      "count": 24,
+      "p50Ms": 2.49,
+      "p95Ms": 6.39,
+      "p99Ms": 14.38,
+      "maxMs": 14.38
+    },
+    "deposit-preview": {
+      "count": 12,
+      "p50Ms": 6.12,
+      "p95Ms": 8.62,
+      "p99Ms": 8.62,
+      "maxMs": 8.62
+    },
+    "deposit-confirm": {
+      "count": 12,
+      "p50Ms": 7.38,
+      "p95Ms": 9.19,
+      "p99Ms": 9.19,
+      "maxMs": 9.19
+    },
+    "advice-match-preview": {
+      "count": 12,
+      "p50Ms": 7.12,
+      "p95Ms": 9.33,
+      "p99Ms": 9.33,
+      "maxMs": 9.33
+    },
+    "batch-match-confirm": {
+      "count": 24,
+      "p50Ms": 13.04,
+      "p95Ms": 28.32,
+      "p99Ms": 28.91,
+      "maxMs": 28.91
+    },
+    "checking-detail": {
+      "count": 18,
+      "p50Ms": 5.36,
+      "p95Ms": 6.86,
+      "p99Ms": 6.86,
+      "maxMs": 6.86
+    },
+    "goal-move-preview": {
+      "count": 12,
+      "p50Ms": 6.8,
+      "p95Ms": 8.33,
+      "p99Ms": 8.33,
+      "maxMs": 8.33
+    },
+    "goal-move-confirm": {
+      "count": 24,
+      "p50Ms": 3.52,
+      "p95Ms": 12.54,
+      "p99Ms": 15.38,
+      "maxMs": 15.38
+    },
+    "goal-detail": {
+      "count": 9,
+      "p50Ms": 3.57,
+      "p95Ms": 7.41,
+      "p99Ms": 7.41,
+      "maxMs": 7.41
+    },
+    "bill-connections": {
+      "count": 15,
+      "p50Ms": 4.41,
+      "p95Ms": 13.65,
+      "p99Ms": 13.65,
+      "maxMs": 13.65
+    },
+    "clock": {
+      "count": 3,
+      "p50Ms": 28.47,
+      "p95Ms": 34,
+      "p99Ms": 34,
+      "maxMs": 34
+    },
+    "checking-list": {
+      "count": 3,
+      "p50Ms": 4.41,
+      "p95Ms": 5.27,
+      "p99Ms": 5.27,
+      "maxMs": 5.27
+    },
+    "ai-list": {
+      "count": 3,
+      "p50Ms": 4.68,
+      "p95Ms": 4.92,
+      "p99Ms": 4.92,
+      "maxMs": 4.92
+    },
+    "ai-resume": {
+      "count": 3,
+      "p50Ms": 23.43,
+      "p95Ms": 26.83,
+      "p99Ms": 26.83,
+      "maxMs": 26.83
+    },
+    "ai-retry": {
+      "count": 1,
+      "p50Ms": 32.85,
+      "p95Ms": 32.85,
+      "p99Ms": 32.85,
+      "maxMs": 32.85
+    },
+    "bill-receipt": {
+      "count": 1,
+      "p50Ms": 3.26,
+      "p95Ms": 3.26,
+      "p99Ms": 3.26,
+      "maxMs": 3.26
+    }
+  },
+  "activeTestStartedAt": "2026-11-26T09:44:11.005Z",
+  "adviceParserVersion": "explicit-remittance-v1.5",
+  "runtimeRelocated": true,
+  "renewedApprovalAfterLongWait": true,
+  "everydayEvidence": {
+    "billPaidOnce": true,
+    "originalBytesPreserved": true,
+    "goalHeldBalance": 0,
+    "selectedAccountAlertScope": true,
+    "selectedAccountBalance": 954982,
+    "sourceId": "ff355ef313163e47d74681c1b27968271e22f18986aa22e32577c444ea86ceca"
+  },
+  "finishedSourceFingerprint": {
+    "fileCount": 215,
+    "sha256": "703020ed918af3ae41e0c49529b837fbd8387109ac3795b6db48d4cab34d60b0"
+  },
+  "passed": true,
+  "finishedAt": "2026-11-26T09:54:11.439Z"
+}

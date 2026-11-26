@@ -23,6 +23,24 @@ try{
  fs.writeFileSync(path.join(bin,'ollama.cmd'),'@echo off\r\necho %*>>"%BANK_LAUNCHER_LOG%"\r\nexit /b 7\r\n','ascii');
  const failed=run(['-DownloadModels'],{PATH:bin+';'+systemPath},1);assert(!failed.stdout.includes('"mode"'),'download failure must stop before starting the app');assert.deepEqual(fs.readFileSync(env.BANK_LAUNCHER_LOG,'utf8').trim().split(/\r?\n/),['pull qwen3:4b']);
  console.log('PASS: Windows 로컬 AI 실행기 · CLI 없는 기존 서비스 경로·명시한 경우만 모델 받기·사용자 로컬 모델 유지·cloud 이름 거절 (가짜 CLI, 실제 다운로드 없음)');
+ const demo=path.join(directory,'Start-Demo.ps1');
+ fs.copyFileSync(path.join(root,'Start-Demo.ps1'),demo);
+ const fakePython=path.join(bin,'demo python.cmd'),pythonLog=path.join(directory,'python.txt');
+ fs.writeFileSync(fakePython,'@echo off\r\necho %*>>"%BANK_PYTHON_LOG%"\r\nexit /b 0\r\n','ascii');
+ const runDemo=python=>spawnSync(shell,['-NoProfile','-ExecutionPolicy','Bypass','-File',demo],
+   {env:{...env,BANK_PYTHON:python,BANK_PYTHON_LOG:pythonLog},encoding:'utf8',windowsHide:true,timeout:20000});
+ const missing=runDemo(path.join(directory,'missing-python.exe'));
+ assert.equal(missing.status,1,missing.stdout+missing.stderr);
+ assert.match(missing.stderr,/BANK_PYTHON/);
+ assert(!fs.existsSync(pythonLog));
+ const selected=runDemo(fakePython);
+ assert.equal(selected.status,0,selected.stdout+selected.stderr);
+ const calls=fs.readFileSync(pythonLog,'utf8').trim().split(/\r?\n/);
+ assert.equal(calls.length,3);
+ assert.match(calls[0],/^-c /);
+ assert.match(calls[1],/^-m pip install /);
+ assert.equal(calls[2],'-m backend');
+ console.log('PASS: 데모 실행기의 별도 Python 경로·존재하지 않는 경로 거절');
 }finally{
  assert.equal(path.dirname(path.resolve(directory)),path.resolve(os.tmpdir()));assert(path.basename(directory).startsWith('ongyeol-launcher-'));
  fs.rmSync(directory,{recursive:true,force:true,maxRetries:10,retryDelay:100});

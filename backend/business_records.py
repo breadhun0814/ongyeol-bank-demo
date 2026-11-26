@@ -73,14 +73,28 @@ def advice_candidates(text):
     return [{"invoiceId": row["invoiceId"], "amount": row["amount"]} for row in result["suggestions"]] if result["canApply"] else []
 
 
+def plain_mail_parts(message):
+    if message.is_attachment():
+        return
+    if message.get_content_maintype() == "multipart" and message.get_content_subtype() != "related":
+        for child in message.iter_parts():
+            yield from plain_mail_parts(child)
+        return
+    part = message.get_body(preferencelist=("plain",))
+    if part is not None and part.get_content_type() == "text/plain":
+        yield part
+
+
 def advice_mail_body(encoded):
     try:
         payload = base64.b64decode(encoded, validate=True)
         require(0 < len(payload) <= 24576 and b"\0" not in payload, "24KB 이하의 EML 파일을 선택해 주세요.")
         message = BytesParser(policy=policy.default).parsebytes(payload)
         require(message.keys() and not message.defects, "정상적인 EML 파일을 선택해 주세요.")
-        part = message.get_body(preferencelist=("plain",))
-        require(part is not None and part.get_content_type() == "text/plain", "일반 텍스트 본문이 있는 EML 파일을 선택해 주세요.")
+        parts = list(plain_mail_parts(message))
+        require(parts, "일반 텍스트 본문이 있는 EML 파일을 선택해 주세요.")
+        require(len(parts) == 1, "일반 텍스트 본문이 여러 개입니다. 적용할 원문을 직접 복사해 주세요.")
+        part = parts[0]
         body = part.get_content().strip()
         require(not part.defects, "정상적인 EML 파일을 선택해 주세요.")
     except (ValueError, LookupError, MessageError, RecursionError):

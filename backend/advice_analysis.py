@@ -6,7 +6,7 @@ import unicodedata
 
 from .business_records import ADVICE_REFERENCE
 
-VERSION = "explicit-remittance-v1.1"
+VERSION = "explicit-remittance-v1.6"
 NUMBER = r"(?:[1-9][0-9]{0,8}|[1-9][0-9]{0,2}(?:,[0-9]{3}){1,2})"
 WON = re.compile(rf"(?<![0-9A-Za-z,.+/\-\u2212])(?P<amount>{NUMBER})[ \t]*원")
 LABELLED = re.compile(rf"(?<![가-힣A-Za-z])(?:이번[ \t]*)?(?:배분[ \t]*(?:금액|액)?|정산액)[ \t]*(?:[:=]|은|는)?[ \t]*(?P<amount>{NUMBER})[ \t]*원")
@@ -15,6 +15,12 @@ GUARD = re.compile(r"취소|제외|빼고|말고|않|가정|예시|견적|잠정
 UNSUPPORTED_UNIT = re.compile(r"[0-9][ \t]*[만억천백][ \t]*(?:[0-9]|원)")
 NON_ALLOCATION = re.compile(r"미배분|미수|미납|청구(?:액|금액)|원금|잔액|세액|부가세|세금|할인|수수료|이전|기존|과거|예전|참고|누적|지난|이미|기[ \t]*배분")
 PAST_LABEL = re.compile(r"(?:미|이전|기존|과거|예전|누적|지난|이미|기)[ \t:：=·()\[\]-]*$")
+TABLE_INVOICE_HEADERS = {"청구서번호", "청구번호", "청구서", "invoiceid", "invoiceno", "invoice"}
+TABLE_TOTAL_LABELS = {"합계", "배분합계", "총배분액"}
+TABLE_AMOUNT_HEADERS = {"배분액", "배분금액", "배분금액원", "배분액원", "정산액", "정산액원",
+                        "이번입금배분액", "이번입금배분액원", "이번배분액", "이번배분액원",
+                        "이번배분금액", "이번배분금액원", "이번정산액", "이번정산액원",
+                        "allocatedkrw", "allocationkrw", "amountkrw"}
 
 
 def source_key(text):
@@ -33,6 +39,14 @@ def _money(match, text, offset=0):
     return value if 0 < value <= 100000000 else None
 
 
+def _trim_markdown_cells(cells, delimiter):
+    if delimiter != "|" or not cells:
+        return cells
+    start = int(not cells[0].strip())
+    end = len(cells) - int(not cells[-1].strip())
+    return cells[start:end]
+
+
 def analyze(text):
     source = text.strip()
     lines = []
@@ -42,7 +56,7 @@ def analyze(text):
         lines.append({"text": body, "start": offset, "end": offset+len(body), "line": index})
         offset += len(line)
     result = {"sourceSHA256": source_key(source), "parserVersion": VERSION, "offsetUnit": "unicode-codepoint",
-              "requiresReview": True, "sourceText": source, "suggestions": [], "warnings": [], "canApply": False}
+              "requiresReview": True, "sourceText": source, "suggestions": [], "tableTotals": [], "warnings": [], "canApply": False}
 
     def span(first, last=None):
         last = last or first
@@ -64,32 +78,36 @@ def analyze(text):
     table = None
     consumed = set()
     for index, line in enumerate(lines):
+        if index in consumed:
+            continue
         raw = line["text"]
         if not raw.strip():
             table = None
             continue
-        delimiter = next((token for token in ("\t", "|", ",", ";") if token in raw), None)
-        cells = None
-        if delimiter:
-            try:
-                cells = next(csv.reader([raw], delimiter=delimiter, strict=True))
-                if delimiter == "|" and cells and not cells[0].strip(): cells = cells[1:]
-                if delimiter == "|" and cells and not cells[-1].strip(): cells = cells[:-1]
-            except csv.Error:
-                cells = None
-        if cells:
-            headers = [_header(cell) for cell in cells]
-            invoice_columns = [i for i, value in enumerate(headers) if value in {"청구서번호", "청구번호", "청구서", "invoiceid", "invoiceno", "invoice"}]
-            amount_columns = [i for i, value in enumerate(headers) if value in {"배분액", "배분금액", "배분금액원", "배분액원", "정산액", "정산액원", "이번입금배분액", "allocatedkrw", "allocationkrw", "amountkrw"}]
-            if len(invoice_columns) == len(amount_columns) == 1 and invoice_columns[0] != amount_columns[0]:
-                table = {"delimiter": delimiter, "columns": len(cells), "invoice": invoice_columns[0], "amount": amount_columns[0], "header": line}
-                consumed.add(index)
+        header_options = []
+        for delimiter in ("\t", "|", ",", ";"):
+            if delimiter not in raw:
                 continue
-            if invoice_columns:
+            try:
+                cells = _trim_markdown_cells(next(csv.reader([raw], delimiter=delimiter, strict=True)), delimiter)
+            except csv.Error:
+                continue
+            headers = [_header(cell) for cell in cells]
+            invoice_columns = [i for i, value in enumerate(headers) if value in TABLE_INVOICE_HEADERS]
+            if not invoice_columns or len(cells) < 2:
+                continue
+            amount_columns = [i for i, value in enumerate(headers) if value in TABLE_AMOUNT_HEADERS]
+            header_options.append((delimiter, len(cells), invoice_columns, amount_columns))
+        if header_options:
+            delimiter, columns, invoice_columns, amount_columns = header_options[0]
+            if len(header_options) == len(invoice_columns) == len(amount_columns) == 1:
+                table = {"delimiter": delimiter, "columns": columns, "invoice": invoice_columns[0], "amount": amount_columns[0],
+                         "header": line, "subtotal": 0, "closed": False}
+            else:
                 table = {"delimiter": delimiter, "blocked": True}
                 warn("unsupported-table-columns", "표에 청구서 번호와 명시된 배분액 열이 각각 하나씩 있어야 합니다.", line)
-                consumed.add(index)
-                continue
+            consumed.add(index)
+            continue
         if table and all(char in " |:-\t" for char in raw):
             consumed.add(index)
             continue
@@ -100,25 +118,42 @@ def analyze(text):
                     continue
                 table = None
                 continue
+            physical_lines = (source[lines[i]["start"]:lines[i+1]["start"] if i+1 < len(lines) else len(source)]
+                              for i in range(index,len(lines)))
+            reader = csv.reader(physical_lines, delimiter=table["delimiter"], strict=True)
+            malformed = False
             try:
-                cells = next(csv.reader([raw], delimiter=table["delimiter"], strict=True))
-                if table["delimiter"] == "|" and cells and not cells[0].strip(): cells = cells[1:]
-                if table["delimiter"] == "|" and cells and not cells[-1].strip(): cells = cells[:-1]
+                cells = _trim_markdown_cells(next(reader), table["delimiter"])
             except csv.Error:
                 cells = []
-            references = list(ADVICE_REFERENCE.finditer(raw))
-            if len(cells) == table["columns"] and len(references) == 1:
+                malformed = True
+            last_index = index + max(1, reader.line_num) - 1
+            last = lines[last_index]
+            if last_index > index:
+                consumed.update(range(index,last_index+1))
+            references = list(ADVICE_REFERENCE.finditer(source[line["start"]:last["end"]]))
+            if len(cells) == table["columns"] and not table["closed"]:
                 identifier = cells[table["invoice"]].strip()
                 ref = ADVICE_REFERENCE.fullmatch(identifier)
                 money = CELL.fullmatch(cells[table["amount"]])
                 amount = int(money["amount"].replace(",", "")) if money else 0
-                if ref and 0 < amount <= 100000000:
-                    add(identifier, amount, line, method="allocation-column", header=table["header"])
+                if not references and _header(identifier) in TABLE_TOTAL_LABELS:
+                    if not amount or amount != table["subtotal"]:
+                        warn("table-total-mismatch", "표의 이번 배분액 합계가 항목의 합과 일치하는지 확인해 주세요.", line)
+                    else:
+                        result["tableTotals"].append({"amount": amount, "source": span(line, last)})
+                    table["closed"] = True
                     consumed.add(index)
                     continue
-            if references:
+                if len(references) == 1 and ref and 0 < amount <= 100000000:
+                    add(identifier, amount, line, last, method="allocation-column", header=table["header"])
+                    table["subtotal"] += amount
+                    consumed.add(index)
+                    continue
+            if references or malformed or table["delimiter"] in raw:
                 warn("unsupported-table-row", "배분액 열 또는 표의 항목 수를 확인해 주세요.", line)
                 consumed.add(index)
+                continue
             table = None
 
     for index, line in enumerate(lines):
@@ -155,6 +190,8 @@ def analyze(text):
     if not 2 <= len(identifiers) <= 10:
         warn("candidate-count", "명시적으로 대응하는 배분 후보 2~10건을 확인해 주세요.")
     result["canApply"] = not result["warnings"]
+    if not result["canApply"]:
+        result["tableTotals"] = []
     result["suggestions"] = result["suggestions"][:10]
     return result
 
@@ -169,5 +206,8 @@ def bind_review(text, selected, expected_sha):
     keys = [(row["invoiceId"], row["amount"]) for row in selected]
     if len(keys) != len(set(keys)) or any(key not in allowed for key in keys):
         raise ValueError("검토한 배분액이 원문의 명시된 후보와 다릅니다. 수정한 항목은 직접 검토로 입력해 주세요.")
-    return {"parserVersion": VERSION, "sourceSHA256": result["sourceSHA256"], "offsetUnit": result["offsetUnit"],
-            "selected": [allowed[key] for key in keys], "notSelected": [value for key, value in allowed.items() if key not in keys]}
+    review = {"parserVersion": VERSION, "sourceSHA256": result["sourceSHA256"], "offsetUnit": result["offsetUnit"],
+              "selected": [allowed[key] for key in keys], "notSelected": [value for key, value in allowed.items() if key not in keys]}
+    if result["tableTotals"]:
+        review["tableTotals"] = result["tableTotals"]
+    return review

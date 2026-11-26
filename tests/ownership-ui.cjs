@@ -100,6 +100,9 @@ async function main() {
     await correction.waitFor();
     await correction.getByText('이전 답변',{exact:true}).click();
     assert.match(await correction.innerText(),/받는 분의 수취 확인을 증명하지 않습니다/);
+    const previousEvidence=correction.getByText('이전 답변의 원문 근거',{exact:true});
+    await previousEvidence.click();
+    assert.match(await previousEvidence.locator('..').innerText(),/근거 ID TRANSFER-04-v2/);
     await correction.getByText('조회 범위·근거 보기',{exact:true}).click();
     assert.match(await correction.innerText(),/TRANSFER-04-v2 · 개정 사유 가상 문구 개정/);
     await role('admin','시연 데이터 관리');
