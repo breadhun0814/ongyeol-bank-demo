@@ -36,6 +36,10 @@
 node scripts/check-soak.cjs --minutes 180 --interval-ms 2000 --mixed-advice --retail --everyday --output test-results/other-pc-soak-new.json
 ```
 
+## 게시 전 Git 추출 검증
+
+코드/인수인계 커밋 `cf9fd9258ca6087116748652f65cbf545aac59cd`의 새 Git 작업 폴더에서 **1,429파일 바이트/입력 지문 일치**와 원본 화면 Chrome 3묶음을 확인했다. [실제 영수증](validation/2026-11-26-git-checkout.json)을 따른다. 전달 마무리 커밋은 이 영수증·문서만 추가하며 동작 입력은 같다. 새 의존성/다른 물리 PC 설치나 중단한 180분 완료로 표현하지 않는다.
+
 ## GitHub에 넣지 않은 것과 데이터 이전
 
 실행 SQLite 원장, 세션·대화·첨부·음성, AI 체크포인트/Qdrant·모델 가중치, `.venv`·`node_modules`·`dist`·비밀 설정·런타임 ZIP은 제외했다. 검증 자료는 임시 합성 DB에서 생성했다. 보호 원본은 내용 조회 없이 184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`를 보존했다.

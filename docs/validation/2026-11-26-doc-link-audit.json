@@ -1,7 +1,7 @@
 {
   "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
   "documents": 27,
-  "links": 254,
+  "links": 257,
   "missing": [],
   "passed": true,
   "sourceFingerprint": {

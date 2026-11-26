@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-11-26T04:41:04.595Z",
+  "checkedCommit": "cf9fd9258ca6087116748652f65cbf545aac59cd",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846"
+  },
+  "scope": "same Windows PC; fresh detached Git checkout; raw HTML with no dist; existing Python/Node packages/Chrome reused; isolated synthetic runtime; not a new installation or another physical PC",
+  "checks": [
+    {
+      "id": "alerts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 5570,
+      "log": "github-bank-checkout-alerts.log"
+    },
+    {
+      "id": "bills",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 6143,
+      "log": "github-bank-checkout-bills.log"
+    },
+    {
+      "id": "funding",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 7699,
+      "log": "github-bank-checkout-funding.log"
+    }
+  ],
+  "passed": true,
+  "identicalCommittedFiles": 1429,
+  "rawFilesServedExactly": true,
+  "privateSourcePathsRejected": true,
+  "finishedAt": "2026-11-26T04:41:27.231Z"
+}
