@@ -62,7 +62,7 @@ def main():
             extraction.append({**case, "rawModelPrediction": prediction, "pass": exact, "error": error, "elapsedMs": round((time.perf_counter() - started) * 1000, 2)})
             print('extraction',case["family"], exact, flush=True)
         report["extraction"] = {"exactCaseAccuracy": sum(r["pass"] for r in extraction) / len(extraction), "count": len(extraction), "cases": extraction}
-        with TestClient(create_app(str(Path(temp) / "bank.sqlite"), ai_config=config, ai_cache_dir=Path(temp) / "workflow")) as client:
+        with TestClient(create_app(str(Path(temp) / "bank.sqlite"), ai_config=config, ai_cache_dir=Path(temp) / "workflow", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             token = login(client)
             run = ok(client, token, "ai-chat", {"text": "정민수에게 12,000원 보내줘", "requestId": "live-transfer-001"})
             assert run["status"] == "awaiting" and run["ai"]["mode"] == "local", run

@@ -49,7 +49,7 @@ def main():
         seed(engine)
         alembic(engine, "check")
         engine.dispose()
-        with TestClient(create_app(str(path), ai_config=AIConfig(mode="off"), ai_cache_dir=Path(directory)/"ai")) as client:
+        with TestClient(create_app(str(path), ai_config=AIConfig(mode="off"), ai_cache_dir=Path(directory)/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             state = ok(client, token, "state")
             assert state["balance"] == 123456 and state["accountVersion"] == 13 and state["day"] == 5
             assert state["clockDate"] and state["card"]["dailyLimit"] == 1000000

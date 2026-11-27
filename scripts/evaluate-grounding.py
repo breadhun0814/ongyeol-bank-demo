@@ -36,7 +36,7 @@ def main():
               "description": dataset["description"], "threshold": config.vector_threshold,
               "corpus": [{"id": d["id"], "hash": document_key(d)} for d in docs], "cases": []}
     with tempfile.TemporaryDirectory(prefix="ongyeol-grounding-") as directory:
-        with TestClient(create_app(str(Path(directory) / "bank.sqlite"), ai_config=config, ai_cache_dir=Path(directory) / "ai")) as client:
+        with TestClient(create_app(str(Path(directory) / "bank.sqlite"), ai_config=config, ai_cache_dir=Path(directory) / "ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             token = login(client)
             for case in dataset["cases"]:
                 started = time.perf_counter()

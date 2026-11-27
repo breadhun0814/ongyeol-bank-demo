@@ -28,7 +28,7 @@ function BankApp() {
       </label>
     </div></header>
     <div className="layout"><main id="main"></main><aside id="chat"></aside></div>
-    <footer className="site-footer"><strong>온결은행</strong><span>가상 계좌와 거래로 체험하는 금융 서비스</span><span>ONGYEOL BANK</span></footer>
+    <footer className="site-footer"><strong>온결은행</strong><a href="/portfolio">프로젝트 포트폴리오</a><button type="button" data-action="logout">세션 종료</button><span>ONGYEOL BANK</span></footer>
     <div id="chat-backdrop" hidden data-action="chat-close"></div>
     <div id="notice" role="status">{startupError && '앱을 불러올 수 없습니다. 새로고침해 주세요.'}</div>
     <nav id="nav" aria-label="은행 메뉴"></nav>

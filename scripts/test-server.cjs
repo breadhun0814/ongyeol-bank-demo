@@ -9,8 +9,8 @@ exports.startTestServer=async function(options={}) {
   const directory=mkdtempSync(path.join(tmpdir(),'ongyeol-smoke-'));
   const local=path.join(root,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
   const child=spawn(process.env.BANK_PYTHON || (existsSync(local)?local:'python'),
-    ['-m','uvicorn','backend.asgi:app','--host','127.0.0.1','--port','0'],
-    {cwd:root,env:{...process.env,BANK_DB:options.database || path.join(directory,'bank.sqlite'),BANK_AI_MODE:process.env.BANK_TEST_AI_MODE || 'off'},windowsHide:true,stdio:['ignore','pipe','pipe']});
+    ['-m','uvicorn','backend.asgi:app','--host','127.0.0.1','--port','0','--no-proxy-headers'],
+    {cwd:root,env:{...process.env,BANK_LOCAL_DEMO:'1',BANK_DB:options.database || path.join(directory,'bank.sqlite'),BANK_AI_MODE:process.env.BANK_TEST_AI_MODE || 'off'},windowsHide:true,stdio:['ignore','pipe','pipe']});
   let logs='';
   const exited=new Promise(resolve=>{child.once('exit',resolve);child.once('error',resolve);});
   let closed=false;

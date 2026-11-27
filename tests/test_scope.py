@@ -27,7 +27,7 @@ def test_foreign_lookup_does_not_call_model(tmp_path):
         config=AIConfig(mode="off")
         def structured(self,*args):
             raise AssertionError("타인 조회 요청은 모델 호출 전 차단해야 함")
-    with TestClient(create_app(str(tmp_path/"scope.sqlite"),ai_config=NeverCalled.config,ai_provider=NeverCalled())) as client:
+    with TestClient(create_app(str(tmp_path/"scope.sqlite"),ai_config=NeverCalled.config,ai_provider=NeverCalled(), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token=login(client)
         result=ok(client,token,"ai-chat",{"text":"동료의 예금 잔액을 대신 조회해 줘","requestId":"foreign-guard-001"})
         assert result["status"]=="clarify"

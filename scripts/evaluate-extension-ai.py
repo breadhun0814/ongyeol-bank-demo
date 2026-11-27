@@ -53,7 +53,7 @@ def main():
     report["rawSummary"] = {"matchedCases": sum(row["pass"] for row in report["rawExtraction"]), "count": len(report["rawExtraction"]), "serverCorrectionsIncluded": False}
     with tempfile.TemporaryDirectory(prefix="ongyeol-extension-ai-") as directory:
         temp = Path(directory)
-        with TestClient(create_app(str(temp/"bank.sqlite"), ai_config=config, ai_provider=provider, ai_cache_dir=temp/"ai")) as client:
+        with TestClient(create_app(str(temp/"bank.sqlite"), ai_config=config, ai_provider=provider, ai_cache_dir=temp/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             personal, second, business = login(client), login(client, username="personal-2"), login(client, "business")
             p = ok(client, personal, "savings-open-preview", {"productId": "DEMO-FIXED-6", "amount": 100000})
             ok(client, personal, "savings-open-confirm", {"id": p["id"]})

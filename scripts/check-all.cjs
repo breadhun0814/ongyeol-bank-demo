@@ -33,6 +33,7 @@ const checks=[
       ['chat-drafts','상담 작성문·은행 입력 유지·계정 분리','tests/chat-drafts-ui.cjs'],
       ['products','금융상품몰·비교·계산·계약·가입 상담','tests/products-ui.cjs'],
       ['card-products','카드 상품·할인·실제 출금·취소·상담','tests/card-products-ui.cjs'],
+      ['retail-services','내부 이체·카드 사용 제어·이의제기·보안 센터','tests/retail-services-ui.cjs'],
       ['account-services','계좌 상세·즉시 한도·수취인·메모·확인증','tests/account-services-ui.cjs'],
       ['financial-calendar','날짜별 예정 거래·전체 회차·키보드·확대 표시','tests/financial-calendar-ui.cjs'],
       ['account-connections','계좌 연결 업무·해지 전 확인·동시 변경', 'tests/account-connections-ui.cjs'],
@@ -53,6 +54,7 @@ const checks=[
       ['voice-evidence','검토한 공유 전사 상담 근거','tests/voice-evidence-ui.cjs'],['intent-review','후보 검토 양식·평가 사전검사','tests/intent-review-ui.cjs'],['content','최대 길이 콘텐츠·문자 표시','tests/content-ui.cjs'],['financial','금융 요약·계획 예측·복합 조회','tests/financial-ui.cjs']].map(([id,label,file])=>[id,label,node,[file]]),
   ...(process.argv.includes('--local-ai')?[['local-ai','실제 Ollama·임베딩·Qdrant 화면',node,['tests/local-ai-ui.cjs']],['local-ai-extensions','실제 로컬 AI의 새 계좌·기업·카드 범위',node,['tests/local-ai-extensions-ui.cjs']]]:[])
 ];
+if(process.argv.includes('--local-ai'))checks.push(['next-banking','추가 카드·내부 예약·환급·수취인 보호',node,['tests/next-banking-ui.cjs']]);
 if(process.argv.includes('--local-ai'))checks.push(['local-ai-restart','실제 로컬 AI 승인 프로세스 재시작',node,['scripts/check-ai-restart.cjs','--local-ai']]);
 if(process.argv.includes('--local-ai'))checks.push(['local-ai-runtime-backup','실제 로컬 AI 승인·근거의 새 경로 복원',node,['scripts/check-runtime-backup.cjs','--local-ai']]);
 if(process.argv.includes('--local-ai'))checks.push(['product-ai','실제 로컬 AI 상품 상담·비교·가입',node,['scripts/check-product-ai.cjs']]);

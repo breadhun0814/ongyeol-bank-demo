@@ -61,4 +61,4 @@ def chat(bank, text):
     lines += [d['date']+' · '+str(d['count'])+'건 · 출금 '+won(d['outgoingTotal'])+' / 만기 입금 '+won(d['incomeTotal']) for d in active[:10]]
     if len(active)>10:
         lines.append('나머지 날짜와 계좌별 내용은 예정 거래 달력에서 확인해 주세요.')
-    return {'text':'\n'.join(lines)+'\n'+result['notice'], 'everydayPage':'예정 거래 달력'}
+    return {'text':'\n'.join(lines)+'\n'+result['notice'], 'everydayPage':'예정 거래 달력', 'calendarMonth':result['month']}

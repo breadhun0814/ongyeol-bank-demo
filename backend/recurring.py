@@ -164,6 +164,13 @@ def advance(bank, day):
             continue
         from .checking import owned, view as account_view, PRIMARY
         source=row.body.get('sourceAccountId') or PRIMARY
+        if kind == 0 and row.body.get("internal"):
+            from .next_banking import run_schedule
+            entry, status = run_schedule(bank, row, {"amount": row.amount, "sourceAccountId": source,
+                "transferType": "scheduled", "mockDate": (base_date(bank)+timedelta(days=due_day)).isoformat()})
+            row.body = {**row.body, "status": status, **({"transferId": entry["id"]} if entry else {})}
+            schedules.remove(row)
+            continue
         params = {"recipient": row.body["recipient"], "amount": row.amount if kind == 0 else row.body["amount"], 'sourceAccountId':source,
                   'sourceAccount':account_view(bank,source,owner=row.owner),
                   'transferType':'scheduled','mockDate':(base_date(bank)+timedelta(days=due_day)).isoformat()}

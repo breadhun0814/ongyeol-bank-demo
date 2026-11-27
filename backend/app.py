@@ -1,23 +1,49 @@
 import hashlib
 import logging
+import re
 import time
 from contextlib import asynccontextmanager, ExitStack
+from ipaddress import ip_address
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import ValidationError
+from sqlalchemy import delete, select
 
 from .db import ROOT, make_engine, migrate, seed, transaction
 from .domain import ALLOWED, Banking, DomainError, require, stamp
 from .models import AuthSession, LoginEvent, User
-from .schemas import INPUTS, Login
+from .schemas import Empty, INPUTS, Login
 from .ai.workflow import LocalAssistant
 from .transcription import LocalTranscription
 from .policy_updates import activate_due
 from .runtime import runtime_lease
 
 
-def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None):
+LOCAL_DEMO_HOST = re.compile(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?", re.IGNORECASE)
+
+
+def session_reference(session):
+    return hashlib.sha256(("ongyeol-session:" + session.token_hash).encode()).hexdigest()
+
+
+def is_local_demo_request(request):
+    try:
+        if request.client is None or not ip_address(request.client.host).is_loopback:
+            return False
+    except ValueError:
+        return False
+    hosts = request.headers.getlist("host")
+    if len(hosts) != 1 or not LOCAL_DEMO_HOST.fullmatch(hosts[0]):
+        return False
+    if any(name == "forwarded" or name.startswith("x-forwarded-") for name in request.headers):
+        return False
+    origins = request.headers.getlist("origin")
+    expected_origin = f"{request.scope['scheme']}://{hosts[0].lower()}"
+    return not origins or origins == [expected_origin]
+
+
+def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None, *, local_demo=False):
     engine = make_engine(db_path)
 
     @asynccontextmanager
@@ -39,6 +65,12 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
     @app.middleware("http")
     async def limit_body(request, call_next):
         if request.url.path.startswith("/api/"):
+            if not local_demo or not is_local_demo_request(request):
+                return JSONResponse(
+                    {"error": "은행 시연 API는 이 컴퓨터의 로컬 데모에서만 사용할 수 있습니다."},
+                    status_code=403,
+                    headers={"Cache-Control": "no-store"},
+                )
             limit = {"/api/ticket": 4300000, "/api/stt-create": 2800000, "/api/attachment-replace": 1410000,
                      "/api/ticket-evidence-submit": 1410000, "/api/advice-mail": 33000,
                      "/api/bill-csv-preview":90000, "/api/bill-correction-preview":90000}.get(request.url.path, 16000)
@@ -105,10 +137,27 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
                     auth = session.get(AuthSession, hashlib.sha256(token.encode()).hexdigest()) if token else None
                     require(auth and auth.expires > time.time(), "시연 계정으로 로그인해 주세요.", 401)
                     user = session.get(User, auth.user_id)
-                    require(operation in ALLOWED[user.role], "이 역할에서 접근할 수 없는 업무입니다.", 403)
-                    data = schema.model_validate(body).model_dump()
-                    activate_due(session)
-                    result = Banking(session, user).dispatch(operation, data, request.headers.get("idempotency-key"))
+                    if operation in {"security-sessions", "security-revoke-session"}:
+                        sessions = session.scalars(select(AuthSession).where(
+                            AuthSession.user_id == user.id, AuthSession.expires > time.time()
+                        ).order_by(AuthSession.expires.desc()))
+                        if operation == "security-revoke-session":
+                            target = next((item for item in sessions if session_reference(item) == body["id"]), None)
+                            require(target, "현재 계정의 활성 세션을 찾을 수 없습니다.", 404)
+                            is_current = target.token_hash == auth.token_hash
+                            session.delete(target)
+                            result = {"current": is_current}
+                        else:
+                            result = {"sessions": [{"id": session_reference(item), "current": item.token_hash == auth.token_hash,
+                                                    "expiresAtMs": item.expires * 1000} for item in sessions]}
+                    elif operation == "security-revoke-all":
+                        revoked = session.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+                        result = {"revoked": revoked.rowcount}
+                    else:
+                        require(operation in ALLOWED[user.role], "이 역할에서 접근할 수 없는 업무입니다.", 403)
+                        data = schema.model_validate(body).model_dump()
+                        activate_due(session)
+                        result = Banking(session, user).dispatch(operation, data, request.headers.get("idempotency-key"))
             if operation in {"stt-create", "stt-retry"}:
                 app.state.transcription.schedule(result["id"], result["attempt"])
             return JSONResponse(result, headers={"Cache-Control": "no-store"})
@@ -123,6 +172,16 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
 
     for operation, schema in {"login": Login, **INPUTS}.items():
         app.add_api_route("/api/" + operation, typed_endpoint(operation, schema), methods=["POST"], name=operation)
+
+    @app.post("/api/logout")
+    def logout(request: Request, body: Empty):
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        require(scheme == "Bearer" and token, "시연 계정으로 로그인해 주세요.", 401)
+        with transaction(engine) as session:
+            auth = session.get(AuthSession, hashlib.sha256(token.encode()).hexdigest())
+            if auth:
+                session.delete(auth)
+        return JSONResponse({"loggedOut": True}, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/{operation}", include_in_schema=False)
     def unknown_api(operation: str):
@@ -144,10 +203,13 @@ def create_app(db_path=None, ai_config=None, ai_provider=None, ai_cache_dir=None
         built = ROOT / "dist" / "web.html"
         return FileResponse(built if built.exists() else ROOT / "index.html")
 
+    @app.get("/portfolio", include_in_schema=False)
+    def portfolio():
+        return FileResponse(ROOT / "portfolio.html")
+
     @app.get("/{filename:path}")
     def asset(filename: str):
-        import re
-        if filename in {"app.js", "style.css"}:
+        if filename in {"app.js", "style.css", "portfolio.css"}:
             return FileResponse(ROOT / filename)
         require(re.fullmatch(r"assets/[a-zA-Z0-9_-]+\.(?:js|css)", filename), "파일을 찾을 수 없습니다.", 404)
         target = ROOT / "dist" / filename

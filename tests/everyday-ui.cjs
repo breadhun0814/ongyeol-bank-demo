@@ -20,6 +20,9 @@ async function main(){
   const open=page.locator('form[data-form="everyday-open"]');await open.locator('[name="name"]').fill('생활비 통장');await submit(open);
   assert.equal((await post('checking-list')).accounts.length,1);await click('입출금계좌 개설 확정');
   let extra=(await post('checking-list')).accounts.find(a=>!a.isLinked);assert.equal(extra.balance,0);
+  assert.match(extra.number,/^OG-DEMO-/);
+  assert.notEqual(extra.number,(await post('checking-list')).accounts.find(a=>a.isLinked).number);
+  await page.getByText(extra.number,{exact:true}).waitFor();
   const move=page.locator('form[data-form="everyday-move"]');await move.locator('[name="fromAccountId"]').selectOption(mainId);await move.locator('[name="toAccountId"]').selectOption(extra.id);await move.locator('[name="amount"]').fill('200000');await move.locator('[name="memo"]').fill('생활비 <보관>');await submit(move);
   assert.equal((await post('checking-detail',{id:extra.id})).account.balance,0);await click('내 계좌 이동 확정');
   assert.equal((await post('checking-list')).totalBalance,3850000);

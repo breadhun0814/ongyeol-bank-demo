@@ -15,6 +15,7 @@ async function main(){
  const minutes=Number(option('--minutes','2')),interval=Number(option('--interval-ms','2000'));
  const mixedAdvice=args.includes('--mixed-advice');
  const retail=args.includes('--retail'),everyday=args.includes('--everyday');
+ const internal=args.includes('--internal');
  const goalAutomatic=args.includes('--goal-automatic');assert(!goalAutomatic||everyday,'--goal-automatic은 --everyday와 함께 사용합니다.');
  assert(Number.isFinite(minutes)&&minutes>=.1&&minutes<=180,'--minutes는 0.1~180');
  assert(Number.isInteger(interval)&&interval>=100&&interval<=10000,'--interval-ms는 100~10000');
@@ -32,6 +33,7 @@ async function main(){
  report.adviceVariant=mixedAdvice?'mixed-past-current':'explicit-table';report.checks.pastAdviceRejections=0;
  report.everyday=everyday;report.checks.selectedAccountTransfers=0;report.checks.goalRoundtrips=0;report.checks.billSourceReplays=0;report.checks.accountProjectionMatches=0;
  report.retail=retail;report.checks.retailDiscountRoundtrips=0;report.checks.retailMemoTransfers=0;
+ report.internal=internal;report.checks.internalTransfers=0;
  report.goalAutomatic=goalAutomatic;report.checks.goalAutomaticCalendarReads=0;report.checks.ambiguousMailRejections=0;
  const samples=new Map();
  function stats(){return Object.fromEntries([...samples].map(([name,values])=>{const sorted=[...values].sort((a,b)=>a-b),percentile=p=>Math.round(sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*p)-1)]*100)/100;return [name,{count:values.length,p50Ms:percentile(.5),p95Ms:percentile(.95),p99Ms:percentile(.99),maxMs:percentile(1)}];}));}
@@ -57,6 +59,12 @@ async function main(){
   server=await startTestServer({database});
   const login=async(role,username)=>(await post('login',{role,password:'demo-bank',...(username?{username}:{})})).token;
   const personal=await login('personal'),other=await login('personal','personal-2'),business=await login('business'),admin=await login('admin'),staff=await login('staff');
+  let internalAccount, internalBalance=0, internalAlert;
+  if(internal){
+   const target=await post('checking-open-preview',{name:'합성 내부 입금'},other);
+   internalAccount=await post('checking-open-confirm',{id:target.id},other);
+   internalAlert=await post('alert-create',{name:'합성 입금 알림',accountId:internalAccount.id,kind:'internal-incoming',threshold:3},other);
+  }
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const first=new Date((await post('state',{},personal)).clockDate+'T12:00:00Z');first.setUTCDate(first.getUTCDate()+1);
   const recurring=await post('recurring-preview',{recipient:'장시간 반복',amount:10,unit:'month',interval:1,firstDate:first.toISOString().slice(0,10),remainingRuns:6},personal);await post('recurring-confirm',{id:recurring.id},personal);
@@ -90,6 +98,7 @@ async function main(){
   async function maintenance(label,copy=false){await advance(90);const before=await post('state',{},personal),started=Date.now();await server.close();if(copy){const archive=path.join(directory,'synthetic.ongyeol-runtime.zip');sourceSnapshot=digest(database);const created=cli(['create','--database',database,'--output',archive,'--confirm-stopped']);assert(created.verified&&created.hasAICache);assert(cli(['restore','--input',archive,'--database',relocated]).restored);database=relocated;report.runtimeRelocated=true;}server=await startTestServer({database});const after=await post('state',{},personal);assert.equal(after.balance,before.balance);
    if(everyday){assert.deepEqual(after.checking,before.checking);const original=await post('bill-source-read',{sourceId:everydayOriginal.sourceId},personal);assert.equal(original.content,everydayOriginal.content);assert.equal(original.sourceId,everydayOriginal.sourceId);assert((await post('bill-connections',{},personal)).sources.some(row=>row.sourceId===original.sourceId));assert.equal((await post('goal-detail',{id:everydayGoal.id},personal)).goal.balance,0);assert((await post('alert-list',{},personal)).events.every(e=>e.accountId===everydaySource.id));}
    if(goalAutomatic){const goal=await post('goal-detail',{id:automaticGoal.id},personal);assert.equal(goal.goal.balance,before.portfolio.goalHeld);assert(goal.history.every(e=>e.automatic&&e.accountId===everydaySource.id));assert.equal(new Set(goal.history.map(e=>e.configId+':'+e.occurrence)).size,goal.history.length);}
+   if(internal)assert.equal((await post('checking-detail',{id:internalAccount.id},other)).account.balance,internalBalance);
    assert.deepEqual(after.transfers,before.transfers);assert((await post('ai-list',{},personal)).workflows.some(item=>item.id===workflow.id));report.restarts.push({label,elapsedMs:Date.now()-started,at:new Date().toISOString()});save();}
   const started=Date.now(),duration=minutes*60000,phases=new Set();let snapshotAt=started;
   activeStarted=started;
@@ -99,6 +108,22 @@ async function main(){
    const tickStarted=Date.now();
    const [ledger,summary,isolated]=await Promise.all([post('ledger-search',{kind:'all'},personal),post('financial-summary',{horizon:7},personal),post('state',{},other),post('state',{},business),post('state',{},staff)]);
    assert(ledger.total>=0&&Number.isInteger(summary.projection.projectedBalance));assert.equal(isolated.balance,3850000);assert.equal(isolated.transfers.length,0);report.checks.otherCustomerChecks++;
+   if(internal&&tick%10===0){
+    const amount=3,before=(await post('state',{},personal)).balance;
+    const p=await post('internal-transfer-preview',{accountNumber:internalAccount.number,amount},personal);
+    assert.equal((await post('checking-detail',{id:internalAccount.id},other)).account.balance,internalBalance);
+    await post('internal-transfer-confirm',{id:p.id},other,409);
+    const [first,repeat]=await Promise.all([post('internal-transfer-confirm',{id:p.id},personal),post('internal-transfer-confirm',{id:p.id},personal)]);
+    assert.deepEqual(first,repeat);
+    internalBalance+=amount;
+    assert.equal((await post('state',{},personal)).balance,before-amount);
+    const receipt=await post('chat',{text:'최근 내부 이체 입금 확인증 보여줘'},other);
+    assert.equal((await post('transaction-details',{id:receipt.incomingReceiptId},other)).groupId,first.id);
+    assert.equal((await post('checking-detail',{id:internalAccount.id},other)).account.balance,internalBalance);
+    const events=(await post('alert-list',{},other)).events;
+    assert.equal(events.filter(event=>event.ruleId===internalAlert.id).length,Math.min(50,report.checks.internalTransfers+1));
+    report.checks.internalTransfers++;
+   }
    if(tick%10===0){const before=(await post('state',{},personal)).balance,amount=1+tick%9;const p=await post('transfer-preview',{recipient:'장시간 합성 '+tick,amount},personal);const [a,b]=await Promise.all([post('transfer-confirm',{id:p.id},personal),post('transfer-confirm',{id:p.id},personal)]);assert.deepEqual(a,b);assert.equal((await post('state',{},personal)).balance,before-amount);report.checks.duplicateTransfers++;}
    if(tick%30===0){const before=(await post('state',{},personal)).balance,p=await post('card-payment-preview',{merchant:'장시간 합성 상점',amount:7,category:'other'},personal),payment=await post('card-payment-confirm',{id:p.id},personal),cancel=await post('card-cancel-preview',{id:payment.id},personal);const [a,b]=await Promise.all([post('card-cancel-confirm',{id:cancel.id},personal),post('card-cancel-confirm',{id:cancel.id},personal)]);assert.deepEqual(a,b);assert.equal((await post('state',{},personal)).balance,before);report.checks.cardRoundtrips++;}
    if(retail&&tick%75===0){
@@ -123,7 +148,7 @@ async function main(){
     const before=await post('checking-detail',{id:everydaySource.id},personal),p=await post('transfer-preview',{recipient:'장시간 선택 출금 '+tick,amount:3,sourceAccountId:everydaySource.id},personal),sent=await post('transfer-confirm',{id:p.id},personal);assert.deepEqual(await post('transfer-confirm',{id:p.id},personal),sent);expectedSelectedBalance-=3;assert.equal((await post('checking-detail',{id:everydaySource.id},personal)).account.balance,expectedSelectedBalance);assert.equal(before.account.balance-3,expectedSelectedBalance);report.checks.selectedAccountTransfers++;
     await approve('goal-move',{id:everydayGoal.id,accountId:everydaySource.id,amount:1,direction:'deposit'});await approve('goal-move',{id:everydayGoal.id,accountId:everydaySource.id,amount:1,direction:'withdraw'});assert.equal((await post('checking-detail',{id:everydaySource.id},personal)).account.balance,expectedSelectedBalance);assert.equal((await post('goal-detail',{id:everydayGoal.id},personal)).goal.balance,0);report.checks.goalRoundtrips++;
     const repeated=await approve('bill-sync',{connectionIds:[everydayConnection.id],month:everydayBill.billingMonth});assert.equal(repeated.count,0);assert(repeated.alreadyImported);const listing=await post('bill-connections',{},personal);assert.equal(listing.sources.length,1);assert.equal((await post('bill-source-read',{sourceId:everydayOriginal.sourceId},personal)).content,everydayOriginal.content);report.checks.billSourceReplays++;
-    const events=(await post('alert-list',{},personal)).events;assert(events.length>0&&events.every(e=>e.accountId===everydaySource.id));assert.equal((await post('alert-list',{},other)).events.length,0);assert.equal((await post('bill-connections',{},other)).sources.length,0);
+    const events=(await post('alert-list',{},personal)).events;assert(events.length>0&&events.every(e=>e.accountId===everydaySource.id));assert((await post('alert-list',{},other)).events.every(e=>internal&&e.accountId===internalAccount.id));assert.equal((await post('bill-connections',{},other)).sources.length,0);
     if(goalAutomatic){
      const calendar=await post('financial-calendar',{},personal);assert.equal(calendar.days.reduce((n,d)=>n+d.count,0),calendar.count);assert.equal(calendar.days.reduce((n,d)=>n+d.outgoingTotal,0),calendar.outgoingTotal);
      const goal=await post('goal-detail',{id:automaticGoal.id},personal),connections=(await post('checking-detail',{id:everydaySource.id},personal)).connections;

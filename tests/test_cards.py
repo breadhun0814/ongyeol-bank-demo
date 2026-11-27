@@ -47,6 +47,7 @@ def test_limit_day_boundary_and_strict_input(bank):
 
 def test_loss_blocks_unlock_and_replacement_requires_admin(bank):
     token, admin = login(bank), login(bank, "admin")
+    original = ok(bank, token, "state")["card"]["demoCardNumber"]
     lost = ok(bank, token, "card-lost-preview")
     assert not ok(bank, token, "state")["card"]["lost"]
     ok(bank, token, "card-lost-confirm", {"id": lost["id"]})
@@ -61,9 +62,39 @@ def test_loss_blocks_unlock_and_replacement_requires_admin(bank):
     ok(bank, admin, "card-reissue-confirm", {"id": reissue["id"]})
     state = ok(bank, token, "state")
     assert not state["card"]["lost"] and state["locked"] and state["card"]["reissues"] == 1
+    assert state["card"]["demoCardNumber"] != original
+    assert "demoCardNumber" not in ok(bank, admin, "state")["cards"][0]
     unlock = ok(bank, token, "card-preview")
     ok(bank, token, "card-confirm", {"id": unlock["id"]})
     assert not ok(bank, token, "state")["locked"]
+
+
+def test_card_product_issue_has_new_number_and_preserves_payment_history(bank):
+    customer = login(bank)
+    other = login(bank, username="personal-2")
+    staff = login(bank, role="staff")
+    original = ok(bank, customer, "state")["card"]
+    other_number = ok(bank, other, "state")["card"]["demoCardNumber"]
+    assert original["demoCardNumber"].startswith("OG-CARD-")
+    assert original["demoCardNumber"] != other_number
+    p = preview(bank, customer)
+    payment = ok(bank, customer, "card-payment-confirm", {"id": p["id"]})
+    choice = {"productId": "CHECK-DAILY"}
+    assert post(bank, staff, "card-issue-preview", choice).status_code == 403
+    p = ok(bank, customer, "card-issue-preview", choice)
+    request = {"id": p["id"]}
+    assert ok(bank, customer, "state")["card"]["demoCardNumber"] == original["demoCardNumber"]
+    assert post(bank, other, "card-issue-confirm", request).status_code == 409
+    assert post(bank, customer, "card-product-confirm", request).status_code == 409
+    issued = ok(bank, customer, "card-issue-confirm", request)
+    assert ok(bank, customer, "card-issue-confirm", request) == issued
+    card = ok(bank, customer, "state")["card"]
+    assert card["demoCardNumber"] == issued["demoCardNumber"] != original["demoCardNumber"]
+    assert card["benefits"]["product"]["id"] == "CHECK-DAILY"
+    assert card["sourceAccount"]["number"] == original["sourceAccount"]["number"]
+    assert card["payments"][0] == payment
+    assert payment["cardNumberSuffix"] == original["demoCardNumber"][-4:]
+    assert ok(bank, other, "state")["card"]["demoCardNumber"] == other_number
 
 
 def test_ownership_stale_preview_and_concurrent_approval(bank):

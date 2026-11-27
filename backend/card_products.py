@@ -28,7 +28,7 @@ def find(identifier,bank=None):
 
 def view(p):
     return {**p,'availableForNew':p.get('availableForNew',True),'effectiveDate':p.get('effectiveDate'),'documentId':p['id']+'-v'+str(p['version']), 'terms':[
-      '개인 시연 계정의 기존 가상 체크카드에 적용하는 상품입니다. 연회비 0원, 전월 실적 조건 없음.',
+      '개인 시연 계정에서 이용할 수 있는 가상 체크카드입니다. 연회비 0원, 전월 실적 조건 없음.',
       p['summary']+'. 건별 최소 '+won(p['minimumPayment'])+' 이상에만 적용합니다.',
       '원 미만 버림. 모의 달 기준 고객·상품별 할인 한도를 사용하며 같은 상품으로 돌아와도 사용 한도는 초기화하지 않습니다.',
       '가맹점 분류는 시연 입력값입니다. 과거 거래의 분류를 나중에 고쳐도 당시 할인은 다시 계산하지 않습니다.',
@@ -81,19 +81,24 @@ def route(bank,path,data):
                              'previousProduct':dict(current(bank)),'productContract':dict(product),'notice':NOTICE})
 
 
-def confirm(bank,data):
-    from .cards import profile,audit
+def confirm(bank,data,*,issue=False):
+    from .cards import profile,audit,demo_number
     card=profile(bank)
     require(data['owner']==bank.owner,'이 고객의 카드 상품을 변경할 수 없습니다.',403)
     require(card.revision==data['cardRevision'] and bank.account().version==data['accountVersion'],'카드나 계좌 상태가 바뀌었습니다. 다시 확인해 주세요.',409)
     require(not card.body['lost'] and find(data['productContract']['id'],bank)==data['productContract'],'카드 상태나 상품 조건이 바뀌었습니다.',409)
     previous=dict(current(bank))
     card.body={**card.body,'productContract':dict(data['productContract'])}
+    if issue:
+        card.body={**card.body,'reissues':card.body.get('reissues',0)+1,'replacement':'발급 완료'}
     card.revision+=1
     bank.account().version+=1
-    audit(bank,bank.owner,'가상 카드 상품 변경',previous,productId=data['productContract']['id'])
+    audit(bank,bank.owner,'가상 체크카드 발급' if issue else '가상 카드 상품 변경',previous,productId=data['productContract']['id'])
     bank.notify(bank.owner,data['productContract']['name']+' 가상 상품 적용 · 과거 거래 조건은 유지')
-    return {'product':view(data['productContract']),'previousProduct':view(previous)}
+    result={'product':view(data['productContract']),'previousProduct':view(previous)}
+    if issue:
+        result['demoCardNumber']=demo_number(card)
+    return result
 
 
 class CardProductIntent(Input):

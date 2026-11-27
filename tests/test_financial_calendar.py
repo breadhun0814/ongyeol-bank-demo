@@ -88,6 +88,9 @@ def test_calendar_chat_uses_registered_schedule_and_is_read_only(ai_bank):
     run=ask(ai_bank,t,'예정 거래 달력 보여줘')
     assert run['status']=='done' and run['ai']['mode']=='rules' and 'operation' not in run
     assert '예정 거래 1건' in run['text'] and '1,234원' in run['text']
+    assert run['calendarMonth']=='2027-01'
+    assert ask(ai_bank,t,'2027-02 예정 거래 달력 보여줘')['calendarMonth']=='2027-02'
     assert ok(ai_bank,t,'state')['balance']==before
     outside=ask(ai_bank,t,'2099-01 예정 거래 달력 보여줘')
     assert outside['status']=='done' and '조회 월: 2027-01, 2027-02, 2027-03' in outside['text']
+    assert 'calendarMonth' not in outside

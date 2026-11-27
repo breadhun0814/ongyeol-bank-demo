@@ -28,7 +28,7 @@ def digest(path):
 def prepare(path, cache_root):
     provider = FixtureProvider()
     with TestClient(create_app(str(path), ai_config=provider.config, ai_provider=provider,
-                               ai_cache_dir=cache_path(path, cache_root))) as client:
+                               ai_cache_dir=cache_path(path, cache_root), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         run = ask(client, token, "홍길동에게 500원 이체")
         assert run["status"] == "awaiting"
@@ -61,7 +61,7 @@ def test_roundtrip_keeps_source_session_pending_approval_and_vectors_at_new_unic
 
     provider = NoInference()
     with TestClient(create_app(str(destination), ai_config=provider.config, ai_provider=provider,
-                               ai_cache_dir=cache_path(destination, caches))) as client:
+                               ai_cache_dir=cache_path(destination, caches), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         assert any(item["id"] == run["id"] for item in ok(client, token, "ai-list")["workflows"])
         first = approve(client, token, run)
         assert first["status"] == "done"
@@ -77,9 +77,9 @@ def test_roundtrip_keeps_source_session_pending_approval_and_vectors_at_new_unic
 def test_lease_blocks_second_server_and_backup_then_releases(tmp_path):
     path = tmp_path / "bank.sqlite"
     cache = tmp_path / "cache"
-    with TestClient(create_app(str(path), ai_cache_dir=cache)):
+    with TestClient(create_app(str(path), ai_cache_dir=cache, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)):
         with pytest.raises(RuntimeBusy):
-            with TestClient(create_app(str(path), ai_cache_dir=cache)):pass
+            with TestClient(create_app(str(path), ai_cache_dir=cache, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)):pass
         with pytest.raises(RuntimeBusy):create_backup(path, tmp_path / "blocked.zip")
     with runtime_lease(path):pass
     assert create_backup(path, tmp_path / "after.zip")["verified"]
@@ -90,7 +90,7 @@ def test_failed_startup_releases_lease(tmp_path, monkeypatch):
     def fail(*args):raise RuntimeError("synthetic startup failure")
     monkeypatch.setattr("backend.app.migrate", fail)
     with pytest.raises(RuntimeError, match="synthetic"):
-        with TestClient(create_app(str(path))):pass
+        with TestClient(create_app(str(path), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)):pass
     with runtime_lease(path):pass
 
 
@@ -184,7 +184,7 @@ def test_archive_resource_limits_are_checked_before_restore(tmp_path, monkeypatc
 
 def test_incomplete_or_corrupt_cache_is_not_reported_as_a_complete_backup(tmp_path):
     path, caches = tmp_path / "bank.sqlite", tmp_path / "caches"
-    with TestClient(create_app(str(path), ai_cache_dir=tmp_path / "unused")):pass
+    with TestClient(create_app(str(path), ai_cache_dir=tmp_path / "unused", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)):pass
     cache = cache_path(path, caches);cache.mkdir(parents=True)
     with pytest.raises(BackupError, match="체크포인트"):create_backup(path, tmp_path / "missing.zip", cache_root=caches)
     (cache / "checkpoints.sqlite").write_bytes(b"not a database")
@@ -215,7 +215,7 @@ def test_cache_publish_failure_leaves_no_database_and_untouched_archive(tmp_path
 
 def test_backup_preserves_committed_wal_data_and_source_bytes(tmp_path):
     path = tmp_path / "bank.sqlite"
-    with TestClient(create_app(str(path))):pass
+    with TestClient(create_app(str(path), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)):pass
     with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("UPDATE accounts SET balance=12345 WHERE owner='customer-1'")

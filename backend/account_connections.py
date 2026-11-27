@@ -26,6 +26,11 @@ def review(bank, identifier):
     bindings = [{"id": key, "name": SERVICES[key]} for key, value in preferences(bank).get("paymentAccounts", {}).items() if value == identifier and key in SERVICES]
     if bindings:
         add("funding", "새 업무의 출금 연결", "출금 계좌 연결을 다른 계좌로 바꾼 뒤 해지해 주세요.", "page:출금 계좌 연결", bindings)
+    from .extra_cards import listing as extra_cards
+    cards = [{"id": card["id"], "name": card["name"], "status": "잠금" if card["locked"] else "이용 가능"}
+             for card in extra_cards(bank) if card["accountId"] == identifier]
+    if cards:
+        add("extra-cards", "연결한 추가 체크카드", "추가 체크카드의 출금 계좌를 먼저 변경해 주세요.", "page:카드", cards)
     from .bill_connections import registry
     billers = [{"id": c["id"], "name": c["alias"], "status": c["status"]} for c in registry(bank)["items"] if c["status"] == "연결 중" and c["accountId"] == identifier]
     if billers:

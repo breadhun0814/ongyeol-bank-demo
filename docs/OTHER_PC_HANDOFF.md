@@ -1,8 +1,8 @@
 # 다른 컴퓨터에서 이어가기 · GitHub 2026-11-27
 
-최신 기준은 **main·`handoff-2026-11-27-daily`·앱 0.5.0**이다. 이번 구현 커밋 `f88817aa9cf8c51b4afc779530dde701cd4fd667` 이후 문서/전달 검증만 갱신한다. **목표 자동모으기·연결 업무/해지 전 점검·예정 거래 달력·EML 보완·월 적금 상담 수정이 모두 GitHub 전달 범위다.** 자세한 내용은 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-27.md)를 읽는다. 예전 `c6784c0`이나 로컬 ZIP을 최신 main 위에 덮어쓰지 않는다.
+현재 전달 기준은 **비공개 저장소 main · 앱 0.5.0**이다. 최신 은행 업무, 직접 체험 순서와 검증 범위는 [은행 기능·포트폴리오 인수인계](BANKING_PORTFOLIO_HANDOFF.md)를 먼저 읽는다. `handoff-2026-11-27-daily` 태그와 [이전 전달 기록](GITHUB_HANDOFF_2026-11-27.md)은 이전 소스의 재현에 사용한다.
 
-228파일 실행 지문 `196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e`에서 같은 PC의 600개/56묶음·실제 AI 45분·혼합 거래 135분을 통과했다. 새 PC의 실제 결과와 구분한다. 다른 물리 PC 설치·독립 사람 정답 12후보·실제 STT 재실행·운영 부하/실은행 연동은 미확인이다.
+아래 ZIP 안내와 이전 검사 기록은 당시 전달본의 범위다. 새 PC에서 실행한 결과는 이전 PC의 기록과 구분한다.
 
 새 채팅에 붙일 내용은 [CONTINUE_PROMPT.md](../CONTINUE_PROMPT.md)를 따른다. 아래는 Windows PowerShell 기준이다.
 
@@ -63,13 +63,13 @@ $env:PORT = '4173'
 .\.venv\Scripts\python.exe -m backend
 ```
 
-`http://127.0.0.1:4173/`을 연다. `dist/`가 없어도 `index.html`·`app.js`·`style.css`를 직접 제공한다. 역할 선택기에서 개인/개인2·기업/기업2·직원/직원2·관리자를 전환한다. 시연 비밀번호는 모두 `demo-bank`이며 UI가 입력한다. 서버 종료는 Ctrl+C다. 4173이 사용 중이면 시작 전 `$env:PORT='4174'`로 바꾸며 다른 서비스는 종료하지 않는다.
+`http://127.0.0.1:4173/portfolio`에서 포트폴리오, `http://127.0.0.1:4173/`에서 데모를 연다. `dist/`가 없어도 `index.html`·`app.js`·`style.css`를 직접 제공한다. 역할 선택기에서 개인/개인2·기업/기업2·직원/직원2·관리자를 전환한다. 시연 비밀번호는 모두 `demo-bank`이며 UI가 입력한다. 서버 종료는 Ctrl+C다. 4173이 사용 중이면 시작 전 `$env:PORT='4174'`로 바꾸며 다른 서비스는 종료하지 않는다.
 
 실행기 대안은 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Demo.ps1`이다. 영구 실행 정책을 바꾸지 않는다. `.env`는 자동으로 읽지 않으므로 `.env.example`을 참고해 필요한 `$env:`를 설정한다. 이 PC의 4181 합성 미리보기와 옛 절대 경로는 새 PC의 실행 주소/경로가 아니다.
 
 이미 만든 별도 Python 가상환경을 쓸 때는 실행기 호출 전에 `$env:BANK_PYTHON = (Resolve-Path '.\다른-가상환경\Scripts\python.exe').Path`처럼 실행 파일을 지정한다. 옮겨 온 `.venv`가 이전 PC의 Python을 가리키면 새 PC에서 만든 환경을 지정한다.
 
-## 3. 새 기능 확인
+## 3. 기존 생활 금융 기능 확인
 
 홈 상단의 **입출금계좌 관리 → 납부 → 목표저축 → 만기 알림**을 연다.
 

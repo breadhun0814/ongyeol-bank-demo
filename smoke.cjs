@@ -242,6 +242,27 @@ async function main() {
     console.log('PASS 9: 역할별 화면 대화 분리, 기업 정산 확인 전 변경 없음, 320px·1280px 채팅 열기 및 닫기');
     console.log('PASS 10: 역할 전환 및 새로고침 후 대화 복구, 과거 확인 버튼 비표시');
     console.log('PASS 11: 잔액증명서, 월별 빈 거래내역, 전체 합계, 직원 계좌 서류 접근 거부');
+    const portfolio=await browser.newPage({baseURL,viewport:{width:320,height:760}});
+    try {
+      await portfolio.goto('/portfolio');
+      await portfolio.getByRole('heading',{name:/온결은행.*대화에서/}).waitFor();
+      await portfolio.getByRole('heading',{name:'AI 챗봇이 연결하는 업무'}).waitFor();
+      await portfolio.getByRole('link',{name:'기술 구성'}).click();
+      assert.equal(new URL(portfolio.url()).hash,'#stack');
+      await portfolio.getByRole('heading',{name:'어떻게 확인했나'}).waitFor();
+      assert.equal(await portfolio.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      const loggedIn=portfolio.waitForResponse(response=>new URL(response.url()).pathname==='/api/login');
+      await portfolio.getByRole('link',{name:'AI 챗봇 체험하기'}).click();
+      const session=await (await loggedIn).json();
+      await portfolio.getByRole('heading',{name:'온결 AI',exact:true}).waitFor();
+      await portfolio.getByRole('button',{name:'채팅 닫기'}).click();
+      await portfolio.getByRole('link',{name:'프로젝트 포트폴리오'}).waitFor();
+      await portfolio.locator('#notice').waitFor({state:'hidden'});
+      await portfolio.getByRole('button',{name:'세션 종료',exact:true}).click();
+      await portfolio.waitForURL('**/portfolio');
+      assert.equal((await post('state',{},session.token)).status,401);
+      console.log('PASS 12: 모바일 프로젝트 포트폴리오 → AI 챗봇 → 세션 폐기');
+    } finally { await portfolio.close(); }
   } finally { await browser.close(); }
   } finally { await server.close(); }
 }

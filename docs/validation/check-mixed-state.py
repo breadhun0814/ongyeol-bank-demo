@@ -29,7 +29,7 @@ report={"type":"seeded-mixed-state-regression","seed":20261124,"startedAt":datet
 def save():output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 with tempfile.TemporaryDirectory(prefix="ongyeol-mixed-state-")as folder:
     temp=Path(folder)
-    with TestClient(create_app(str(temp/"bank.sqlite"),ai_config=AIConfig(mode="off"),ai_cache_dir=temp/"ai"))as client:
+    with TestClient(create_app(str(temp/"bank.sqlite"),ai_config=AIConfig(mode="off"),ai_cache_dir=temp/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))as client:
         def api(token,path,data=None,allow_reject=False):
             response=client.post("/api/"+path,json=data or {},headers={"Authorization":"Bearer "+token})
             if allow_reject and response.status_code in {400,409}:

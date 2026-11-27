@@ -314,7 +314,7 @@ class LocalAssistant:
                     request=everyday_answer.pop('_everydayRequest',None)
                     return {'intent':Intent(intent='clarify').model_dump(),'mode':'rules','warning':None,
                             **({'everydayRequest':request,'status':'preparing'} if request else {'output':everyday_answer,'status':'done'}),
-                            'trace':self.event(state,'명시적 계좌·납부·목표저축·만기 알림 도구 경로',start)}
+                            'trace':self.event(state,'명시적 가상 은행 업무 도구 경로',start)}
                 account_answer=account_chat(bank,state['text'])
                 if account_answer:
                     request=account_answer.pop('_limitRequest',None)
@@ -546,10 +546,24 @@ class LocalAssistant:
             output = {"text": "요청을 취소했습니다. 원장은 변경하지 않았습니다."}
         elif "result" in output:
             result = output.pop("result")
-            if state['operation'] in {'bill-sync-confirm','bill-csv-confirm'}:
+            if state['operation'].startswith('extra-card-'):
+                output.update(text='선택한 가상 체크카드 업무를 처리했습니다.',everydayPage='카드')
+            elif state['operation']=='internal-schedule-confirm':
+                output.update(text='내부 예약 이체 '+str(len(result['ids']))+'회를 등록했습니다. 현재 잔액은 변경하지 않았습니다.',everydayPage='이체')
+            elif state['operation'] in {'internal-protection-confirm','internal-recipient-trust-confirm'}:
+                output.update(text='수취인 보호 확인을 완료했습니다.',everydayPage='이체')
+            elif state['operation']=='internal-transfer-confirm':
+                output.update(text=result['recipient']+'님에게 온결은행 내부 이체 '+won(result['amount'])+' 완료',transferId=result['id'])
+            elif state['operation']=='card-controls-confirm':
+                output.update(text='카드 사용 설정을 변경했습니다.',everydayPage='카드')
+            elif state['operation']=='card-dispute-confirm':
+                output.update(text='카드 결제 이의제기를 접수했습니다. 고객 문의에서 진행 상태를 확인할 수 있습니다.',everydayPage='고객 문의',ticketId=result['id'])
+            elif state['operation'] in {'bill-sync-confirm','bill-csv-confirm'}:
                 output.update(text='가상 청구서 '+str(result['count'])+'건 등록 · 중복 '+str(result['duplicateCount'])+'건 · 자동 예약 '+str(result['autoReserved'])+'건입니다. 지금은 출금하지 않았습니다.',billSourceId=result['sourceId'],everydayPage='납부')
             elif state['operation'].startswith('bill-connection-'):
                 output.update(text='가상 납부 기관 '+result['connection']['alias']+'의 연결 조건을 처리했습니다. 취소한 미실행 자동 예약 '+str(len(result['cancelledBillIds']))+'건입니다. 지금은 출금하지 않았습니다.',everydayPage='납부 기관 연결')
+            elif state['operation']=='checking-open-confirm':
+                output.update(text=result['name']+' 입출금계좌를 개설했습니다. 시연 계좌번호 '+result['number']+' · 시작 잔액 0원',everydayPage='입출금계좌 관리')
             elif state['operation'].startswith(('own-move-', 'bill-', 'goal-', 'checking-', 'funding-')):
                 output.update(text='승인한 가상 업무를 처리했습니다. '+('예약 납부를 등록했으며 아직 출금하지 않았습니다.' if result.get('status')=='예약 중' else '계좌와 거래내역에서 결과를 확인할 수 있습니다.'),
                               everydayPage='출금 계좌 연결' if state['operation'].startswith('funding-') else '납부' if state['operation'].startswith('bill-') else '목표저축' if state['operation'].startswith('goal-') else '입출금계좌 관리')
@@ -559,6 +573,8 @@ class LocalAssistant:
                 output.update(text='가상 즉시 이체 한도를 1회 '+won(result['limits']['perTransfer'])+' / 하루 '+won(result['limits']['daily'])+'으로 변경했습니다.')
             elif state['operation']=='card-product-confirm':
                 output.update(text=result['product']['name']+' 가상 카드 상품을 적용했습니다. 과거 결제 조건은 보존했습니다.',cardProductContext={'productIds':[result['product']['id']]})
+            elif state['operation']=='card-issue-confirm':
+                output.update(text=result['product']['name']+' 가상 카드를 발급했습니다. 시연 카드번호 끝자리 '+result['demoCardNumber'][-4:],everydayPage='카드')
             elif state["operation"] == "savings-open-confirm":
                 output.update(text=result["contract"]["name"]+" 가상 가입 완료 · 첫 출금 "+won(result["principal"])+" · 모의 만기 "+result["maturityDate"], depositId=result["id"], productContext={"productIds": [result["contract"]["id"]]})
             elif state["operation"] == "transfer-confirm":

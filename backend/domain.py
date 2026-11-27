@@ -26,6 +26,11 @@ CONFIRMS.update({f"savings-{action}-confirm": f"savings-{action}-preview" for ac
 CONFIRMS.update({"rule-disable-confirm": "rule-disable-preview", "settlement-correction-confirm": "settlement-correction-preview"})
 CARD_ACTIONS = ("limit", "lost", "replacement", "payment", "cancel", "product")
 CONFIRMS.update({f"card-{action}-confirm": f"card-{action}-preview" for action in (*CARD_ACTIONS, "reissue")})
+CONFIRMS["card-issue-confirm"] = "card-issue-preview"
+RETAIL_OPERATIONS = ("internal-transfer", "card-controls", "card-dispute")
+NEXT_OPERATIONS = ("extra-card-open", "extra-card-update", "extra-card-pay", "internal-schedule", "dispute-refund", "internal-recipient-trust", "internal-protection")
+CONFIRMS.update({name+"-confirm": name+"-preview" for name in RETAIL_OPERATIONS})
+CONFIRMS.update({name+"-confirm": name+"-preview" for name in NEXT_OPERATIONS})
 CONFIRMS['transfer-limit-confirm']='transfer-limit-preview'
 ALLOWED = {
     "personal": {"state", "chat", "ticket", "receipt", "statement", "transfer-preview", "transfer-confirm",
@@ -55,6 +60,11 @@ ALLOWED["personal"].update({"preferences-update", "notifications-read", "notific
 ALLOWED["personal"].add("financial-summary")
 ALLOWED['personal'].update({'account-overview','transfer-limit-preview','transfer-limit-confirm','payee-update'})
 ALLOWED["personal"].update({"card-products", "card-benefit-quote"})
+ALLOWED["personal"].update({"card-issue-preview", "card-issue-confirm"})
+ALLOWED["personal"].update(name+"-"+step for name in RETAIL_OPERATIONS for step in ("preview", "confirm"))
+ALLOWED["personal"].update(name+"-"+step for name in NEXT_OPERATIONS if name != "dispute-refund" for step in ("preview", "confirm"))
+for role in ("staff", "admin"):
+    ALLOWED[role].update({"dispute-refund-preview", "dispute-refund-confirm"})
 ALLOWED["personal"].update({"savings-account-detail", "savings-nickname-update"})
 ALLOWED["personal"].update({"product-catalog", "product-detail", "product-compare", "product-calculate", "product-favorite"})
 ALLOWED["personal"].update({"remittance-draft-create", "remittance-draft-get", "remittance-draft-preview", "remittance-draft-confirm"})
@@ -211,6 +221,7 @@ class Banking:
         return search_policies(query, at, revisions(self.s))
 
     def view(self):
+        from .next_banking import protection
         from .cards import state as card_state
         from .ledger import payees, search as ledger_search
         from .preferences import view as preference_view, notifications
@@ -233,12 +244,12 @@ class Banking:
                     "schedules": [transfer_body(t) for t in self.rows(Schedule)], "day": self.day(),
                     "clockDate": clock_date(self).isoformat(), "recurringPlans": [plan_view(p) for p in sorted(self.rows(RecurringPlan), key=lambda p: (p.body["status"] != "진행 중", p.body["createdAt"]), reverse=False)],
                     "card": card_state(self), "savings": savings_data, "foreignExchange": foreign_state(self),'paymentAccounts':payment_accounts(self),
-                    "checking": checking_data, "goals":goal_data,
+                    "checking": checking_data, "goals":goal_data, "internalProtectionEnabled": protection(self)["enabled"],
                     "portfolio":{"checkingTotal":checking_data['totalBalance'],"goalHeld":goal_data['heldTotal'],"termPrincipal":savings_data['activePrincipal'],
                                  "totalAssets":checking_data['totalBalance']+goal_data['heldTotal']+savings_data['activePrincipal']},
                     "payees": payees(self), "ledger": ledger_search(self, {}), "accountVersion": a.version,
                     "preferences": preference_view(self), "notifications": notification_items,
-                    "tickets": [{k: v for k, v in self.ticket_body(t).items() if k in {"id", "subject", "status", "reply", "assignee", "attachments", "attachmentRevision", "transferId", "at", "voiceShare", "evidenceRequest"}} for t in self.visible_tickets()]}
+                    "tickets": [{k: v for k, v in self.ticket_body(t).items() if k in {"id", "subject", "status", "reply", "assignee", "attachments", "attachmentRevision", "transferId", "at", "voiceShare", "evidenceRequest", "cardDispute"}} for t in self.visible_tickets()]}
         if self.role == "business":
             from .business_records import available
             from .reconciliation import state as reconciliation_state
@@ -254,7 +265,10 @@ class Banking:
             sources += ([{"source": "합성 통화 전사", "detail": "재생 위치 00:18 · 이체 확인증 문의"},
                         {"source": "가상 웹채팅 원문", "detail": "발송 시각 미확인 · 이체가 출금되었는지 확인하고 싶습니다."}] if transfer else
                         [{"source": "고객 문의 원문", "detail": ticket.body["subject"]+" · 접수 시각 "+ticket.body["at"]}])
-            tickets.append({**self.ticket_body(ticket), "transfer": transfer_body(transfer) if transfer else None, "evidence": sources})
+            shared_transfer = transfer_body(transfer) if transfer else None
+            if shared_transfer and shared_transfer.get("destinationNumber"):
+                shared_transfer.pop("memo", None)
+            tickets.append({**self.ticket_body(ticket), "transfer": shared_transfer, "evidence": sources})
         from .cards import info as card_info
         from .policy_updates import list_public, scheduled
         return {**({"publicPolicies": list_public(self), "scheduledPolicies": scheduled(self)} if self.role == "admin" else {}), "messages": self.history(), "tickets": tickets, "day": self.day(), "clockDate": clock_date(self).isoformat(),
@@ -278,7 +292,8 @@ class Banking:
         account.balance -= data["amount"]
         touch(self, account, owner=owner)
         entry = Transfer(id=uid(), owner=owner, amount=data["amount"],
-                         body={"recipient": data["recipient"], "at": stamp(), "status": "처리 완료", "recipientStatus": "미확인",
+                         body={"recipient": data["recipient"], "at": stamp(), "status": "처리 완료", "recipientStatus": data.get("recipientStatus", "미확인"),
+                               **({"destinationNumber": data["destinationNumber"]} if "destinationNumber" in data else {}),
                                **{k:data[k] for k in ('memo','senderName','payeeSnapshot') if data.get(k)},
                                'mockDate':data.get('mockDate',clock_date(self).isoformat()),
                                'transferType':data.get('transferType','instant'), 'sourceAccountId':source_id,
@@ -297,8 +312,9 @@ class Banking:
             key = None
         if path in {"reply", "ticket-evidence-request"}:
             require(any(ticket.id == data["id"] for ticket in self.visible_tickets()), "현재 배정된 문의를 찾을 수 없습니다.", 404)
-            if path == "reply" and data.get("attachmentRevision") is None:
-                data = {key: value for key, value in data.items() if key != "attachmentRevision"}
+            if path == "reply":
+                data = {key: value for key, value in data.items()
+                        if key not in {"attachmentRevision", "disputeOutcome"} or value is not None}
         # Confirmation ID itself is a durable idempotency key, scoped to a principal.
         key = key or ("confirm:" + data["id"] if path in CONFIRMS else None)
         fingerprint = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -330,6 +346,12 @@ class Banking:
         return result
 
     def confirm(self, path, data):
+        if path.removesuffix("-confirm") in NEXT_OPERATIONS:
+            from .next_banking import confirm
+            return confirm(self, path, data)
+        if path.removesuffix("-confirm") in RETAIL_OPERATIONS:
+            from .retail_services import confirm
+            return confirm(self, path, data)
         if path in BILL_CONNECTION_CONFIRMS:
             if path.startswith('bill-connection-'):
                 from .bill_connections import confirm
@@ -357,9 +379,9 @@ class Banking:
         if path=='transfer-limit-confirm':
             from .account_services import confirm
             return confirm(self,data)
-        if path == "card-product-confirm":
+        if path in {"card-product-confirm", "card-issue-confirm"}:
             from .card_products import confirm
-            return confirm(self, data)
+            return confirm(self, data, issue=path == "card-issue-confirm")
         if path == "remittance-draft-confirm":
             from .foreign_exchange import confirm_draft
             return confirm_draft(self, data)
@@ -425,6 +447,12 @@ class Banking:
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path.removesuffix("-preview") in NEXT_OPERATIONS:
+            from .next_banking import preview
+            return preview(self, path, data)
+        if path.removesuffix("-preview") in RETAIL_OPERATIONS:
+            from .retail_services import preview
+            return preview(self, path, data)
         if path == "financial-calendar":
             from .financial_calendar import listing
             return listing(self,data)
@@ -478,7 +506,7 @@ class Banking:
         if path in {'account-overview','transfer-limit-preview'}:
             from .account_services import route
             return route(self,path,data)
-        if path in {"card-products", "card-benefit-quote", "card-product-preview"}:
+        if path in {"card-products", "card-benefit-quote", "card-product-preview", "card-issue-preview"}:
             from .card_products import route
             return route(self, path, data)
         if path.startswith("product-"):
@@ -608,6 +636,10 @@ class Banking:
             require(ticket.body["status"] == "접수", "접수된 문의와 답변을 확인해 주세요.", 409)
             require((data.get("attachmentRevision") or 0) == ticket.body.get("attachmentRevision", 0),
                     "문의 첨부가 바뀌었습니다. 최신 문의 내용을 확인해 주세요.", 409)
+            require(bool(ticket.body.get("cardDispute")) == bool(data.get("disputeOutcome")),
+                    "카드 결제 이의제기에만 검토 결과를 지정해 주세요.", 422)
+            if outcome := data.get("disputeOutcome"):
+                ticket.body = {**ticket.body, "cardDispute": {**ticket.body["cardDispute"], "outcome": outcome}}
             ticket.body = {**ticket.body, "status": "답변 완료", "reply": data["reply"],
                            "reviews": [*ticket.body.get("reviews", []), {"action": "답변 확정", "by": self.user.id, "at": stamp()}]}
             request = ticket.body.get("evidenceRequest")
@@ -617,7 +649,8 @@ class Banking:
             docs = self.policy_search("이체 출금 수취", t.body["at"])["matches"][:1] if t else []
             from .attachments import listed
             attachment_ids = [item["id"] for item in listed(self, ticket.id) if not item.get("replacedBy")]
-            result = self.message(data["reply"], owner=ticket.owner, ticketId=ticket.id, type="reply", attachmentIds=attachment_ids, evidence={
+            reply_text = outcome+" · "+data["reply"] if outcome else data["reply"]
+            result = self.message(reply_text, owner=ticket.owner, ticketId=ticket.id, type="reply", attachmentIds=attachment_ids, evidence={
                 **self.evidence([*([t.id] if t else [ticket.id]), *[d["id"] for d in docs]], "직원 검토 · 선택 이체의 거래일 기준" if t else "직원 검토 · 일반 문의 원문 확인", ticket.owner), "documents": docs})
             ticket.body = {**ticket.body, "replyMessageId": result["id"]}
             return result

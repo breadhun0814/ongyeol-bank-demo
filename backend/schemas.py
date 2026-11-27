@@ -15,6 +15,52 @@ class Empty(Input):
     pass
 
 
+class InternalTransferInput(Input):
+    accountNumber: Annotated[str, Field(pattern=r"^OG-DEMO-[A-Z0-9-]{4,30}$")]
+    amount: Money
+    sourceAccountId: Identifier = "DEMO-CHECKING"
+    payeeId: Identifier | None = None
+    memo: Annotated[str, Field(max_length=40)] = ""
+
+
+class CardControlsInput(Input):
+    online: StrictBool
+    overseas: StrictBool
+    perPayment: Annotated[StrictInt, Field(ge=1, le=10000000)]
+
+
+class CardDisputeInput(Input):
+    id: Identifier
+    reason: Annotated[str, Field(min_length=1, max_length=300)]
+
+
+class ExtraCardInput(Input):
+    name: Name
+    accountId: Identifier
+    limit: Money
+
+
+class ExtraCardUpdate(ExtraCardInput):
+    id: Identifier
+    locked: StrictBool
+
+
+class ExtraCardPayment(Input):
+    id: Identifier
+    merchant: Name
+    amount: Money
+
+
+class InternalScheduleInput(InternalTransferInput):
+    firstDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+    runs: Annotated[StrictInt, Field(ge=1, le=12)] = 1
+    dayOfMonth: Annotated[StrictInt, Field(ge=1, le=31)] | None = None
+
+
+class ProtectionInput(Input):
+    enabled: StrictBool
+
+
 class Login(Input):
     role: Literal["personal", "business", "staff", "admin"]
     password: str
@@ -239,6 +285,7 @@ class StatementInput(Input):
 
 class ReplyInput(IdInput):
     attachmentRevision: Annotated[StrictInt, Field(ge=0)] | None = None
+    disputeOutcome: Literal["승인 확인", "결제 이상 의심", "추가 확인 안내"] | None = None
     reply: Annotated[str, Field(strict=True, min_length=1, max_length=1000, pattern=r"\S")]
 
 
@@ -309,6 +356,7 @@ class SavingsNicknameInput(Input):
 
 
 class CardPaymentInput(Input):
+    channel: Literal["store", "online", "overseas"] = "store"
     merchant: Name
     amount: Money
     category: Literal["food", "transport", "shopping", "living", "other"]
@@ -344,7 +392,7 @@ class LedgerInput(Input):
     minAmount: Annotated[StrictInt, Field(ge=0, le=100000000)] | None = None
     maxAmount: Annotated[StrictInt, Field(ge=0, le=100000000)] | None = None
     name: Annotated[str, Field(strict=True, max_length=40)] = ""
-    kind: Literal["all", "transfer", "card", "savings", "own", "bill", "goal"] = "all"
+    kind: Literal["all", "transfer", "card", "savings", "own", "bill", "goal", "internal-transfer"] = "all"
     direction: Literal["all", "debit", "credit"] = "all"
     offset: Annotated[StrictInt, Field(ge=0, le=100000)] = 0
     version: Annotated[StrictInt, Field(gt=0)] | None = None
@@ -364,15 +412,15 @@ class AnnotationInput(IdInput):
 class AlertInput(Input):
     name: Name
     accountId: Identifier | None = None
-    kind: Literal["balance-below", "large-outgoing"]
+    kind: Literal["balance-below", "large-outgoing", "internal-incoming"]
     threshold: Money
     sourceKind: Literal["all", "transfer", "card", "savings", "bill", "goal", "own"] = "all"
     enabled: StrictBool = True
 
     @model_validator(mode="after")
     def check_source(self):
-        if self.kind == "balance-below" and self.sourceKind != "all":
-            raise ValueError("잔액 알림은 모든 입출금 변화를 기준으로 합니다.")
+        if self.kind != "large-outgoing" and self.sourceKind != "all":
+            raise ValueError("출금 유형은 출금 알림에서만 선택할 수 있습니다.")
         return self
 
 
@@ -446,6 +494,7 @@ INPUTS = {
     "payee-update": PayeeUpdateInput,
     "card-products": Empty, "card-benefit-quote": CardBenefitInput,
     "card-product-preview": ProductIdInput, "card-product-confirm": IdInput,
+    "card-issue-preview": ProductIdInput, "card-issue-confirm": IdInput,
     "savings-account-detail": IdInput, "savings-nickname-update": SavingsNicknameInput,
     "product-catalog": ProductCatalogInput, "product-detail": ProductIdInput,
     "product-compare": ProductCompareInput, "product-calculate": ProductCalculateInput,
@@ -486,6 +535,18 @@ INPUTS = {
     "recurring-stop-preview": PlanInput, "recurring-stop-confirm": IdInput,
     "recurring-history": PlanHistory,
     "state": Empty, "transfer-preview": TransferInput, "transfer-confirm": IdInput,
+    "internal-transfer-preview": InternalTransferInput, "internal-transfer-confirm": IdInput,
+    "card-controls-preview": CardControlsInput, "card-controls-confirm": IdInput,
+    "card-dispute-preview": CardDisputeInput, "card-dispute-confirm": IdInput,
+    "extra-card-open-preview": ExtraCardInput, "extra-card-open-confirm": IdInput,
+    "extra-card-update-preview": ExtraCardUpdate, "extra-card-update-confirm": IdInput,
+    "extra-card-pay-preview": ExtraCardPayment, "extra-card-pay-confirm": IdInput,
+    "internal-schedule-preview": InternalScheduleInput, "internal-schedule-confirm": IdInput,
+    "dispute-refund-preview": IdInput, "dispute-refund-confirm": IdInput,
+    "internal-recipient-trust-preview": InternalTransferInput, "internal-recipient-trust-confirm": IdInput,
+    "internal-protection-preview": ProtectionInput, "internal-protection-confirm": IdInput,
+    "security-sessions": Empty, "security-revoke-all": Empty,
+    "security-revoke-session": IdInput,
     "schedule-preview": ScheduleInput, "schedule-confirm": IdInput, "cancel-preview": CancelInput,
     "cancel-confirm": IdInput, "card-preview": Empty, "card-confirm": IdInput,
     "chat": ChatInput, "ticket": TicketInput, "receipt": IdInput, "statement": StatementInput,

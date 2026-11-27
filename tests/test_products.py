@@ -232,8 +232,8 @@ class ProductFixture(FixtureProvider):
 @pytest.fixture
 def product_ai_bank(tmp_path):
     provider=ProductFixture()
-    app=create_app(str(tmp_path/'bank.sqlite'),ai_config=provider.config,ai_provider=provider,ai_cache_dir=tmp_path/'ai')
-    with TestClient(app) as client:yield client,provider,app
+    app=create_app(str(tmp_path/'bank.sqlite'),ai_config=provider.config,ai_provider=provider,ai_cache_dir=tmp_path/'ai', local_demo=True)
+    with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:yield client,provider,app
 
 
 def test_ai_product_grounding_approval_edit_cancel_and_single_debit(product_ai_bank):

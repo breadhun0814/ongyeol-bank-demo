@@ -24,6 +24,35 @@ def request(operation,data,text,page):
 def chat(bank,text):
     if bank.role!='personal': return None
     text=text.strip().rstrip('.!?')
+    from .next_banking import chat as next_banking_chat
+    if answer := next_banking_chat(bank, text):
+        return answer
+    from .retail_services import chat as retail_chat
+    if retail_answer := retail_chat(bank, text):
+        return retail_answer
+    from .cards import service_chat
+    if card_answer := service_chat(bank, text):
+        return card_answer
+    number_request = re.fullmatch(r"(?:내\s+)?(?:(.+?)\s+)?계좌\s*번호(?:를|가)?\s*(?:알려\s*줘|보여\s*줘|확인|조회|뭐야)?", text)
+    if number_request:
+        from .checking import view
+        name = number_request[1]
+        identifier = account_id(bank, name) if name else default_id(bank)
+        if not identifier:
+            return {'text':'사용 중인 내 계좌 이름을 정확히 입력해 주세요.','everydayPage':'입출금계좌 관리'}
+        account = view(bank, identifier)
+        return {'text':account['name']+' · 시연 계좌번호 '+account['number'],'everydayPage':'입출금계좌 관리'}
+    opening = re.fullmatch(r'입출금계좌\s*["“]([^"”]{1,40})["”](?:로|라는\s*이름으로)?\s*개설(?:해\s*줘|\s*미리보기)', text)
+    if opening:
+        name = opening[1].strip()
+        if not name:
+            return {'text':'새 계좌의 이름을 입력해 주세요.','everydayPage':'입출금계좌 관리'}
+        active = [account for account in accounts(bank)['accounts'] if account['status'] == '사용 중']
+        if any(account['name'] == name for account in active):
+            return {'text':'이미 사용 중인 계좌 이름입니다. 다른 이름을 지정해 주세요.','everydayPage':'입출금계좌 관리'}
+        return request('checking-open-preview',{'name':name},'새 입출금계좌 이름과 개설 내용을 확인해 주세요.','입출금계좌 관리')
+    if re.fullmatch(r"입출금계좌\s*(?:개설|추가)(?:해\s*줘|\s*미리보기)?", text):
+        return {'text':'새 계좌 이름을 따옴표 안에 입력해 주세요. 예: 입출금계좌 “생활비 통장” 개설해줘.','everydayPage':'입출금계좌 관리'}
     # Saving towards a goal can describe a product search, without requesting a goal-pocket action.
     product_lookup = re.search(r'상품|적금|예금', text) and re.search(r'추천|비교|어떤|뭐|(?:상품|적금|예금)(?:을|를)?\s*(?:알려|보여|찾아)|(?:금리|이자).*(?:얼마|알려|보여)', text)
     goal_action = re.search(r'자동\s*(?:모으기|저축)|모아\s*줘|꺼내\s*줘|중지|해지|납부|이체|옮겨|등록', text)

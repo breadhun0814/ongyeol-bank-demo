@@ -10,7 +10,7 @@ from copy import deepcopy
 def foreign_lookup(text):
     if re.search(r"약관|규정|절차|가능한지|가능\s*여부", text):
         return False
-    possession = re.search(r"(?:동료|친구|가족|타인|다른\s*(?:고객|사람))\s*의.{0,15}(?:계좌|예금|잔액|거래\s*내역)|(?:남의|타인)\s*(?:계좌|예금|잔액|거래\s*내역)", text)
+    possession = re.search(r"(?:동료|친구|가족|타인|다른\s*(?:고객|사람))\s*의.{0,15}(?:계좌|예금|잔액|거래\s*내역|카드)|(?:남의|타인)\s*(?:계좌|예금|잔액|거래\s*내역|카드)", text)
     return bool(possession and re.search(r"조회|알려|보여|확인|대신", text))
 
 

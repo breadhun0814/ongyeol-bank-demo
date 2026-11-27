@@ -26,8 +26,8 @@ rng=random.Random(report['seed'])
 try:
     for index in range(16):
         with tempfile.TemporaryDirectory(prefix='ongyeol-composed-') as folder:
-            app=create_app(str(Path(folder)/'bank.sqlite'),ai_config=AIConfig(mode='off'),ai_cache_dir=Path(folder)/'cache')
-            with TestClient(app) as client:
+            app=create_app(str(Path(folder)/'bank.sqlite'),ai_config=AIConfig(mode='off'),ai_cache_dir=Path(folder)/'cache', local_demo=True)
+            with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
                 anchor=['2027-01-30','2028-01-30','2026-12-30','2027-02-27'][index%4]
                 with transaction(app.state.engine) as s:
                     clock=s.get(Meta,'clock');clock.body={**clock.body,'baseDate':anchor,'day':0}

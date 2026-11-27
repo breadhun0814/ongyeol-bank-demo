@@ -1,4 +1,7 @@
 """Virtual card demo ledger; no network payment or real card information."""
+from hashlib import sha256
+import re
+
 from sqlalchemy import select
 
 from .domain import require, stamp, uid, won
@@ -10,30 +13,80 @@ def profile(bank, owner=None):
     return bank.s.get(CardProfile, owner or bank.owner)
 
 
+def demo_number(card):
+    issue = card.body.get("reissues", 0)
+    code = sha256(f"ongyeol-card:{card.owner}:{issue}".encode()).hexdigest()[:16].upper()
+    return "OG-CARD-" + "-".join(code[i:i+4] for i in range(0, len(code), 4))
+
+
 def payments(bank, owner=None):
     return sorted(bank.rows(CardPayment, owner), key=lambda row: row.body["at"], reverse=True)
 
 
 def spent(bank, owner=None):
-    return sum(row.amount for row in payments(bank, owner) if row.body["day"] == bank.day() and row.body["status"] == "승인 완료")
+    return sum(row.amount for row in payments(bank, owner) if row.body["day"] == bank.day() and row.body["status"] == "승인 완료" and not row.body.get("extraCardId"))
 
 
 def info(bank, owner=None):
     from .card_products import summary
     from .funding_accounts import source_id
     from .checking import view as account_view
+    from .retail_services import controls
     card = profile(bank, owner)
     used = spent(bank, owner)
     return {"dailyLimit": card.daily_limit, "revision": card.revision, **card.body, "todaySpent": used,
             "todayRemaining": max(0, card.daily_limit-used), "clockDate": clock_date(bank).isoformat(), "locked": bank.account(owner).locked,
-            "benefits": summary(bank,owner),'sourceAccount':account_view(bank,source_id(bank,'card',owner),owner=owner)}
+            "benefits": summary(bank,owner),'sourceAccount':account_view(bank,source_id(bank,'card',owner),owner=owner),
+            "controls": controls(card)}
 
 
 def state(bank):
+    from .extra_cards import listing
     rows = payments(bank)
     events = list(bank.s.scalars(select(CardEvent).where(CardEvent.owner == bank.owner).order_by(CardEvent.sequence.desc()).limit(51)))
-    return {**info(bank), "payments": [{"id": row.id, "amount": row.amount, **row.body} for row in rows[:100]],
+    return {**info(bank), "demoCardNumber": demo_number(profile(bank)), "extraCards": listing(bank),
+            "payments": [{"id": row.id, "amount": row.amount, **row.body} for row in rows[:100]],
             "olderPaymentsOmitted": len(rows) > 100, "history": [e.body for e in events[:50]], "olderHistoryOmitted": len(events) > 50}
+
+
+def service_chat(bank, text):
+    status_request = re.fullmatch(
+        r"(?:내\s+)?카드(?:의)?\s*(상태|번호|한도|출금\s*계좌|결제\s*내역)(?:를|을|가|은)?\s*(?:알려\s*줘|보여\s*줘|확인|조회|뭐야|얼마야)?", text
+    )
+    if status_request:
+        card = info(bank)
+        topic = status_request[1].replace(" ", "")
+        if topic == "번호":
+            answer = "시연 카드번호 끝자리 " + demo_number(profile(bank))[-4:] + " · 카드 화면에서 전체 시연 번호를 확인할 수 있습니다."
+        elif topic == "한도":
+            answer = "하루 한도 " + won(card["dailyLimit"]) + " · 오늘 남은 한도 " + won(card["todayRemaining"])
+        elif topic == "출금계좌":
+            account = card["sourceAccount"]
+            answer = "카드 출금 계좌 " + account["name"] + " · 시연 계좌번호 " + account["number"]
+        elif topic == "결제내역":
+            lines = [f'{row.body["merchant"]} · {won(row.amount)} · {row.body["status"]}' for row in payments(bank)[:5]]
+            answer = "최근 가상 카드 결제 5건까지\n" + ("\n".join(lines) or "가상 카드 결제가 없습니다.")
+        else:
+            answer = "카드 상태 · " + ("분실 신고" if card["lost"] else "잠금" if card["locked"] else "이용 가능")
+        return {"text": answer, "everydayPage": "카드"}
+
+    issue = re.fullmatch(r"(.+?)\s*(?:카드로\s*)?발급(?:해\s*줘|\s*신청|\s*미리보기)", text)
+    if issue:
+        from .card_products import current
+        from .product_revisions import catalogue
+        choice = re.sub(r"(?<=체크)\s*카드$", "", issue[1].strip())
+        products = [p for p in catalogue(bank, "card") if choice in {p["id"], p["name"]} and p.get("availableForNew", True)]
+        if len(products) == 1:
+            active = current(bank)
+            if (active["id"], active["version"]) == (products[0]["id"], products[0]["version"]):
+                return {"text": "이미 이용 중인 가상 체크카드 상품입니다.", "everydayPage": "카드"}
+            if profile(bank).body["lost"]:
+                return {"text": "분실 신고 중인 카드는 카드 화면에서 재발급을 신청해 주세요.", "everydayPage": "카드"}
+            return {"text": "새 가상 체크카드 발급 내용을 확인해 주세요.", "everydayPage": "카드 상품",
+                    "_everydayRequest": {"operation": "card-issue-preview", "data": {"productId": products[0]["id"]}}}
+    if "발급" in text and re.search(r"카드|체크", text) and "재발급" not in text:
+        return {"text": "발급할 카드 상품 하나를 정확히 지정해 주세요. 예: 온결 데일리 체크 발급해줘.", "everydayPage": "카드 상품"}
+    return None
 
 
 def audit(bank, owner, action, before=None, **details):
@@ -58,6 +111,8 @@ def route(bank, path, data):
     snapshot = {"owner": owner, "cardRevision": card.revision, "accountVersion": account.version}
     if path == "card-payment-preview":
         from .card_products import quote
+        from .retail_services import check_card_payment
+        check_card_payment(card, data.get("channel", "store"), data["amount"])
         from .funding_accounts import source_id
         from .checking import owned as account_owned,view as account_view
         source=source_id(bank,'card')
@@ -88,7 +143,7 @@ def route(bank, path, data):
     return bank.preview(path, snapshot)
 
 
-def confirm(bank, path, data):
+def confirm(bank, path, data, *, performed_by=None):
     from .checking import owned as account_owned,view as account_view,touch,PRIMARY
     owner = data["owner"]
     # Only the admin endpoint can act on another demo customer's replacement.
@@ -99,6 +154,8 @@ def confirm(bank, path, data):
     funding=account
     if path == "card-payment-confirm":
         from .card_products import quote
+        from .retail_services import check_card_payment
+        check_card_payment(card, data.get("channel", "store"), data["amount"])
         from .funding_accounts import source_id
         source=data.get('sourceAccountId') or PRIMARY
         require(source==source_id(bank,'card'),'카드 출금 계좌가 바뀌었습니다. 다시 확인해 주세요.',409)
@@ -113,7 +170,9 @@ def confirm(bank, path, data):
         funding.balance -= data["netAmount"]
         identifier = uid()
         body = {"merchant": data["merchant"], "category": data["category"], "day": bank.day(),
-                "mockDate": clock_date(bank).isoformat(), "status": "승인 완료", "at": stamp(), **benefit,'sourceAccountId':source,'sourceAccount':data.get('sourceAccount') or account_view(bank,source,owner=owner)}
+                "mockDate": clock_date(bank).isoformat(), "status": "승인 완료", "at": stamp(),
+                "cardNumberSuffix": demo_number(card)[-4:], "channel": data.get("channel", "store"),
+                **benefit,'sourceAccountId':source,'sourceAccount':data.get('sourceAccount') or account_view(bank,source,owner=owner)}
         bank.s.add(CardPayment(id=identifier, owner=owner, amount=data["amount"], body=body))
         action = "가상 결제 승인"
         result = {"id": identifier, "amount": data["amount"], **body}
@@ -154,5 +213,5 @@ def confirm(bank, path, data):
     card.revision += 1
     touch(bank,funding,owner=owner)
     bank.s.flush()
-    audit(bank, owner, action, before, paymentId=result.get("id"))
+    audit(bank, owner, action, before, paymentId=result.get("id"), by=performed_by or bank.user.id)
     return result

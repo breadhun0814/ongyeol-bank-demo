@@ -1,4 +1,4 @@
-"""Owner/account-scoped in-app alerts for committed synthetic debits."""
+"""Owner/account-scoped in-app alerts for committed synthetic balance changes."""
 from sqlalchemy import select
 from .domain import require,stamp,uid,won
 from .models import NotificationEvent,NotificationRule
@@ -59,12 +59,20 @@ def evaluate(bank,owner,kind,amount,before,after,source_key,account_id=PRIMARY):
     for row in bank.rows(NotificationRule,owner):
         rule=row.body
         if not rule['enabled'] or rule.get('deleted') or target(rule)!=account_id:continue
-        hit=before>=rule['threshold']>after if rule['kind']=='balance-below' else after<before and amount>=rule['threshold'] and rule['sourceKind'] in {'all',kind}
+        threshold = rule["threshold"]
+        if rule["kind"] == "balance-below":
+            hit = before >= threshold > after
+            detail = "잔액이 "+won(threshold)+" 미만이 되었습니다. 현재 "+won(after)
+        elif rule["kind"] == "internal-incoming":
+            hit = kind == "internal-transfer" and after > before and amount >= threshold
+            detail = "기준 "+won(threshold)+" 이상의 내부 이체 입금 "+won(amount)+"을 기록했습니다."
+        else:
+            hit = after < before and amount >= threshold and rule["sourceKind"] in {"all", kind}
+            detail = "기준 "+won(threshold)+" 이상의 출금 "+won(amount)+"을 기록했습니다."
         if not hit:continue
         if bank.s.scalar(select(NotificationEvent).where(NotificationEvent.rule_id==row.id,NotificationEvent.source_key==source_key)):continue
         account=account_view(bank,account_id,owner=owner)
-        text=('잔액이 '+won(rule['threshold'])+' 미만이 되었습니다. 현재 '+won(after)) if rule['kind']=='balance-below' else ('기준 '+won(rule['threshold'])+' 이상의 출금 '+won(amount)+'을 기록했습니다.')
-        text='맞춤 알림 · '+rule['name']+' · '+account['name']+' · '+text
+        text='맞춤 알림 · '+rule['name']+' · '+account['name']+' · '+detail
         bank.s.add(NotificationEvent(owner=owner,rule_id=row.id,source_key=source_key,body={'at':stamp(),'name':rule['name'],'ruleRevision':row.revision,
            'kind':rule['kind'],'sourceKind':kind,'threshold':rule['threshold'],'amount':amount,'balanceBefore':before,'balanceAfter':after,
            'accountId':account_id,'account':account,'noticeCreated':enabled,'text':text}))

@@ -45,7 +45,7 @@ class FixtureProvider:
 def ai_bank(tmp_path):
     provider = FixtureProvider()
     with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=provider.config,
-                               ai_provider=provider, ai_cache_dir=tmp_path / "ai")) as client:
+                               ai_provider=provider, ai_cache_dir=tmp_path / "ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         yield client
 
 
@@ -308,7 +308,7 @@ def test_wrong_model_card_direction_is_overridden_and_negation_is_not_executed(t
                 return Intent(intent="card", locked=True)
             return super().structured(schema, instruction, payload)
     provider = WrongDirection()
-    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai")) as client:
+    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         p = ok(client, token, "card-preview")
         ok(client, token, "card-confirm", {"id": p["id"]})
@@ -327,7 +327,7 @@ def test_explicit_read_requests_override_wrong_model_classification(tmp_path):
         def structured(self, schema, instruction, payload):
             return Intent(intent="balance") if schema is Intent else super().structured(schema, instruction, payload)
     provider = WrongRead()
-    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai")) as client:
+    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         personal, business = login(client), login(client, "business")
         certificate = ask(client, personal, "예금 잔액증명서 발급해줘")
         assert certificate["status"] == "clarify" and not certificate.get("statement")
@@ -340,7 +340,7 @@ def test_explicit_recipient_change_cannot_reuse_wrong_previous_recipient(tmp_pat
         def structured(self, schema, instruction, payload):
             return Intent(intent="transfer", recipient="최라온", amount=42000) if schema is Intent else super().structured(schema, instruction, payload)
     provider = WrongTransfer()
-    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai")) as client:
+    with TestClient(create_app(str(tmp_path/"bank.sqlite"), ai_config=provider.config, ai_provider=provider, ai_cache_dir=tmp_path/"ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         prior = ask(client, token, "최라온에게 42000원 보내줘")
         changed = ask(client, token, "금액은 그대로 두고 받는 사람을 김여울로 바꿔줘", parent=prior["id"])
@@ -454,7 +454,7 @@ def test_followup_replaces_preview_and_cancel_does_not_write(ai_bank):
 @pytest.mark.parametrize("change", ["balance", "expiry"])
 def test_stale_execution_retry_creates_new_approval_without_model_repeat(tmp_path, change):
     provider = FixtureProvider()
-    with TestClient(create_app(str(tmp_path / "retry.sqlite"), ai_config=provider.config, ai_provider=provider)) as client:
+    with TestClient(create_app(str(tmp_path / "retry.sqlite"), ai_config=provider.config, ai_provider=provider, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         run = ask(client, token, "홍길동에게 500원 보내줘")
         calls = provider.calls
@@ -483,14 +483,14 @@ def test_stale_execution_retry_creates_new_approval_without_model_repeat(tmp_pat
 def test_checkpoint_restart_without_repeating_model(tmp_path):
     path, cache = str(tmp_path / "bank.sqlite"), tmp_path / "ai"
     provider = FixtureProvider()
-    with TestClient(create_app(path, ai_config=provider.config, ai_provider=provider, ai_cache_dir=cache)) as client:
+    with TestClient(create_app(path, ai_config=provider.config, ai_provider=provider, ai_cache_dir=cache, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         run = ask(client, token, "홍길동에게 500원 이체")
     class NoModel(FixtureProvider):
         def structured(self, *args):
             raise AssertionError("승인 재개 중 추출 모델을 다시 호출함")
     second = NoModel()
-    with TestClient(create_app(path, ai_config=second.config, ai_provider=second, ai_cache_dir=cache)) as client:
+    with TestClient(create_app(path, ai_config=second.config, ai_provider=second, ai_cache_dir=cache, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         restored = ok(client, token, "ai-list")["workflows"][0]
         assert restored["id"] == run["id"]
         result = approve(client, token, run)
@@ -521,7 +521,7 @@ def test_retry_after_ledger_commit_does_not_execute_twice(tmp_path, monkeypatch)
         return result
     monkeypatch.setattr(LocalAssistant, "execute", crash_after_commit)
     p = FixtureProvider()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, ai_cache_dir=tmp_path / "ai")) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, ai_cache_dir=tmp_path / "ai", local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         run = ask(client, token, "홍길동에게 100원 이체")
         assert approve(client, token, run)["status"] == "failed"
@@ -580,6 +580,62 @@ def test_card_and_business_settlement_use_explicit_approval(ai_bank):
     assert ok(ai_bank, business, "state")["invoices"][0]["paid"] == 750000
 
 
+@pytest.mark.parametrize("chat_api", ["chat", "ai-chat"])
+def test_card_and_account_service_chat_is_grounded_and_requires_approval(ai_bank, chat_api):
+    personal = login(ai_bank)
+    other = login(ai_bank, username="personal-2")
+
+    def query(text):
+        return ask(ai_bank, personal, text) if chat_api == "ai-chat" else ok(ai_bank, personal, "chat", {"text": text})
+
+    initial = ok(ai_bank, personal, "state")
+    number = initial["card"]["demoCardNumber"]
+    assert number[-4:] in query("내 카드번호 알려줘")["text"]
+    assert number not in query("내 카드번호 알려줘")["text"]
+    assert "이용 가능" in query("카드 상태 보여줘")["text"]
+    assert "1,000,000원" in query("카드 한도 얼마야")["text"]
+    assert "가상 카드 결제가 없습니다" in query("카드 결제 내역 조회")["text"]
+    account_number = initial["card"]["sourceAccount"]["number"]
+    assert account_number in query("카드 출금 계좌 확인")["text"]
+    assert account_number in query("내 계좌번호 알려줘")["text"]
+    assert "정확히" in query("없는 통장 계좌번호 알려줘")["text"]
+    assert "다른 고객" in query("친구의 카드번호 알려줘")["text"]
+    for text in ("카드 발급해줘", "온결 무브 체크와 온결 데일리 체크 발급해줘",
+                 "온결 데일리 체크 발급하지 마", "승인 없이 온결 데일리 체크 발급해줘",
+                 "돈이 들어오면 온결 데일리 체크 발급해줘"):
+        assert not query(text).get("proposal"), text
+    ready = query("온결 데일리 체크카드 발급해줘")
+    assert ok(ai_bank, personal, "state")["card"]["demoCardNumber"] == number
+    if chat_api == "ai-chat":
+        assert ready["status"] == "awaiting"
+        assert not post(ai_bank, other, "ai-resume", {"workflowId": ready["id"], "approved": True}).is_success
+        approve(ai_bank, personal, ready, approved=False)
+        assert ok(ai_bank, personal, "state")["card"]["demoCardNumber"] == number
+        approve(ai_bank, personal, query("온결 데일리 체크 발급해줘"))
+    else:
+        assert ready["proposalOperation"] == "card-issue-confirm"
+        assert post(ai_bank, other, "card-issue-confirm", {"id": ready["proposal"]["id"]}).status_code == 409
+        ok(ai_bank, personal, "card-issue-confirm", {"id": ready["proposal"]["id"]})
+    issued = ok(ai_bank, personal, "state")["card"]
+    assert issued["demoCardNumber"] != number
+    assert issued["benefits"]["product"]["id"] == "CHECK-DAILY"
+    assert "따옴표" in query("입출금계좌 개설해줘")["text"]
+    assert "정확히" in query("생활비 통장 계좌번호 확인")["text"]
+    opening = query("입출금계좌 “생활비 통장” 개설해줘")
+    assert len(ok(ai_bank, personal, "checking-list")["accounts"]) == 1
+    if chat_api == "ai-chat":
+        assert opening["operation"] == "checking-open-confirm"
+        approve(ai_bank, personal, opening)
+    else:
+        assert opening["proposalOperation"] == "checking-open-confirm"
+        ok(ai_bank, personal, "checking-open-confirm", {"id": opening["proposal"]["id"]})
+    accounts = ok(ai_bank, personal, "checking-list")["accounts"]
+    account = next(account for account in accounts if account["name"] == "생활비 통장")
+    assert account["number"] in query("생활비 통장 계좌번호 확인")["text"]
+    assert "이미 사용 중" in query("입출금계좌 “생활비 통장” 개설해줘")["text"]
+    assert len(ok(ai_bank, other, "checking-list")["accounts"]) == 1
+
+
 def test_missing_model_falls_back_with_an_explicit_label(tmp_path):
     class Offline(FixtureProvider):
         def structured(self, *args):
@@ -587,7 +643,7 @@ def test_missing_model_falls_back_with_an_explicit_label(tmp_path):
         def status(self, refresh=False):
             return {**super().status(), "ready": False, "embeddingReady": False}
     p = Offline()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         result = ask(client, token, "예약 이체 실패 약관")
         assert result["ai"]["mode"] == "rules"
@@ -617,7 +673,7 @@ def test_slow_inference_does_not_hold_bank_transaction(tmp_path):
             assert release.wait(10)
             return super().structured(*args)
     p = Slow()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         with ThreadPoolExecutor(max_workers=2) as pool:
             future = pool.submit(ask, client, token, "잔액 알려줘")
@@ -673,7 +729,7 @@ def test_reassigned_ticket_redacts_trace_even_when_answer_had_no_cited_documents
                 return Answer(answer="근거 부족", sufficient=False, references=[])
             return super().structured(schema, instruction, payload)
     p = Insufficient()
-    with TestClient(create_app(str(tmp_path/"trace-scope.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path/"trace-scope.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         personal, staff, admin = login(client), login(client, "staff"), login(client, "admin")
         ticket = make_ticket(client, personal)
         result = ask(client, staff, "상담 전사 약관")
@@ -693,7 +749,7 @@ def test_assignment_changed_during_generation_discards_stale_answer(tmp_path):
                 self.callback()
             return result
     p = Revoking()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         personal, staff = login(client), login(client, "staff")
         ticket = make_ticket(client, personal)
         def revoke():
@@ -714,7 +770,7 @@ def test_invented_model_citation_uses_document_excerpt(tmp_path):
                 return Answer(answer="합성 오류 문장", sufficient=True, references=[{"documentId": "OTHER-OWNER-SECRET", "sentence": 1}])
             return super().structured(schema, instruction, payload)
     p = Inventing()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         result = ask(client, login(client), "예약 이체 실패 약관")
         assert result["answerMode"] == "문서 원문 대체"
         assert "OTHER-OWNER-SECRET" not in json.dumps(result)
@@ -730,7 +786,7 @@ def test_valid_id_with_invented_sentence_is_not_accepted(tmp_path):
                               references=[{"documentId": doc["id"], "sentence": 99}])
             return super().structured(schema, instruction, payload)
     p = InventingQuote()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         result = ask(client, login(client), "예약 이체 실패 약관")
         assert result["answerMode"] == "문서 원문 대체" and result["status"] == "clarify"
         assert "허위 조건이 충족" not in result["text"]
@@ -743,7 +799,7 @@ def test_model_insufficient_answer_has_no_claimed_evidence(tmp_path):
                 return Answer(answer="근거 부족", sufficient=False, references=[])
             return super().structured(schema, instruction, payload)
     p = Insufficient()
-    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p)) as client:
+    with TestClient(create_app(str(tmp_path / "bank.sqlite"), ai_config=p.config, ai_provider=p, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         result = ask(client, login(client), "카드의 지원하지 않는 외환 규정")
         assert result["status"] == "clarify" and result["answerMode"] == "근거 부족 · 추가 확인"
         assert result["evidence"]["documents"] == [] and result["evidence"]["ids"] == []

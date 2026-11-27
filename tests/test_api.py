@@ -40,8 +40,8 @@ def transfer(client, token, amount=100, recipient="합성 고객"):
 
 @pytest.fixture
 def bank(tmp_path):
-    app = create_app(str(tmp_path / "bank.sqlite"))
-    with TestClient(app) as client:
+    app = create_app(str(tmp_path / "bank.sqlite"), local_demo=True)
+    with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         yield client
 
 
@@ -182,12 +182,12 @@ def test_assignment_controls_evidence_reply_and_customer_delivery(bank):
 
 def test_persistent_confirmations_and_sessions_across_app_restart(tmp_path):
     path = str(tmp_path / "restart.sqlite")
-    with TestClient(create_app(path)) as client:
+    with TestClient(create_app(path, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         preview = ok(client, token, "transfer-preview", {"recipient": "재시작", "amount": 100})
-    with TestClient(create_app(path)) as client:
+    with TestClient(create_app(path, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         result = ok(client, token, "transfer-confirm", {"id": preview["id"]}, key="durable-key")
-    with TestClient(create_app(path)) as client:
+    with TestClient(create_app(path, local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         relogin = login(client)
         assert ok(client, relogin, "transfer-confirm", {"id": preview["id"]}, key="durable-key") == result
         assert ok(client, relogin, "transfer-confirm", {"id": preview["id"]}) == result
@@ -294,7 +294,7 @@ def test_legacy_import_preserves_source_and_rejects_repeat(tmp_path):
         import_legacy(source, engine)
     engine.dispose()
     assert source.read_bytes() == before
-    with TestClient(create_app(str(target))) as client:
+    with TestClient(create_app(str(target), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         migrated = ok(client, token, "state")
         assert migrated["balance"] == state["balance"]
@@ -306,14 +306,14 @@ def test_legacy_import_preserves_source_and_rejects_repeat(tmp_path):
 def test_import_refuses_active_target(tmp_path):
     source, target = tmp_path / "old.sqlite", tmp_path / "used.sqlite"
     legacy_file(source)
-    with TestClient(create_app(str(target))) as client:
+    with TestClient(create_app(str(target), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         transfer(client, token)
     engine = make_engine(str(target))
     with pytest.raises(DomainError, match="사용 중"):
         import_legacy(source, engine)
     engine.dispose()
-    with TestClient(create_app(str(target))) as client:
+    with TestClient(create_app(str(target), local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         assert ok(client, login(client), "state")["balance"] == 3849900
 
 
@@ -338,7 +338,7 @@ def test_completed_preview_replay_after_expiration(bank):
 
 
 def test_in_memory_concurrent_confirmations():
-    with TestClient(create_app(':memory:')) as client:
+    with TestClient(create_app(':memory:', local_demo=True), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         token = login(client)
         preview = ok(client, token, 'transfer-preview', {'recipient': '메모리 동시 요청', 'amount': 100})
         with ThreadPoolExecutor(max_workers=4) as pool:

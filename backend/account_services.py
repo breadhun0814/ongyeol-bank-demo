@@ -59,6 +59,9 @@ def prepare_transfer(bank,data):
         payee=bank.s.get(Payee,data['payeeId'])
         require(payee and payee.owner==bank.owner,'이 고객의 저장한 받는 분을 찾을 수 없습니다.',404)
         require(payee.name==data['recipient'],'저장한 받는 분과 입력한 이름이 다릅니다. 다시 선택해 주세요.',409)
+        from .retail_services import INTERNAL_NUMBER
+        require(not INTERNAL_NUMBER.fullmatch(payee.body.get('accountNumber','').upper()),
+                '온결은행 시연 계좌번호로 이체하려면 내부 이체를 사용해 주세요.',409)
         result['payeeSnapshot']={'id':payee.id,'name':payee.name,'revision':payee.body.get('revision',1),
                                  **{k:payee.body.get(k,'') for k in ['bankName','accountNumber','alias']}}
     return result
