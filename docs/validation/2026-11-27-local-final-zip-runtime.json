@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T05:32:11.096Z",
+  "archive": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.zip",
+  "archiveSHA256": "e5956fb7f094a004b1487c90e3d42703c5b41b1acabb976fe08cdf2ec9f0fd02",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "scope": "exact final source ZIP extracted to new path on same Windows PC; no Git/build/dependencies/runtime in extraction; external isolated Python and existing separate Node/Chrome/Ollama reused; synthetic tests, not physical-PC installation",
+  "checks": [
+    {
+      "label": "raw-smoke",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-raw-smoke.log"
+    },
+    {
+      "label": "goal",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-goal.log"
+    },
+    {
+      "label": "connections",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-connections.log"
+    },
+    {
+      "label": "calendar",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-calendar.log"
+    },
+    {
+      "label": "actual-monthly-product-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-monthly-ai.log",
+      "output": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-monthly-ai.json"
+    }
+  ],
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "finishedAt": "2026-11-27T05:32:47.966Z"
+}

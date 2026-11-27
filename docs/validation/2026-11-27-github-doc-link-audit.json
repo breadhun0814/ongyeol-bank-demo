@@ -1,0 +1,142 @@
+{
+  "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
+  "documents": 32,
+  "links": 477,
+  "missing": [],
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "documentHashes": [
+    {
+      "path": "AI_Banking_Codex_Prompt.md",
+      "sha256": "eea04b12a3822518057dc7a9f17fb96657ed1072cc144a5b5d180a0497ba2b4a"
+    },
+    {
+      "path": "CONTINUE_PROMPT.md",
+      "sha256": "107ebe1086954cb585f7fd2c88bd8bc94ff8c9a07c77132cd2ec737bcbaac9b1"
+    },
+    {
+      "path": "DEMO_GUIDE.md",
+      "sha256": "65897a5068a0597f5e23250a04a741dbbc816193f9780794c04f7d4b70f037cb"
+    },
+    {
+      "path": "docs/ACCOUNT_ALERTS.md",
+      "sha256": "477bdc9e068e97d59f36aea5165a55b351d848612734f7e5f2907189aca0f0bd"
+    },
+    {
+      "path": "docs/ACCOUNT_CONNECTIONS.md",
+      "sha256": "4747ed5f402cfba8c731ec1d13e631b7a9c2a7f744d3e28393c7aba8973ad525"
+    },
+    {
+      "path": "docs/AUTOMATIC_ACCOUNTS.md",
+      "sha256": "6b3c7be22ca585dec3969a7f492ff34a8c63bfc89a9b08b3f55490dfbc5a26ce"
+    },
+    {
+      "path": "docs/BILL_CONNECTIONS.md",
+      "sha256": "fd034405b91e1c3e75c279497a51e121039e6c66084807649239bbe5035aa118"
+    },
+    {
+      "path": "docs/CARD_ACCOUNT_SERVICES.md",
+      "sha256": "e6cb88bfde1ee5e3c392dc3078b54310c6279780ca7378a7af448d4653850db8"
+    },
+    {
+      "path": "docs/CHAT_INPUT.md",
+      "sha256": "825ff540d4f558e6adc44d9af3325699f834c04a75997041e9b938e151928a20"
+    },
+    {
+      "path": "docs/EVERYDAY_BANKING.md",
+      "sha256": "0d6866a3a7a14e496effde0d13f2128968816da11d27e2f89989dfc218dccfc9"
+    },
+    {
+      "path": "docs/FINANCIAL_CALENDAR.md",
+      "sha256": "a2d6fd5fd4fcec009eb105802c4ab4615da43f5573b42b373f0346f90582eb5a"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-25.md",
+      "sha256": "fa40b0118a6ed7c78c7ed90fddb75b6f06d6f0b79d3fd0046dfdb7912c154ca6"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-26.md",
+      "sha256": "1606a97c6789261d34cf4746de4025144b30767fb6be9aa8108644d3627724b3"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-27.md",
+      "sha256": "1832625489e8d9365b91894eff9f24e92d1a410ed4e0195a681e610b4ec10e90"
+    },
+    {
+      "path": "docs/GOAL_AUTOMATIC.md",
+      "sha256": "69e9289097c57cd331229f9c6b229bbc46724eda4a91f93d27f842c322b5996c"
+    },
+    {
+      "path": "docs/INTENT_EVALUATION.md",
+      "sha256": "4caf1d8ce82bd0ce8afcdbe4b79c55228134996c01117a3cf694619bb008eb68"
+    },
+    {
+      "path": "docs/LOCAL_HANDOFF_2026-11-27.md",
+      "sha256": "9b652ea362c2946879daaa4ecde61c3eb453cdcdc22749f14e46cd7ea35d8c39"
+    },
+    {
+      "path": "docs/LOCAL_STT_NEXT.md",
+      "sha256": "a0bb4d75ef6e57eb8e89529e4ffd6c627356c01e4f4cb6bb0ec1530c05e6d305"
+    },
+    {
+      "path": "docs/OTHER_PC_HANDOFF.md",
+      "sha256": "6ffde314442d2de3e307f15ce4353f0610cfcb0ecd31db91dce562f13dcf855b"
+    },
+    {
+      "path": "docs/PRINTING.md",
+      "sha256": "903374f79e11caeb5721c828eb9220008f3e1d958c8ce621962ff5a072667864"
+    },
+    {
+      "path": "docs/PRODUCT_BANKING.md",
+      "sha256": "e098f8ab6ada938e85fd13ae42d27b904d501c667bc357423315ece4ff7886d6"
+    },
+    {
+      "path": "docs/PRODUCT_REVISIONS.md",
+      "sha256": "50bdb940a3f044c4d4b31783454844e62fe2c6abbf6a28e537a60d13da9ae3a7"
+    },
+    {
+      "path": "docs/REMITTANCE_EVIDENCE.md",
+      "sha256": "311fc6cebf6f9f8e3e15aca7f784dbf3940eec7b9a67566dd3f38ea1a29f10eb"
+    },
+    {
+      "path": "docs/RUNTIME_BACKUP.md",
+      "sha256": "3d81f3057986e04ddcdb6e14c7301d0a40e72063132ac656ea5ffb899fcb7c84"
+    },
+    {
+      "path": "docs/STABILITY_CHECK.md",
+      "sha256": "7abfa03bd278d200133f22f7de1972a5c5148c46cfded60a1b281d7c9e8d7a28"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "eb584b5c86ffea8a71df23a7b744789e1607542c6f13e92a8215f787865d03ab"
+    },
+    {
+      "path": "LOCAL_AI.md",
+      "sha256": "13655efc0f32cbc0a9a8670ca7a3fe90aad01d50ffd80ae6d5d5c76adc9599b0"
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "7f3f619f537c24c390894ac7614e9daadfcdeabb614d97b60fa54be29ddf933b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e925c2ad3ed9638357c6a7b67d2651384c51c2d8ee1f0e53171afe94d5dee375"
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "e8b713c9ceeb7a4500244882fe118738eaf35c26e49706e569d60f34befa81ba"
+    },
+    {
+      "path": "WORKLOG_2026-11-24.md",
+      "sha256": "80762ff928e51ffcf883a8a6df93b487b91e360725add5709ec10f05b5bc2154"
+    },
+    {
+      "path": "WORKLOG_2026-11-25.md",
+      "sha256": "025fe7be6698e267bd1cf578f2b6616024b8dd1aab61bd8160b950c521fc7b2c"
+    }
+  ]
+}

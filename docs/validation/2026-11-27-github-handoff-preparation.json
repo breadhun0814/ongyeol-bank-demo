@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-27T06:28:48.267560+00:00",
+  "implementationCommit": "f88817aa9cf8c51b4afc779530dde701cd4fd667",
+  "handoffTag": "handoff-2026-11-27-daily",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "scope": "GitHub handoff preparation; authenticated private repository push separately verified after publication; no user runtime included",
+  "originalDatabase": {
+    "contentsQueried": false,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "bytes": 184320,
+    "preserved": true
+  },
+  "externalDeployment": false
+}

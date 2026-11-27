@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "at": "2026-11-27T05:56:58.638748+00:00",
+  "archive": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.zip",
+  "archiveSHA256": "e5956fb7f094a004b1487c90e3d42703c5b41b1acabb976fe08cdf2ec9f0fd02",
+  "archiveBytes": 11029827,
+  "activeFilesMatchArchive": 1976,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "pythonTests": 600,
+  "groups": 56,
+  "actualLocalAIMinutes": 45,
+  "actualLocalAIRequests": 255,
+  "mixedWorkMinutes": 135,
+  "mixedWorkRequests": 26337,
+  "exactZIPRuntimeChecks": 5,
+  "syntaxOnlyPowerShellBlocks": 13,
+  "manifestInstructionActuallyExecuted": true,
+  "livePreview": {
+    "url": "http://127.0.0.1:4181",
+    "actualMonthlyProductAI": true,
+    "noDebit": true
+  },
+  "originalDatabase": {
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "contentsQueried": false,
+    "preserved": true
+  },
+  "head": "c6784c05dd5c60c5933c85dd0171181946c9a059",
+  "branch": "codex/continuation-2026-11-27",
+  "uncommitted": true,
+  "assistantReview": {
+    "scope": "source and captured-screen inspection, not an independent human assessment",
+    "areas": [
+      "goal approval/version/account/clock guards",
+      "goal contribution cap and one-attempt occurrence history",
+      "closure dependencies shared between review and enforcement",
+      "calendar order and account-specific forecast",
+      "ambiguous MIME body rejection and supported encodings",
+      "desktop calendar and mobile closure/product screenshots"
+    ],
+    "independentHumanReview": false,
+    "anotherPhysicalPC": false
+  },
+  "githubPush": false,
+  "externalDeployment": false,
+  "scope": "same Windows PC synthetic development QA and exact local source artifact verification; not another physical PC, independent accuracy or production validation",
+  "sidecars": [
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.json",
+      "sha256": "5b9bcc255a90d081bf8b3c63e9ce4889822abac2f4feeeecafabba2d3b87842f"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.roundtrip.json",
+      "sha256": "675e2e76f1bc64d1529877c39e0ed06fc5c0e7f2d7393f12448c34a69c0ee0a6"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.runtime.json",
+      "sha256": "6e64d03470e139e3159eb88888c07a1c3699eb53edc456a196b74994f0994065"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.commands.json",
+      "sha256": "6a84074087a13431ffd2e2bef6970aedd55e9b8507bd33b91820366faf27ef9f"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.preview-final.json",
+      "sha256": "ad43e5a8d95387c1df5903b7cc08fd3b4567a02852e1108ef1c2b8a3125659b0"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.runtime-monthly-ai.json",
+      "sha256": "51414c09a1530471a454f8df61ab96eb078c80bbb353c95e4ac2e692559b5d98"
+    },
+    {
+      "path": "ongyeol-bank-0.5.0-2026-11-27-local-final.manifest-command.log",
+      "sha256": "3518e92fd9823333bcc5c65b26b606950860d9b01d1be5358d342a44643bf777"
+    }
+  ]
+}

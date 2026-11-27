@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "blocks": [
+    {
+      "block": 1,
+      "document": "docs/STABILITY_CHECK.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 2,
+      "document": "docs/STABILITY_CHECK.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 3,
+      "document": "docs/STABILITY_CHECK.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 4,
+      "document": "docs/STABILITY_CHECK.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 1,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 2,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 3,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 4,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 5,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 6,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 7,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 8,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    },
+    {
+      "block": 9,
+      "document": "docs/OTHER_PC_HANDOFF.md",
+      "passed": true,
+      "parseErrors": []
+    }
+  ],
+  "scope": "Syntax parsing only of shipped PowerShell examples; commands not executed; not another physical PC installation"
+}

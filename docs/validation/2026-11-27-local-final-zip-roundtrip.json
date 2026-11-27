@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "ZIP content hashes and path/runtime exclusions; extraction to a new local path; input fingerprint recomputed without Git/build/dependencies; not another physical PC installation",
+  "archive": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-final.zip",
+  "sha256": "e5956fb7f094a004b1487c90e3d42703c5b41b1acabb976fe08cdf2ec9f0fd02",
+  "filesIncludingManifest": 1977,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "extractedTo": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\final-source-roundtrip-2026-11-27",
+  "stage": "final"
+}
