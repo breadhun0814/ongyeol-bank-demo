@@ -58,4 +58,8 @@
 
 ## 이번 전달의 복제 검증
 
-현재 코드의 이전 PC 검증은 위에 보존했다. 이번 전달은 main 업로드 후 같은 PC의 새로운 GitHub 복제본에서 소스 지문·규칙 화면·새 기능·실제 월 적금 AI·집중 회귀를 별도로 확인해 영수증을 추가한다. 다른 물리 PC 완료로 세지 않는다.
+실제 GitHub main을 **새 경로에 복제**한 `d4e82821e146482de6c7925551f98ea62f80ba55`에서 집중 Python **80개**, 원본 HTML 기본 시연 **11개**, 자동모으기·연결 점검·달력 **3개 Chrome 검사**, 실제 Qwen의 월 적금 표현 **6종**, 실제 상품 상담 → 계산 → 승인 전 무출금 → 20만원 확정 가입 → 6회 계약 일정을 확인했다. **총 7개 검사 묶음**을 완료했고 시작/종료 소스 지문이 위 228파일 입력과 일치한다. 이후 커밋은 이 문서/검증 기록만 추가하며 앱 코드는 바꾸지 않는다.
+
+새 복제 폴더에는 처음에 `.venv`·node_modules·dist·DB가 없었다. 같은 Windows PC의 기존 격리 Python·별도 Node/Playwright·Chrome·Ollama를 외부 경로로 재사용한 자동 합성 검사이며, 새 의존성 설치나 다른 물리 PC 검증은 아니다. [새 복제본 결과](validation/2026-11-27-github-fresh-clone-complete-results.json)·[보존 영수증](validation/2026-11-27-github-fresh-clone-receipt.json)·[실제 가입 화면](validation/2026-11-27-github-fresh-clone-results-monthly-ui-approval.png).
+
+첫 실행은 앞선 6개 검사를 통과한 뒤 외부 월 적금 UI 실행기의 상대 경로를 잘못 지정해 ENOENT로 멈췄다. [첫 실패 기록](validation/2026-11-27-github-fresh-clone-results.json)·[로그](validation/2026-11-27-github-fresh-clone.log)를 보존했다. 앱 코드는 변경하지 않고 절대 경로로 해당 UI 검사만 다시 실행해 통과했다. 첫 실행 자체를 전체 통과로 바꾸지 않았고, 완료 결과는 두 호출의 7개 검사를 합친 영수증으로 구분한다.

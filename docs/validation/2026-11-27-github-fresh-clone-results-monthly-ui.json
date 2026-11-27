@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T06:33:35.853Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "scope": "actual local Qwen plus automated real Chrome; isolated synthetic database; monthly goal product question through product detail/calculation/explicit join/contract; not independent people or another PC",
+  "screenshots": [
+    "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-monthly-ui-chat.png",
+    "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-monthly-ui-approval.png",
+    "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-monthly-ui-contract.png"
+  ],
+  "productConditionsPreserved": true,
+  "readAndPreviewNoDebit": true,
+  "confirmedFirstDebit": 200000,
+  "contractPaymentOccurrences": 6,
+  "javascriptErrors": [],
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "finishedAt": "2026-11-27T06:33:42.514Z"
+}

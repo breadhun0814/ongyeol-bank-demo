@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "at": "2026-11-27T06:35:01.270620+00:00",
+  "testedCommit": "d4e82821e146482de6c7925551f98ea62f80ba55",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "focusedPythonTests": 80,
+  "checkGroups": 7,
+  "scope": "authenticated actual GitHub main fresh clone on same Windows PC; no dependencies/build/database in clone; external existing isolated Python/Node/Chrome/Ollama reused; temporary synthetic databases; not another physical PC or independent model assessment",
+  "checksCompletedAcrossInvocations": true,
+  "firstHarnessPathFailurePreserved": true,
+  "originalDatabase": {
+    "contentsQueried": false,
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "preserved": true
+  },
+  "archived": [
+    {
+      "path": "2026-11-27-github-fresh-clone-complete-results.json",
+      "sha256": "48f75799c9f796c3aa0f5b4a9dcd97ff96153e40b94d3f9dec7047e61833c5dc"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results.json",
+      "sha256": "3b1142f4c58e7552339a7ced7950ec33d11c8fc6a5ffcda325e796c86e2feda2"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone.log",
+      "sha256": "b05becf2f022e05540429fd6e56296f488c898ebac2dc1616238ca891c4139ee"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-monthly-api.json",
+      "sha256": "860c26194917dab7b003013324a6b4d87a03e2151a619b874daa737b2fdc3e27"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-monthly-ui.json",
+      "sha256": "a11ae59a50c01284cd68d447f589ba9d3381cdfd30bb8bb7a66bf9eca5a61245"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-python-focused.log",
+      "sha256": "3d12a01026f056b64a18295544e2282e13eab6032f9249aeda696594f62e1a2c"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-raw-smoke.log",
+      "sha256": "696b0b989f76659ee0a498dcbf0428437ceca9319b82e7b525c860af99ab50ab"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-goal-ui.log",
+      "sha256": "9daa41b73d9782d09133e520083e2d8e25f91a8b76ef0079b028ef952470cbec"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-connections-ui.log",
+      "sha256": "5cc2c5d827636e5a16ba14c7432e63b83f503135f79b54456c77c4d7f12a8e31"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-calendar-ui.log",
+      "sha256": "83327bef747014d03b5cf6e0af5b91060da839fa6b295473330458f997b29ee8"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-actual-monthly-ai-api.log",
+      "sha256": "80ed9b198480d84c8d6ab58bc4f1108651d7edfceb1eecba90705379a68b41d6"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-actual-monthly-ai-ui.log",
+      "sha256": "b61845dfb73c7361bc1fa292b0e1fc6017727ea6af807283e014b48d09ea63fd"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-monthly-ui-chat.png",
+      "sha256": "62ebdad2eceb68bd4f6fc77744b08f38d6238ddcc4ddad2cada1002ce91e5356"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-monthly-ui-approval.png",
+      "sha256": "26964a3d54a2a354a2047fcffc9600b048dd6083722242ba6d4c3b2798805a2d"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-results-monthly-ui-contract.png",
+      "sha256": "9cac626db2f3be8e8861233039941f7199c8accc14199d4970497d1904e84446"
+    },
+    {
+      "path": "2026-11-27-github-fresh-clone-runner.cjs",
+      "sha256": "2cc6b050379e3fbaa431adc8f5410cfefd0a72c957dc6c71714873536b483d2a"
+    },
+    {
+      "path": "2026-11-27-github-monthly-ui-runner.cjs",
+      "sha256": "e5630575e469c64cf0ce3933512a21274057a891bfcb6d946b02971a6d124765"
+    }
+  ],
+  "externalDeployment": false
+}

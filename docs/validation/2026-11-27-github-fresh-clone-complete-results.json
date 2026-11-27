@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-11-27T06:31:19.144Z",
+  "testedCommit": "d4e82821e146482de6c7925551f98ea62f80ba55",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "scope": "authenticated actual GitHub main fresh clone on same Windows PC; no dependencies/build/database in clone; external existing isolated Python/Node/Chrome/Ollama reused; temporary synthetic databases; not another physical PC or independent model assessment",
+  "pythonFocusedTests": 80,
+  "passed": true,
+  "finishedAt": "2026-11-27T06:33:42.514Z",
+  "aggregatedAt": "2026-11-27T06:33:46.434558+00:00",
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "checks": [
+    {
+      "label": "python-focused",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-python-focused.log"
+    },
+    {
+      "label": "raw-smoke",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-raw-smoke.log"
+    },
+    {
+      "label": "goal-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-goal-ui.log"
+    },
+    {
+      "label": "connections-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-connections-ui.log"
+    },
+    {
+      "label": "calendar-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-calendar-ui.log"
+    },
+    {
+      "label": "actual-monthly-ai-api",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-actual-monthly-ai-api.log"
+    },
+    {
+      "label": "actual-monthly-ai-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-actual-monthly-ai-ui.log"
+    }
+  ],
+  "priorHarnessFailure": {
+    "report": "2026-11-27-github-fresh-clone-results.json",
+    "passed": false,
+    "cause": "Relative path to external monthly UI driver resolved after chdir; no application code changed. Previously passed checks preserved; only missing UI check rerun using an absolute driver path."
+  },
+  "confirmedFirstDebit": 200000,
+  "contractOccurrences": 6
+}

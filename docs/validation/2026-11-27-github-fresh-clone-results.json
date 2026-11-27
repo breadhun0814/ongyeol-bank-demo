@@ -1,0 +1,46 @@
+{
+  "passed": false,
+  "startedAt": "2026-11-27T06:31:19.144Z",
+  "testedCommit": "d4e82821e146482de6c7925551f98ea62f80ba55",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "scope": "authenticated actual GitHub main fresh clone on same Windows PC; no dependencies/build/database in clone; external existing isolated Python/Node/Chrome/Ollama reused; temporary synthetic databases; not another physical PC or independent model assessment",
+  "checks": [
+    {
+      "label": "python-focused",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-python-focused.log"
+    },
+    {
+      "label": "raw-smoke",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-raw-smoke.log"
+    },
+    {
+      "label": "goal-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-goal-ui.log"
+    },
+    {
+      "label": "connections-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-connections-ui.log"
+    },
+    {
+      "label": "calendar-ui",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-calendar-ui.log"
+    },
+    {
+      "label": "actual-monthly-ai-api",
+      "exitCode": 0,
+      "log": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\2026-11-27-github-fresh-clone-results-actual-monthly-ai-api.log"
+    }
+  ],
+  "pythonFocusedTests": 80,
+  "error": "Error: ENOENT: no such file or directory, open 'C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\github-fresh-handoff-2026-11-27\\work\\check-bank-final-zip-monthly-ui-2026-11-27.cjs'\n    at Object.openSync (node:fs:621:18)\n    at Object.readFileSync (node:fs:487:35)\n    at Object.<anonymous> (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-github-fresh-clone-2026-11-27.cjs:13:236)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47",
+  "finishedAt": "2026-11-27T06:32:38.072Z"
+}

@@ -1,7 +1,7 @@
 {
   "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
   "documents": 32,
-  "links": 477,
+  "links": 484,
   "missing": [],
   "passed": true,
   "sourceFingerprint": {
@@ -16,7 +16,7 @@
     },
     {
       "path": "CONTINUE_PROMPT.md",
-      "sha256": "107ebe1086954cb585f7fd2c88bd8bc94ff8c9a07c77132cd2ec737bcbaac9b1"
+      "sha256": "fd23c4e427ce2e4a1f305421b992f317be730a9bc62baa401b711fd13b413e6f"
     },
     {
       "path": "DEMO_GUIDE.md",
@@ -64,7 +64,7 @@
     },
     {
       "path": "docs/GITHUB_HANDOFF_2026-11-27.md",
-      "sha256": "1832625489e8d9365b91894eff9f24e92d1a410ed4e0195a681e610b4ec10e90"
+      "sha256": "bcd8f4f18bc3d5a075f8f4977cc1a7cefcb2e3e408abbf0a75d3c5127034983a"
     },
     {
       "path": "docs/GOAL_AUTOMATIC.md",
@@ -112,7 +112,7 @@
     },
     {
       "path": "HANDOFF.md",
-      "sha256": "eb584b5c86ffea8a71df23a7b744789e1607542c6f13e92a8215f787865d03ab"
+      "sha256": "e1f41c50d17a56fc9c324dd83db654d8cfb1952c16698392efdcfe868bfb16a0"
     },
     {
       "path": "LOCAL_AI.md",
@@ -120,7 +120,7 @@
     },
     {
       "path": "PLAN.md",
-      "sha256": "7f3f619f537c24c390894ac7614e9daadfcdeabb614d97b60fa54be29ddf933b"
+      "sha256": "cbcce818bbe8fee3936ffca317b2f9cc549ed5c9dbefbf1c01b1f1b490692516"
     },
     {
       "path": "README.md",
@@ -128,7 +128,7 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "e8b713c9ceeb7a4500244882fe118738eaf35c26e49706e569d60f34befa81ba"
+      "sha256": "19b79177723d618e98d3012f4f6b86fc63316e414cd66a901bc601866042857f"
     },
     {
       "path": "WORKLOG_2026-11-24.md",
