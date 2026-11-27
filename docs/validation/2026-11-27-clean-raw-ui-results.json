@@ -1,0 +1,771 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T01:24:09.696Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "scope": "same Windows PC; source HTML/JS/CSS without dist; clean Python dependencies and separately installed Node dependencies; existing Chrome; automated synthetic UI/font/keyboard checks, not human user or physical mobile evaluation",
+  "cases": [
+    {
+      "view": "account-connections",
+      "width": 320,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 320,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 320,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 390,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 390,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 390,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 768,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 768,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 768,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 1440,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 1440,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "account-connections",
+      "width": 1440,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 320,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 320,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 320,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 390,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 390,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 390,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 768,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 768,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 768,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 1440,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 1440,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-automatic",
+      "width": 1440,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 320,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 320,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 320,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 390,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 390,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 390,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 768,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 768,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 768,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 1440,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 1440,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "goal-approval",
+      "width": 1440,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 320,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 320,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 320,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 390,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 390,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 390,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 768,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 768,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 768,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 1440,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 1440,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "calendar",
+      "width": 1440,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 320,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 320,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 320,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 390,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 390,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 390,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 768,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 768,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 768,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 1440,
+      "fontScale": 1,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 1440,
+      "fontScale": 1.5,
+      "overflow": false,
+      "controlsInsideViewport": true
+    },
+    {
+      "view": "financial-summary",
+      "width": 1440,
+      "fontScale": 2,
+      "overflow": false,
+      "controlsInsideViewport": true
+    }
+  ],
+  "keyboard": [
+    {
+      "view": "account-connections",
+      "stops": [
+        {
+          "tag": "BUTTON",
+          "name": "입출금계좌 관리"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "출금 계좌 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부 기관 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "목표저축"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "만기 알림"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "계좌번호 복사"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "이 계좌 잔액증명서"
+        },
+        {
+          "tag": "INPUT",
+          "name": "name"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "계좌 이름 저장"
+        },
+        {
+          "tag": "SUMMARY",
+          "name": "남아 있는 잔액 · 1건"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "남아 있는 잔액 관리로 이동"
+        }
+      ]
+    },
+    {
+      "view": "goal-automatic",
+      "stops": [
+        {
+          "tag": "BUTTON",
+          "name": "입출금계좌 관리"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "출금 계좌 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부 기관 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "목표저축"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "만기 알림"
+        },
+        {
+          "tag": "INPUT",
+          "name": "name"
+        },
+        {
+          "tag": "INPUT",
+          "name": "target"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        }
+      ]
+    },
+    {
+      "view": "goal-approval",
+      "stops": [
+        {
+          "tag": "BUTTON",
+          "name": "입출금계좌 관리"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "출금 계좌 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "납부 기관 연결"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "목표저축"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "만기 알림"
+        },
+        {
+          "tag": "INPUT",
+          "name": "name"
+        },
+        {
+          "tag": "INPUT",
+          "name": "target"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        },
+        {
+          "tag": "INPUT",
+          "name": "targetDate"
+        }
+      ]
+    },
+    {
+      "view": "calendar",
+      "stops": [
+        {
+          "tag": "BUTTON",
+          "name": "금융 생활 요약"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "예정 거래 새로 확인"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026년 11월"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026년 12월"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2027년 1월"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026-11-27 · 예정 0건 · 잔액 부족 예상 0건"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026-11-28 · 예정 3건 · 잔액 부족 예상 0건"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026-11-29 · 예정 0건 · 잔액 부족 예상 0건"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "2026-11-30 · 예정 0건 · 잔액 부족 예상 0건"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "홈"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "계좌"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "이체"
+        }
+      ]
+    },
+    {
+      "view": "financial-summary",
+      "stops": [
+        {
+          "tag": "SELECT",
+          "name": "period"
+        },
+        {
+          "tag": "SELECT",
+          "name": "horizon"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "금융 요약 조회"
+        },
+        {
+          "tag": "SUMMARY",
+          "name": "예정 회차 4건 보기"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "1회 예약 관리"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "반복 이체 관리"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "날짜별 예정 거래 달력"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "홈"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "계좌"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "이체"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "카드"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "전체"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "view": "account-connections",
+      "width": 1440,
+      "file": "account-connections-1440.png",
+      "sha256": "8f4eabff682d33fc232e3c72fb9e0cb4e0495293f77992dbe8602ec54fe9db46"
+    },
+    {
+      "view": "account-connections",
+      "width": 390,
+      "file": "account-connections-390.png",
+      "sha256": "4e2ac6aa272a2ec5829d657b09d419404715dba58b5fb11bd6a3318f9023a55f"
+    },
+    {
+      "view": "goal-automatic",
+      "width": 1440,
+      "file": "goal-automatic-1440.png",
+      "sha256": "51d450a0531bb6185524a6382d23b08d2ed58545f2917ed91d7c54d3299f4c39"
+    },
+    {
+      "view": "goal-automatic",
+      "width": 390,
+      "file": "goal-automatic-390.png",
+      "sha256": "55e0329a1ab59c7290367c8ad8b9f78153261037f673226d6ac6ed05413721b7"
+    },
+    {
+      "view": "goal-approval",
+      "width": 1440,
+      "file": "goal-approval-1440.png",
+      "sha256": "bb115ae13d9ba8a67ec9aedd0ebd3f070e967005f062622d5ea3b44d6f811124"
+    },
+    {
+      "view": "goal-approval",
+      "width": 390,
+      "file": "goal-approval-390.png",
+      "sha256": "c10bdfff435e60fea8efe1c5770e89b44b58036273a134da39494d4b2f925737"
+    },
+    {
+      "view": "calendar",
+      "width": 1440,
+      "file": "calendar-1440.png",
+      "sha256": "8d0daf7d5eab32de9b1aee4986e06996f397346578c175a7455f8c913dd63f5f"
+    },
+    {
+      "view": "calendar",
+      "width": 390,
+      "file": "calendar-390.png",
+      "sha256": "76b9692ac0e3212c2673e88fd44073895482ef12e5d7d7fce8a46397ffaba0a1"
+    },
+    {
+      "view": "financial-summary",
+      "width": 1440,
+      "file": "financial-summary-1440.png",
+      "sha256": "00ede972da871f48f6700670af2ca962ce718097853305a07468225dff753781"
+    },
+    {
+      "view": "financial-summary",
+      "width": 390,
+      "file": "financial-summary-390.png",
+      "sha256": "76e3d7439fbb7d26ef675cd3d995124b2af705f0710a1688a4d7099bea700923"
+    }
+  ],
+  "chrome": "158.0.8127.38",
+  "sourceHTMLByteMatch": true,
+  "assetsBefore": 3845500,
+  "errors": [],
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "finishedAt": "2026-11-27T01:24:15.383Z"
+}

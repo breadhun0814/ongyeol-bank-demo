@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "at": "2026-11-27T00:15:15.788Z",
+  "scope": "separate synthetic preview database; HTTP/static bytes and ready status plus rejected malformed input; model ready is not an inference score; no protected original database queried",
+  "url": "http://127.0.0.1:4181",
+  "htmlBytesMatchBuiltOutput": true,
+  "localAIReady": true,
+  "unsupportedEncodingRejected": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 216,
+    "value": "5e84f47d25c182deb531da88c83092898e5d0082ce80ee842b884166ffbd23db"
+  }
+}

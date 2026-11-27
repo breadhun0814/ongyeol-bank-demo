@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T01:39:31.577Z",
+  "scope": "same Windows PC; separate synthetic old-version runtime; actual old-to-new CLI backup/restore and schema upgrade; original synthetic DB and all user databases/source preserved; deterministic rules approvals, no model inference",
+  "oldSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 215,
+    "value": "e9341ff6430e017b71ed1a6dc70c69f65a5186f686f7d81316a63433e84da846"
+  },
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "oldSourceUnchanged": true,
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "checks": {
+    "oldGoalAndRevisionAndLedgerPreserved": true,
+    "oldAuthSessionPreserved": true,
+    "oldPendingAIApprovalRestoredAndExecutedOnce": true,
+    "newAutomaticPlanOnOldGoal": true,
+    "newAutomaticExecutions": 3,
+    "goalHeld": 10000,
+    "assetsConserved": true,
+    "originalOldDatabaseSHA256Preserved": true
+  },
+  "oldSyntheticDatabaseSHA256": "40bf01c0c38c72eb2d38d26424149e1bf068c344f28cd37cca19aa37b66beb33",
+  "backupSHA256": "737e0b87d33d060582b5267ac41715163d3e3184d9ccb1e657ad742df81c7b19",
+  "finishedAt": "2026-11-27T01:39:38.038Z"
+}

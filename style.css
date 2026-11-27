@@ -217,3 +217,21 @@ form[data-form="alert"] select{width:100%;min-width:0}.bill-source-index h3{over
  .dashboard-metrics span{white-space:normal;overflow-wrap:anywhere}
  .balance{font-size:clamp(1.2rem,10.5vw,2.4rem);overflow-wrap:anywhere}
 }
+
+/* Registered future work calendar; counts fit seven columns on a 320px viewport. */
+.calendar-months{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.calendar-months button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.finance-calendar{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:4px}
+.finance-calendar caption{text-align:left;color:var(--muted);font-size:.85rem;padding:0 0 12px}
+.finance-calendar th{text-align:center;font-size:.8rem;color:var(--muted);padding:5px 0;border:0}
+.finance-calendar td{padding:0;border:0;vertical-align:top;min-width:0}
+.finance-calendar .calendar-day{position:relative;width:100%;min-width:0;min-height:90px;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:3px;padding:8px 2px;background:#f8fafb;border-color:#e4e9ef;font-weight:500;cursor:pointer}
+.finance-calendar .calendar-day:disabled{opacity:.48;cursor:default}
+.finance-calendar .calendar-day.has-events{background:#eff9f5;color:var(--deep)}
+.finance-calendar .calendar-day[aria-pressed="true"]{border:2px solid var(--green);box-shadow:0 0 0 1px #00816c15}
+.calendar-date{font-size:1rem;font-weight:700}.calendar-day.is-today .calendar-date{color:var(--green)}
+.calendar-day small,.calendar-count{font-size:.7rem;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.calendar-warning{position:absolute;right:4px;top:4px;width:16px;height:16px;line-height:16px;text-align:center;font-size:.7rem;font-weight:800;color:#825200;background:#fff0c2;border-radius:50%}
+@media(max-width:600px){.finance-calendar{border-spacing:2px}.finance-calendar .calendar-day{min-height:72px;padding:5px 0}.calendar-date{font-size:.85rem}.calendar-day small,.calendar-count{font-size:.65rem}.calendar-warning{right:1px;top:1px;width:12px;height:12px;line-height:12px;font-size:.6rem}.calendar-months{gap:5px}.calendar-months button{padding:8px;font-size:.75rem}}
+
+.forecast-entry:focus,.everyday-history[data-auto-sequence]:focus{outline:3px solid #7dcdbf;outline-offset:3px}

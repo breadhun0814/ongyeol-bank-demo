@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "at": "2026-11-27T05:31:46.433681+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "pythonTests": 600,
+  "groups": 56,
+  "latestSourceActualAIMinutes": 45,
+  "latestSourceActualAICycles": 23,
+  "latestSourceMixedMinutes": 135,
+  "latestSourceMixedRequests": 26337,
+  "priorSource": {
+    "fingerprint": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c",
+    "actualLocalAI45Minutes": true,
+    "mixed180Minutes": true
+  },
+  "originalDatabase": {
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "contentsQueried": false,
+    "preserved": true
+  },
+  "githubPush": false,
+  "externalDeployment": false
+}

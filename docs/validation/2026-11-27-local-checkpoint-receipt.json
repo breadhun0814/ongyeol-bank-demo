@@ -1,0 +1,13 @@
+{
+  "archive": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\outputs\\ongyeol-bank-0.5.0-2026-11-27-local-checkpoint.zip",
+  "bytes": 10445458,
+  "sha256": "105ae563d059b756be9216a29ccf5fa79652dcea655b79d7f53ba14ddaba7eca",
+  "verifiedFiles": 1812,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "stage": "checkpoint",
+  "scope": "Intermediate local source snapshot before long-running checks complete; no runtime database/cache/models/dependencies/build output; no GitHub upload or external deployment; not another physical PC verification"
+}

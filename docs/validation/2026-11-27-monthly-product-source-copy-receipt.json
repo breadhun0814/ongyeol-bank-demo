@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "copiedFiles": 1825,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "3d3feb5119a1fcfc3bced5932d25af91510a13612ef3c7b28a31ad5920c5bd7b"
+  },
+  "directory": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\은행 상품 상담 수정 확인 2026-11-27",
+  "manifestSHA256": "42d6161149f15e49b892d8add1b473dffc184b69e67fd954638d8178e1147a18",
+  "scope": "same Windows PC, fresh Unicode source copy; no Git metadata/database/cache/models/dependencies/build output at copying; clean Python and separate Node installation will be checked independently; not another physical PC"
+}

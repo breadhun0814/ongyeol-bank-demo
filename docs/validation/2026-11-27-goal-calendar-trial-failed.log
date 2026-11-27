@@ -1,0 +1,14 @@
+AssertionError [ERR_ASSERTION]: advice-mail: {"error":"JSON 요청과 입력 형식을 확인해 주세요."}
+
+422 !== 400
+
+    at post (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-27\scripts\check-soak.cjs:53:507)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async main (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-27\scripts\check-soak.cjs:133:6) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 422,
+  expected: 400,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "files": [
+    {
+      "path": "2026-11-27-monthly-product-ui-results.json",
+      "sha256": "db9a88c41e56bd933eceac0c382161aa2aa8fc4ffa8f26cc8e187b5756141574"
+    },
+    {
+      "path": "2026-11-27-monthly-product-ui.log",
+      "sha256": "b61845dfb73c7361bc1fa292b0e1fc6017727ea6af807283e014b48d09ea63fd"
+    },
+    {
+      "path": "2026-11-27-monthly-product-ui-runner.cjs",
+      "sha256": "811062066cc325103aacb75d492d433daae83de242406ef533abaf705ee4eea9"
+    },
+    {
+      "path": "2026-11-27-monthly-product-ui-results-chat.png",
+      "sha256": "62ebdad2eceb68bd4f6fc77744b08f38d6238ddcc4ddad2cada1002ce91e5356"
+    },
+    {
+      "path": "2026-11-27-monthly-product-ui-results-approval.png",
+      "sha256": "7c6e8b5b1f7fc41669e57860b39dec00edf77e295bf681104cb5a4f81879324b"
+    },
+    {
+      "path": "2026-11-27-monthly-product-ui-results-contract.png",
+      "sha256": "3d337e142e8832c67bf0e0ef58973d5141996ccde69d0b44db68ae925ed5b601"
+    }
+  ]
+}

@@ -130,6 +130,9 @@ def advance(bank, day):
     from .models import BillInvoice
     from .bill_payments import execute_scheduled
     bills = [r for r in bank.s.scalars(select(BillInvoice)) if r.body['status']=='예약 중' and (date.fromisoformat(r.body['scheduledDate'])-base_date(bank)).days <= day]
+    from .goal_automatic import next_date as goal_next, execute as goal_execute
+    from .models import GoalAutoPlan
+    goal_plans = [r for r in bank.s.scalars(select(GoalAutoPlan)) if r.body["status"]=="진행 중"]
     while True:
         due = [(r.body["day"], 0, r.id, r) for r in schedules]
         due += [((date.fromisoformat(r.body['scheduledDate'])-base_date(bank)).days, 3, r.id, r) for r in bills]
@@ -141,9 +144,13 @@ def advance(bank, day):
                 if installment_day <= day:
                     due.append((installment_day, 2, deposit.id, deposit))
         due += [((next_date(p.body) - base_date(bank)).days, 1, p.id, p) for p in plans if (next_date(p.body) - base_date(bank)).days <= day]
+        due += [((goal_next(r.body)-base_date(bank)).days,4,r.goal_id,r) for r in goal_plans if r.body["status"]=="진행 중" and (goal_next(r.body)-base_date(bank)).days<=day]
         if not due:
             break
         due_day, kind, _, row = min(due, key=lambda item: item[:3])
+        if kind == 4:
+            goal_execute(bank,row,base_date(bank)+timedelta(days=due_day))
+            continue
         if kind == 3:
             execute_scheduled(bank,row,base_date(bank)+timedelta(days=due_day))
             bills.remove(row)

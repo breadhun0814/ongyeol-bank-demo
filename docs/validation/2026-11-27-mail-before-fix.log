@@ -1,0 +1,64 @@
+FFFFFFFFF..                                                              [100%]
+================================== FAILURES ===================================
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Type-False] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Type-True] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Transfer-Encoding-False] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Transfer-Encoding-True] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Disposition-False] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_duplicate_body_interpretation_headers_require_manual_copy[Content-Disposition-True] _
+..\test_mail_integrity_2026_11_27.py:37: in test_duplicate_body_interpretation_headers_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+____ test_nested_truncated_body_container_is_not_silently_accepted[mixed] _____
+..\test_mail_integrity_2026_11_27.py:48: in test_nested_truncated_body_container_is_not_silently_accepted
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+___ test_nested_truncated_body_container_is_not_silently_accepted[related] ____
+..\test_mail_integrity_2026_11_27.py:48: in test_nested_truncated_body_container_is_not_silently_accepted
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+___________ test_conflicting_charset_parameters_require_manual_copy ___________
+..\test_mail_integrity_2026_11_27.py:56: in test_conflicting_charset_parameters_require_manual_copy
+    assert response.status_code == 400 and MESSAGE in response.json()['error']
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+============================== warnings summary ===============================
+..\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\ongyeol-bank-2026-11-25\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Type-False]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Type-True]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Transfer-Encoding-False]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Transfer-Encoding-True]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Disposition-False]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_duplicate_body_interpretation_headers_require_manual_copy[Content-Disposition-True]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_nested_truncated_body_container_is_not_silently_accepted[mixed]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_nested_truncated_body_container_is_not_silently_accepted[related]
+FAILED ..\test_mail_integrity_2026_11_27.py::test_conflicting_charset_parameters_require_manual_copy
+9 failed, 2 passed, 1 warning in 4.37s

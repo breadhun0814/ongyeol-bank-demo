@@ -345,6 +345,9 @@ class Banking:
         if path.startswith('bill-'):
             from .bill_payments import confirm
             return confirm(self,path,data)
+        if path.startswith('goal-auto-'):
+            from .goal_automatic import confirm
+            return confirm(self,path,data)
         if path.startswith('goal-'):
             from .goals import confirm
             return confirm(self,path,data)
@@ -422,6 +425,9 @@ class Banking:
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path == "financial-calendar":
+            from .financial_calendar import listing
+            return listing(self,data)
         if path in BILL_CONNECTION_INPUTS:
             if path=='bill-connections' or path.startswith('bill-connection-'):
                 from .bill_connections import route
@@ -435,6 +441,9 @@ class Banking:
             return route(self,path,data)
         if path.startswith('bill-'):
             from .bill_payments import route
+            return route(self,path,data)
+        if path.startswith('goal-auto-'):
+            from .goal_automatic import route
             return route(self,path,data)
         if path.startswith('goal-'):
             from .goals import route

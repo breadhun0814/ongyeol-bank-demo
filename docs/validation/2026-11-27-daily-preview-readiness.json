@@ -1,0 +1,18 @@
+{
+  "calendarAPIReady": true,
+  "accountConnectionsAPIReady": true,
+  "goalAutomaticAPIReady": true,
+  "previewBackupSHA256": "6ab874d43b658d4668e1bbf151eb1d1f251e4ecbe9783f3fbf4b3542a5f28c85",
+  "passed": true,
+  "at": "2026-11-27T01:27:36.072Z",
+  "scope": "separate synthetic preview database; HTTP/static bytes and ready status plus rejected malformed input; model ready is not an inference score; no protected original database queried",
+  "url": "http://127.0.0.1:4181",
+  "htmlBytesMatchBuiltOutput": true,
+  "localAIReady": true,
+  "unsupportedEncodingRejected": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  }
+}

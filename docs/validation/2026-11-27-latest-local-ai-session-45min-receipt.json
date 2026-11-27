@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "cycles": 23,
+  "requests": 255,
+  "actualElapsedMs": 2700014,
+  "finishedAt": "2026-11-27T04:06:06.447Z",
+  "files": [
+    {
+      "path": "2026-11-27-latest-local-ai-session-45min-results.json",
+      "sha256": "5d64e518995026e386a06edb6b675dcfb705c6903e57cc38446a225ba3890a3b"
+    },
+    {
+      "path": "2026-11-27-latest-local-ai-session-45min.log",
+      "sha256": "8e6603e5a33fc5be02fc9b27b2fedc9dc77f43c08eba3194de74b07b2cdf93ec"
+    },
+    {
+      "path": "2026-11-27-latest-local-ai-session-45min-runner.cjs",
+      "sha256": "404a28cbba9be365ae5d471823f78856a40923a154b7ba79f80dea5eecd9e3f9"
+    }
+  ]
+}

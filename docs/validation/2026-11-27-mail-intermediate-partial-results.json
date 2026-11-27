@@ -1,0 +1,76 @@
+{
+  "startedAt": "2026-11-27T00:06:19.466Z",
+  "localAIRequested": true,
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "id": "javascript",
+      "label": "JavaScript 문법",
+      "status": "passed",
+      "elapsedMs": 39,
+      "exitCode": 0,
+      "log": "test-results/check-javascript.log"
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript 검사",
+      "status": "passed",
+      "elapsedMs": 953,
+      "exitCode": 0,
+      "log": "test-results/check-typescript.log"
+    },
+    {
+      "id": "build",
+      "label": "Vite 프로덕션 빌드",
+      "status": "passed",
+      "elapsedMs": 772,
+      "exitCode": 0,
+      "log": "test-results/check-build.log"
+    },
+    {
+      "id": "launchers",
+      "label": "Windows 로컬 AI 실행기·명시 다운로드",
+      "status": "passed",
+      "elapsedMs": 2174,
+      "exitCode": 0,
+      "log": "test-results/check-launchers.log"
+    },
+    {
+      "id": "python",
+      "label": "Python 전체 회귀",
+      "status": "passed",
+      "elapsedMs": 187384,
+      "exitCode": 0,
+      "log": "test-results/check-python.log"
+    },
+    {
+      "id": "migrations",
+      "label": "이전 스키마 업그레이드·왕복",
+      "status": "passed",
+      "elapsedMs": 3429,
+      "exitCode": 0,
+      "log": "test-results/check-migrations.log"
+    },
+    {
+      "id": "restart",
+      "label": "원장 프로세스 재시작",
+      "status": "passed",
+      "elapsedMs": 6551,
+      "exitCode": 0,
+      "log": "test-results/check-restart.log"
+    },
+    {
+      "id": "ai-restart",
+      "label": "AI 승인 프로세스 재시작 · 규칙 대체",
+      "status": "passed",
+      "elapsedMs": 6394,
+      "exitCode": 0,
+      "log": "test-results/check-ai-restart.log"
+    }
+  ],
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 216,
+    "value": "18d0d85111d7af42fe578712c7a6bc07186ca852ed7d8adbb4af215de3457a88"
+  }
+}

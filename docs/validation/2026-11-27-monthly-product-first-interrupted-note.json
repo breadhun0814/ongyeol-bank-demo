@@ -1,0 +1,12 @@
+{
+  "status": "interrupted",
+  "passed": false,
+  "at": "2026-11-27T03:13:06.099987+00:00",
+  "reason": "Adjacent 알려줘/보여줘 monthly product routing gap found; stopped by agent for a broader correction; raw running snapshot is not completion",
+  "iterationsAtLastSnapshot": 152,
+  "requestsAtLastSnapshot": 1083,
+  "sourceFingerprint": {
+    "fileCount": 228,
+    "sha256": "3d3feb5119a1fcfc3bced5932d25af91510a13612ef3c7b28a31ad5920c5bd7b"
+  }
+}

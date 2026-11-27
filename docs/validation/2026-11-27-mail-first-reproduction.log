@@ -1,0 +1,3 @@
+{"case": "nested-truncated", "parserDefects": [{"type": "multipart/alternative", "defects": ["CloseBoundaryNotFoundDefect"]}], "accepted": true, "result": {"text": "INV-204: 700\r\nINV-205: 500"}}
+{"case": "duplicate-content-type", "parserDefects": [], "accepted": true, "result": {"text": "INV-204: 700\r\nINV-205: 500"}}
+{"case": "duplicate-transfer-encoding", "parserDefects": [], "accepted": true, "result": {"text": "INV-204: 700\r\nINV-205: 500"}}

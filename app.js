@@ -32,11 +32,12 @@ let remittanceDraft;
 let transcriptJobs=[], transcriptId, transcriptAudio;
 let ticketAudio;
 let financialData,financialFilters={period:'this-month',horizon:30};
+let financialCalendar,calendarMonth,calendarDay,calendarVisibleCount=20;
 let billsData, maturityData, checkingDetail, goalDetail, billReceipt;
 let billFilters={month:'',status:''},billFocusId;
 let productAdminData,productAdminDetail,fundingData,billConnectionsData,billSource;
 const everydayPages=['납부 기관 연결','청구서 원본','출금 계좌 연결','입출금계좌 관리','입출금계좌 내역','납부','납부 확인증','목표저축','목표저축 내역','만기 알림'];
-const everydayLabels={'bill-connection-open':'납부 기관 연결','bill-connection-update':'납부 기관 조건 변경','bill-connection-stop':'납부 기관 연결 해지','bill-sync':'연결 청구서 불러오기','bill-csv':'CSV 청구서 가져오기','bill-correction':'청구서 정정','funding-change':'출금 계좌 연결 변경','schedule':'예약 이체','recurring':'반복 이체','checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
+const everydayLabels={'goal-auto':'매달 자동모으기 등록·변경','goal-auto-stop':'매달 자동모으기 중지','bill-connection-open':'납부 기관 연결','bill-connection-update':'납부 기관 조건 변경','bill-connection-stop':'납부 기관 연결 해지','bill-sync':'연결 청구서 불러오기','bill-csv':'CSV 청구서 가져오기','bill-correction':'청구서 정정','funding-change':'출금 계좌 연결 변경','schedule':'예약 이체','recurring':'반복 이체','checking-open':'입출금계좌 개설','checking-default':'기본 계좌 변경','checking-close':'입출금계좌 해지','own-move':'내 계좌 이동','bill-import':'가상 청구서 불러오기','bill-pay':'가상 납부','bill-stop':'예약 납부 취소','goal-open':'목표저축 만들기','goal-move':'목표저축 금액 이동','goal-close':'목표저축 종료'};
 const won = value => Number(value).toLocaleString('ko-KR') + '원';
 const foreignAmount = (minor,currency,digits) => currency+' '+(minor/10**digits).toLocaleString('ko-KR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,8 +65,8 @@ const retryKeys = new Map();
 async function api(name, input={}) {
   const body=JSON.stringify(input);
   const signature=token+':'+name+':'+body;
-  const mutation=!['login','state','receipt','statement','rule-test','ai-status','ai-list','ai-evaluation','ai-ticket-draft','work-list','work-get','work-parse','recurring-history','ledger-search','advice-candidates','advice-mail','advice-analyze','transaction-details','attachment-read','alert-list','login-history','financial-summary','remittance-draft-get','stt-list','stt-audio','stt-ticket-audio'].includes(name) && !name.endsWith('-preview');
-  const readProduct=['bill-connections','bill-csv-template','bill-correction-template','bill-source-read','funding-settings','product-admin-list','product-admin-detail','product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','maturity-list'].includes(name);
+  const mutation=!['login','state','receipt','statement','rule-test','ai-status','ai-list','ai-evaluation','ai-ticket-draft','work-list','work-get','work-parse','recurring-history','ledger-search','advice-candidates','advice-mail','advice-analyze','transaction-details','attachment-read','alert-list','login-history','financial-summary','financial-calendar','remittance-draft-get','stt-list','stt-audio','stt-ticket-audio'].includes(name) && !name.endsWith('-preview');
+  const readProduct=['bill-connections','bill-csv-template','bill-correction-template','bill-source-read','funding-settings','product-admin-list','product-admin-detail','product-catalog','product-detail','product-compare','product-calculate','savings-account-detail','card-products','card-benefit-quote','account-overview','checking-list','checking-detail','bill-list','bill-receipt','goal-list','goal-detail','goal-auto-history','maturity-list'].includes(name);
   if (mutation && !readProduct && !retryKeys.has(signature)) retryKeys.set(signature,crypto.randomUUID());
   const headers={'Content-Type':'application/json',Authorization:'Bearer '+token};
   if (mutation && !readProduct) headers['Idempotency-Key']=retryKeys.get(signature);
@@ -86,6 +87,7 @@ async function refresh() {
     URL.revokeObjectURL(ticketAudio.url);ticketAudio=undefined;
   }
   if(role==='personal'&&ledgerResult)ledgerResult=await api('ledger-search',ledgerFilters);
+  if(role==='personal'&&page==='예정 거래 달력')await loadFinancialCalendar();
   if(role==='personal'&&page==='금융 생활')financialData=await api('financial-summary',financialFilters);
   if(role==='personal'&&page==='맞춤 알림')alertData=await api('alert-list');
   if(role==='personal'&&page==='상품몰')productData=await api('product-catalog',productFilters);
@@ -126,6 +128,7 @@ async function login(nextRole) {
   loginHistory=undefined;
   transactionDetail=undefined;
   alertData=editingAlert=undefined;
+  financialCalendar=calendarMonth=calendarDay=undefined;calendarVisibleCount=20;
   financialData=undefined;financialFilters={period:'this-month',horizon:30};
   billsData=maturityData=checkingDetail=goalDetail=billReceipt=undefined;
   billFilters={month:'',status:''};
@@ -368,6 +371,7 @@ function personal() {
   if(page==='계좌 상세')return accountOverviewPage();
   if(page==='예금 상품')return savingsPage();
   if(page==='정기 적금')return savingsPage(true);
+  if(page==='예정 거래 달력')return financialCalendarPage();
   if(page==='금융 생활')return financialPage();
   if(page==='설정')return settingsPage();
   if(page==='내 업무')return workPage();
@@ -386,7 +390,7 @@ function personal() {
   }
   if (page==='이체') return transferPage();
   if (page==='카드') return cardPage();
-  if (page==='전체') return heading('전체 메뉴')+everydayNavigation()+panel('시연 업무',`<div class="buttons">${btn('알림함','page:알림함')}${btn('맞춤 알림','page:맞춤 알림')}${btn('고객 문의','page:고객 문의')}${btn('로컬 음성 전사','page:음성 전사')}${btn('내 업무·양식','page:내 업무')}${btn('설정','page:설정')}${btn('금융 생활','page:금융 생활')}${btn('금융상품몰','page:상품몰')}${btn('예금 상품 비교','page:예금 상품')}${btn('외화 계좌·해외송금 초안','page:외화 계좌')}${btn('정기 적금 상품','page:정기 적금')}${btn('반복 이체','transfer-tab:recurring')}${btn('AI 작동 방식','page:AI 작동 방식')}</div>`);
+  if (page==='전체') return heading('전체 메뉴')+everydayNavigation()+panel('시연 업무',`<div class="buttons">${btn('알림함','page:알림함')}${btn('맞춤 알림','page:맞춤 알림')}${btn('고객 문의','page:고객 문의')}${btn('로컬 음성 전사','page:음성 전사')}${btn('내 업무·양식','page:내 업무')}${btn('설정','page:설정')}${btn('금융 생활','page:금융 생활')}${btn('예정 거래 달력','page:예정 거래 달력')}${btn('금융상품몰','page:상품몰')}${btn('예금 상품 비교','page:예금 상품')}${btn('외화 계좌·해외송금 초안','page:외화 계좌')}${btn('정기 적금 상품','page:정기 적금')}${btn('반복 이체','transfer-tab:recurring')}${btn('AI 작동 방식','page:AI 작동 방식')}</div>`);
   if (page==='알림함') return heading('알림함')+btn('맞춤 알림 설정','page:맞춤 알림')+panel('앱 알림',row('읽지 않은 알림',state.notifications.filter(n=>!n.readAt).length+'건')+btn('모두 읽음','notifications-read-all')+state.notifications.map(n=>`<article class="notification-item ${n.readAt?'is-read':''}"><p>${esc(n.text)}</p><div><small>${n.at?date(n.at):'기록 시각 미확인'} · ${n.readAt?'읽음':'읽지 않음'}</small>${!n.readAt?btn('읽음 표시','notification-read:'+n.id):''}</div></article>`).join('')+(!state.notifications.length?'<p class="muted">알림이 없습니다.</p>':''));
   if (page==='AI 작동 방식') return heading('AI 작동 방식')+panel('연결 상태',`<p>${esc(aiStatus?.reason)} · ${esc(aiStatus?.chatModel)} · 임베딩 ${esc(aiStatus?.embeddingModel)}</p><p>LangGraph · SQLite 저장 / Qdrant 로컬 검색</p>${btn('AI 연결 확인','ai-check')}`)+panel('관찰 가능한 처리 기록',state.messages.filter(m=>m.evidence||m.ai).map(m=>transferScopeChanges(m.filterChanges)+details(m.evidence)+aiDetails(m.ai)).join('')||'아직 조회 기록이 없습니다.')+panel('평가','검색과 로컬 기본 모델 검사는 검증 문서에 기록되어 있습니다.');
   if (page==='확인증' && receipt) return `<section class="receipt"><div class="document-seal">${icon('shield')} 온결은행 · 가상 금융 서비스</div><h1>가상 이체확인증</h1><p>시연용 · 온결은행</p>${row('받는 분',esc(receipt.recipient))}${row('가상 이체 금액',won(receipt.amount))}${transferMetadata(receipt)}${row('이체 일시',date(receipt.at))}${row('은행 처리 상태',esc(receipt.status))}${row('수취인 확인',esc(receipt.recipientStatus))}<p class="document-id">거래 ID ${esc(receipt.id)}</p><div class="buttons">${btn('인쇄·PDF 저장','print')}${btn('이 거래에 문의','inquire:'+receipt.id)}</div></section>`;
@@ -683,13 +687,35 @@ function settingsPage(){
   const p=state.preferences;
   return heading('설정')+panel('계좌 표시와 앱 알림',`<form data-form="preferences"><label>화면에 표시할 계좌 별칭<input name="accountAlias" required maxlength="40" value="${esc(p.accountAlias)}"></label><label class="toggle-label"><input name="notifications" type="checkbox" ${p.notifications?'checked':''}> 이후 가상 업무의 앱 알림 받기</label><p class="muted">별칭은 화면 표시에 사용합니다. 발급 문서의 계좌명과 원장은 유지됩니다. 알림을 꺼도 이미 저장된 알림은 남습니다.</p><button class="primary">설정 저장</button></form>`)+panel('시연 로그인 이력',btn('로그인 이력 조회','login-history')+(loginHistory?loginHistory.logins.map(e=>row(esc(e.result),date(e.at))).join('')+(loginHistory.olderOmitted?'<p class="muted">최근 50건을 표시합니다.</p>':''):'<p class="muted">현재 시연 계정의 성공한 로그인 시각을 조회할 수 있습니다.</p>'))+(p.changes?.length?panel('설정 변경 기록',`<details><summary>최근 ${p.changes.length}건</summary>${[...p.changes].reverse().map(c=>`<div class="history-entry">${row(date(c.at),c.after.notifications?'알림 켬':'알림 끔')}<p>${esc(c.before.accountAlias)} → ${esc(c.after.accountAlias)}</p></div>`).join('')}</details>`):'');
 }
+async function loadFinancialCalendar(month=calendarMonth){
+  const base=new Date(state.clockDate.slice(0,7)+'-01T12:00:00Z');
+  const available=[0,1,2].map(i=>{const d=new Date(base);d.setUTCMonth(d.getUTCMonth()+i);return d.toISOString().slice(0,7);});
+  financialCalendar=await api('financial-calendar',{month:available.includes(month)?month:null});
+  calendarMonth=financialCalendar.month;
+  if(!financialCalendar.days.some(d=>d.date===calendarDay&&!d.isPast))calendarDay=(financialCalendar.days.find(d=>d.count)||financialCalendar.days.find(d=>!d.isPast)).date;
+  calendarVisibleCount=20;
+}
+function financialCalendarPage(){
+  const d=financialCalendar;if(!d)return heading('예정 거래 달력');
+  const selected=d.days.find(day=>day.date===calendarDay)||d.days[0],labels=['일','월','화','수','목','금','토'];
+  const cells=Array.from({length:d.firstWeekday},()=>'<td aria-hidden="true"></td>');
+  for(const day of d.days)cells.push(`<td><button type="button" class="calendar-day ${day.isToday?'is-today':''} ${day.count?'has-events':''}" data-action="calendar-day:${day.date}" aria-label="${day.date} · 예정 ${day.count}건 · 잔액 부족 예상 ${day.insufficientCount}건" aria-pressed="${day.date===calendarDay}" ${day.isPast?'disabled':''}><span class="calendar-date">${day.day}</span>${day.isToday?'<small>오늘</small>':''}${day.count?`<span class="calendar-count">${day.count>99?'99+':day.count}건</span>`:''}${day.insufficientCount?'<span class="calendar-warning" aria-hidden="true">!</span>':''}</button></td>`);
+  while(cells.length%7)cells.push('<td aria-hidden="true"></td>');
+  const weeks=Array.from({length:cells.length/7},(_,i)=>'<tr>'+cells.slice(i*7,i*7+7).join('')+'</tr>').join('');
+  const entries=selected.events.slice(0,calendarVisibleCount).map((e,index)=>`<article class="forecast-entry" id="calendar-entry-${index}" tabindex="-1">${row(esc(e.name),`${e.direction==='credit'?'+':'−'}${won(e.amount)}`)}<p>${esc(e.accountName)} · <span class="status-tag ${e.projectedStatus==='잔액 부족 예상'?'is-warning':''}">${esc(e.projectedStatus)}</span></p>${row('처리 후 계좌 잔액 예상',won(e.balanceAfter))}</article>`).join('');
+  return heading('예정 거래 달력')+`<p class="form-help">${esc(d.notice)}</p><div class="buttons">${btn('금융 생활 요약','page:금융 생활')}${btn('예정 거래 새로 확인','calendar-refresh')}</div>`+
+    `<div class="dashboard-metrics finance-metrics"><div><span>이 달 예정 출금</span><strong>${won(d.outgoingTotal)}</strong><small>실행 가능 예상 ${won(d.payableOutgoingTotal)}</small></div><div><span>이 달 예정 만기 입금</span><strong>${won(d.incomeTotal)}</strong><small>등록된 계약 기준</small></div><div><span>잔액 부족 예상</span><strong>${d.insufficientCount}건</strong><small>예정 업무 총 ${d.count}건</small></div></div>`+
+    panel('날짜별 예정 업무',`<div class="calendar-months" aria-label="조회 월">${d.availableMonths.map(m=>`<button type="button" data-action="calendar-month:${m}" aria-pressed="${m===d.month}">${m.slice(0,4)}년 ${Number(m.slice(5))}월</button>`).join('')}</div><table class="finance-calendar"><caption>${esc(d.month)} 예정 거래 · 모의 기준일 ${esc(d.clockDate)}</caption><thead><tr>${labels.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${weeks}</tbody></table><p class="form-help">날짜를 누르면 계좌별 출금·만기 입금과 잔액 부족 예상을 볼 수 있습니다. 지난 날짜는 완료 거래내역에서 확인하세요.</p>`)+
+    panel('선택한 날짜의 예정 업무',`<h3 id="calendar-day-title" tabindex="-1">${esc(selected.date)} · ${selected.count}건</h3>${row('예정 출금 / 만기 입금',won(selected.outgoingTotal)+' / '+won(selected.incomeTotal))}${entries||'<p class="muted">이 날짜에 등록된 미래 업무가 없습니다.</p>'}${selected.events.length>calendarVisibleCount?btn('이 날짜의 예정 업무 더 보기','calendar-more'):''}`)+
+    panel('조회 월말의 계좌별 예상',fundingProjectionRows(d)+row('입출금 전체 예상 합계',won(d.projectedCheckingTotal))+row('목표저축 예상 보관액',won(d.projectedGoalHeldTotal))+`<p class="form-help">${esc(d.assumption)}</p><small>조회 시점 ${date(d.asOf)} · ${esc(d.endDate)}까지 등록된 일정 반영</small>`);
+}
 function financialPage(){
   const d=financialData;
   if(!d)return heading('금융 생활')+panel('조회',btn('금융 요약 조회','finance-refresh'));
   const p=d.projection,max=Math.max(1,...Object.values(d.categories).map(Math.abs));
   const categories=Object.entries(d.categories).map(([name,value])=>`<div class="finance-category">${row(cardCategories[name]||esc(name),won(value))}<div class="finance-bar"><span class="${value<0?'is-credit':''}" style="width:${Math.round(Math.abs(value)/max*100)}%"></span></div></div>`).join('');
-  const events=p.events.map(e=>`<div class="forecast-entry">${row(esc(e.date)+' · '+esc(e.name),won(e.amount))}<p><span class="status-tag ${e.projectedStatus==='잔액 부족 예상'?'is-warning':''}">${esc(e.projectedStatus)}</span> ${esc(checkingName(e.accountId))} · ${e.kind==='savings-maturity'?'예금·적금 만기 입금':e.kind==='savings-installment'?e.occurrence+'회차 적금 납입':e.kind==='recurring'?e.occurrence+'회차 반복':e.kind==='bill'?'예약 납부':'1회 예약'} · 처리 후 예상 ${won(e.balanceAfter)}</p></div>`).join('');
-  return heading('금융 생활')+panel('조회 조건',`<form data-form="financial-summary"><div class="form-grid"><label>은행 기록 월<select name="period"><option value="this-month" ${financialFilters.period==='this-month'?'selected':''}>이번 달</option><option value="last-month" ${financialFilters.period==='last-month'?'selected':''}>지난달</option></select></label><label>모의 예정 기간<select name="horizon">${[7,30,90].map(v=>`<option value="${v}" ${v===financialFilters.horizon?'selected':''}>다음 ${v}일</option>`).join('')}</select></label></div><button>금융 요약 조회</button></form><p class="muted">${esc(d.month)} · ${esc(d.dateBasis)} · 기록 ${d.transactionCount}건</p>`)+`<div class="dashboard-metrics finance-metrics"><div><span>가상 이체 출금</span><strong>${won(d.transferOut)}</strong><small>소비와 구분한 이체 합계</small></div><div><span>카드 승인·취소 차액</span><strong>${won(d.cardNet)}</strong><small>승인 ${won(d.cardApproved)}</small></div><div><span>카드 취소 복구</span><strong>${won(d.cardRefunded)}</strong><small>해당 월에 복구한 금액</small></div></div><div class="business-grid">`+panel('카드 분류별 차액',categories||'<p class="muted">이 달에 기록된 가상 카드 내역이 없습니다.</p>')+panel('가상 가맹점별 차액',d.merchants.length?d.merchants.map(m=>row(esc(m.name),won(m.net))).join(''):'<p class="muted">가맹점 기록이 없습니다.</p>')+'</div>'+panel('등록한 계획의 예정 잔액',row('입출금 전체 현재 합계',won(p.accountProjections.reduce((total,a)=>total+a.currentBalance,0)))+row('입출금 전체 예상 합계',won(p.projectedCheckingTotal))+fundingProjectionRows(p)+row('원래 연결 계좌 현재 잔액',won(p.currentBalance))+row('원래 연결 계좌의 다음 '+p.horizon+'일 후 예상',won(p.projectedBalance))+row('등록된 실행 대상',p.count+'건 · '+won(p.attemptedTotal))+row('실행 가능한 금액',won(p.payableTotal))+row('잔액 부족 예상',p.insufficientCount+'건')+`<p class="muted">모의 ${esc(p.clockDate)}~${esc(p.endDate)} · ${esc(p.assumption)}</p><details><summary>예정 회차 ${p.count}건 보기</summary>${events||'<p>이 기간에 등록된 계획이 없습니다.</p>'}${p.olderEventsOmitted?'<p class="muted">가까운 50건을 표시합니다. 합계에는 전체 대상이 포함됩니다.</p>':''}</details><div class="buttons">${btn('1회 예약 관리','transfer-tab:schedule')}${btn('반복 이체 관리','transfer-tab:recurring')}</div>`)+`<small class="muted">조회 시점 ${date(d.asOf)} · 원장 v${d.version} · 이체와 카드 내역만 반영</small>`;
+  const events=p.events.map(e=>`<div class="forecast-entry">${row(esc(e.date)+' · '+esc(e.name),won(e.amount))}<p><span class="status-tag ${e.projectedStatus==='잔액 부족 예상'?'is-warning':''}">${esc(e.projectedStatus)}</span> ${esc(checkingName(e.accountId))} · ${e.kind==='savings-maturity'?'예금·적금 만기 입금':e.kind==='savings-installment'?e.occurrence+'회차 적금 납입':e.kind==='recurring'?e.occurrence+'회차 반복':e.kind==='bill'?'예약 납부':e.kind==='goal-auto'?e.occurrence+'회차 목표 자동모으기':'1회 예약'} · 처리 후 예상 ${won(e.balanceAfter)}</p></div>`).join('');
+  return heading('금융 생활')+panel('조회 조건',`<form data-form="financial-summary"><div class="form-grid"><label>은행 기록 월<select name="period"><option value="this-month" ${financialFilters.period==='this-month'?'selected':''}>이번 달</option><option value="last-month" ${financialFilters.period==='last-month'?'selected':''}>지난달</option></select></label><label>모의 예정 기간<select name="horizon">${[7,30,90].map(v=>`<option value="${v}" ${v===financialFilters.horizon?'selected':''}>다음 ${v}일</option>`).join('')}</select></label></div><button>금융 요약 조회</button></form><p class="muted">${esc(d.month)} · ${esc(d.dateBasis)} · 기록 ${d.transactionCount}건</p>`)+`<div class="dashboard-metrics finance-metrics"><div><span>가상 이체 출금</span><strong>${won(d.transferOut)}</strong><small>소비와 구분한 이체 합계</small></div><div><span>카드 승인·취소 차액</span><strong>${won(d.cardNet)}</strong><small>승인 ${won(d.cardApproved)}</small></div><div><span>카드 취소 복구</span><strong>${won(d.cardRefunded)}</strong><small>해당 월에 복구한 금액</small></div></div><div class="business-grid">`+panel('카드 분류별 차액',categories||'<p class="muted">이 달에 기록된 가상 카드 내역이 없습니다.</p>')+panel('가상 가맹점별 차액',d.merchants.length?d.merchants.map(m=>row(esc(m.name),won(m.net))).join(''):'<p class="muted">가맹점 기록이 없습니다.</p>')+'</div>'+panel('등록한 계획의 예정 잔액',row('입출금 전체 현재 합계',won(p.accountProjections.reduce((total,a)=>total+a.currentBalance,0)))+row('입출금 전체 예상 합계',won(p.projectedCheckingTotal))+row('목표저축 예상 보관액',won(p.projectedGoalHeldTotal))+fundingProjectionRows(p)+row('원래 연결 계좌 현재 잔액',won(p.currentBalance))+row('원래 연결 계좌의 다음 '+p.horizon+'일 후 예상',won(p.projectedBalance))+row('등록된 실행 대상',p.count+'건 · '+won(p.attemptedTotal))+row('실행 가능한 금액',won(p.payableTotal))+row('잔액 부족 예상',p.insufficientCount+'건')+`<p class="muted">모의 ${esc(p.clockDate)}~${esc(p.endDate)} · ${esc(p.assumption)}</p><details><summary>예정 회차 ${p.count}건 보기</summary>${events||'<p>이 기간에 등록된 계획이 없습니다.</p>'}${p.olderEventsOmitted?'<p class="muted">가까운 50건을 표시합니다. 합계에는 전체 대상이 포함됩니다.</p>':''}</details><div class="buttons">${btn('1회 예약 관리','transfer-tab:schedule')}${btn('반복 이체 관리','transfer-tab:recurring')}${btn('날짜별 예정 거래 달력','page:예정 거래 달력')}</div>`)+`<small class="muted">조회 시점 ${date(d.asOf)} · 원장 v${d.version} · 해당 월 이체·카드·납부 내역과 승인한 모의 일정 반영</small>`;
 }
 const cardCategories={food:'식비',transport:'교통',shopping:'쇼핑',living:'생활',other:'기타'};
 function cardPage(){
@@ -1155,6 +1181,10 @@ document.addEventListener('click', event=>{
     }
     if(name==='alert-toggle'||name==='alert-delete'){const r=alertData.rules.find(r=>r.id===id);await api(name==='alert-delete'?name:'alert-update',name==='alert-delete'?{id,revision:r.revision}:{...Object.fromEntries(['id','revision','name','kind','threshold','sourceKind','accountId'].map(k=>[k,r[k]])),enabled:!r.enabled});editingAlert=undefined;return refresh();}
     if(name==='transaction-edit'){transactionDetail=await api('transaction-details',{id:decodeURIComponent(id)});page='거래 표시 관리';return render();}
+    if(name==='calendar-month'){calendarDay=undefined;await loadFinancialCalendar(id);return renderProductDestination();}
+    if(name==='calendar-refresh'){await refresh();return;}
+    if(name==='calendar-day'){if(!financialCalendar.days.some(d=>d.date===id&&!d.isPast))return;calendarDay=id;calendarVisibleCount=20;render();document.querySelector('#calendar-day-title')?.focus();return;}
+    if(name==='calendar-more'){const first=calendarVisibleCount;calendarVisibleCount+=20;render();document.getElementById('calendar-entry-'+first)?.focus();return;}
     if(name==='finance-refresh'){financialData=await api('financial-summary',financialFilters);return render();}
     if(name==='login-history'){loginHistory=await api(name);return render();}
     if(name==='notification-read'){await api('notifications-read',{ids:[id]});return refresh();}
@@ -1562,6 +1592,11 @@ function everydayRows(p,operation){
   if(p.sourceAccount)html+=row(operation?.startsWith('goal-')?'돈을 주고받을 계좌':'출금 계좌',esc(p.sourceAccount.name)+' · '+esc(p.sourceAccount.number));
   if(p.goal)html+=row('목표',esc(p.goal.name))+row('현재 모은 돈',won(p.goal.balance))+row('목표 금액',won(p.goal.target));
   if(operation?.startsWith('goal-move'))html+=row('처리 방향',p.direction==='deposit'?'입출금계좌에서 목표저축으로 모으기':'목표저축에서 입출금계좌로 꺼내기')+row('이동 금액',won(p.amount))+row('처리 후 목표저축',won(p.goalBalanceAfter))+row('처리 후 입출금계좌',won(p.accountBalanceAfter));
+  if(operation?.startsWith('goal-auto')){
+    if(p.previousPlan)html+=row('이전 자동모으기',esc(p.previousPlan.status)+' · '+won(p.previousPlan.amount)+' · '+esc(p.previousPlan.sourceAccount.name)+' · '+esc(p.previousPlan.nextDate||'예정 없음'));
+    if(!operation.startsWith('goal-auto-stop'))html+=row('매달 모을 금액',won(p.amount))+row('첫 모으기 / 마지막 예정일',esc(p.firstDate)+' / '+esc(p.lastDate))+row('최대 시도 횟수·금액',p.remainingRuns+'회 · '+won(p.maximumTotal))+row('실제 모을 수 있는 최대액',won(Math.min(p.maximumTotal,p.goal.remaining)))+'<p class="form-help">잔액 부족은 해당 회차를 건너뜁니다. 마지막 회차는 목표 잔여액만 모읍니다. 다른 계좌에서 대신 출금하지 않습니다. 등록·변경만으로 출금하지 않습니다.</p>';
+    html+=row('사유',esc(p.reason));
+  }
   if(p.name)html+=row('이름',esc(p.name));
   if(p.target)html+=row('목표 금액',won(p.target))+row('목표일',esc(p.targetDate));
   if(p.initialBalance===0)html+=row('시작 잔액','0원 · 아직 출금하지 않음');
@@ -1571,6 +1606,27 @@ function everydayRows(p,operation){
 function everydayApproval(p){
   return `<section class="everyday-preview" aria-label="업무 미리보기"><h2>${esc(everydayLabel(p.operation))} 내용 확인</h2>${everydayRows(p,p.operation)}<div class="buttons">${btn(everydayLabel(p.operation)+' 확정','everyday-confirm',true)}${btn('미리보기 닫기','dismiss-preview')}</div></section>`;
 }
+function checkingConnections(a,d){
+  if(!d)return '';
+  const groups=d.groups.map(g=>`<details data-connection-group="${esc(g.code)}"><summary>${esc(g.label)} · ${g.count}건</summary><p>${esc(g.message)}</p>${g.items.map(i=>row(esc(i.name),(i.amount!=null?won(i.amount)+' · ':'')+esc(i.date||i.status||'연결 중'))).join('')}${g.olderItemsOmitted?'<p class="muted">연결 항목 중 20건만 표시했습니다. 관리 화면에서 전체 연결을 확인하세요.</p>':''}${g.action?btn(g.label+' 관리로 이동',g.action):''}</details>`).join('');
+  return panel('이 계좌의 연결 업무·해지 전 확인',`<div data-account-connections="${esc(a.id)}">${row('현재 해지 가능 여부',d.isClosed?'이미 해지한 계좌':d.canClose?'해지 미리보기 가능':'먼저 확인할 연결 '+d.blockingGroupCount+'종')}${groups||'<p class="muted">해지를 막는 연결 업무가 없습니다.</p>'}${d.alertsToStop.length?row('해지 시 함께 중지할 맞춤 알림',d.alertsToStop.length+'개')+d.alertsToStop.map(r=>row(esc(r.name),'발생 이력 보존')).join(''):''}<p class="form-help">${esc(d.notice)}</p><div class="buttons">${btn('연결 업무 새로 확인','everyday-detail:'+a.id)}${d.canClose?btn('계좌 해지 미리보기','everyday-preview:checking-close|'+a.id):''}</div></div>`);
+}
+function goalAutomatic(g){
+  const a=g.automatic,active=a?.status==='진행 중';
+  const draft=pending?.type==='everyday'&&pending.operation==='goal-auto-confirm'&&pending.goal?.id===g.id?pending:null;
+  const sourceId=draft?.accountId||a?.accountId;
+  let html=`<div class="goal-auto-summary" data-goal-auto="${esc(g.id)}"><h3>매달 자동모으기</h3>`+row('자동모으기 상태',esc(a?.status||'미등록'));
+  if(a)html+=row('승인 출금 계좌',esc(a.sourceAccount.name)+' · '+esc(a.sourceAccount.number))+row('매달 모을 금액',won(a.amount))+row('다음 모으기',esc(a.nextDate||'예정 없음'))+row('남은 시도 횟수',a.remainingRuns+'회')+(a.stopReason?row('중지 사유',esc(a.stopReason)):'')+(a.lastResult?row('최근 결과',esc(a.lastResult.date)+' · '+esc(a.lastResult.status)+' · '+won(a.lastResult.amount)):'');
+  html+=`<p class="form-help">월말 날짜는 해당 월의 마지막 날로 보정합니다. 잔액 부족 회차는 재시도하지 않으며, 목표 잔여액까지만 모읍니다. 목표액·목표일 변경 시 자동 중지하고 다시 승인받습니다.</p>`;
+  if(g.status!=='종료'&&g.remaining)html+=`<details ${draft?'open':''}><summary>${a?'자동모으기 조건 변경·재등록':'매달 자동모으기 등록'}</summary><form data-form="everyday-goal-auto" data-id="${esc(g.id)}" data-revision="${a?.revision||0}"><label>자동모으기 출금 계좌<select name="accountId" required>${sourceId&&!state.checking.accounts.some(c=>c.id===sourceId&&c.status==='사용 중')?'<option value="" selected disabled>해지한 계좌 · 새 출금 계좌 선택</option>':''}${checkingOptions(sourceId)}</select></label><label>매달 모을 금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required value="${draft?.amount||a?.amount||Math.min(g.remaining,g.suggestedMonthly)}"></label><label>첫 모으기 날짜<input name="firstDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(365)}" value="${draft?.firstDate||a?.nextDate||mockDayAfter(1)}" required></label><label>남은 시도 횟수<input name="remainingRuns" type="number" min="1" max="60" step="1" value="${draft?.remainingRuns||a?.remainingRuns||1}" required></label><label>등록·변경 사유<input name="reason" maxlength="240" required value="${esc(draft?.reason||'')}"></label><button>자동모으기 미리보기</button></form></details>`;
+  if(g.status!=='종료'&&(active||a?.status==='재확인 필요'))html+=`<form data-form="everyday-goal-auto-stop" data-id="${esc(g.id)}" data-revision="${a.revision}"><label>자동모으기 중지 사유<input name="reason" maxlength="240" required></label><button>자동모으기 중지 미리보기</button></form>`;
+  return html+'</div>';
+}
+function goalAutomaticHistory(h){
+  const rows=h.items.map(e=>`<article class="everyday-history" data-auto-sequence="${e.sequence}" tabindex="-1"><div class="section-heading"><h3>${esc(e.kind)} · ${esc(e.status||e.plan.status)}</h3><span>${esc(e.date||date(e.at))}</span></div>${e.amount?row('시도 금액',won(e.amount)):''}${e.goalAfter!=null?row('실행 후 목표저축',won(e.goalAfter)):''}<details><summary>당시 승인 조건과 사유</summary>${row('승인 출금 계좌',esc(e.plan.sourceAccount.name)+' · '+esc(e.plan.sourceAccount.number))}${row('승인 조건',won(e.plan.amount)+' · '+esc(e.plan.firstDate)+' 시작 · '+e.plan.totalRuns+'회')}${row('승인 목표액·목표일',won(e.plan.approvedTarget)+' · '+esc(e.plan.approvedTargetDate))}${e.reason?row('사유',esc(e.reason)):''}${e.previous?row('이전 조건',esc(e.previous.status)+' · '+won(e.previous.amount)+' · '+esc(e.previous.sourceAccount.name)+' · '+esc(e.previous.firstDate)+' 시작'):''}</details></article>`).join('');
+  return panel('자동모으기 승인·실행 이력',rows+(h.nextBeforeSequence?btn('이전 자동모으기 이력 더 보기','everyday-goal-auto-older:'+h.nextBeforeSequence):'')||'<p class="muted">자동모으기 이력이 없습니다.</p>');
+}
+
 function everydayHistory(rows){
   return rows.length?rows.map(r=>`<article class="everyday-history">${row(esc(r.name),(r.direction==='credit'?'+':'−')+won(r.amount))}<small>${date(r.at)} · ${esc(r.mockDate||'')} · ${esc(r.status)}</small>${r.memo?`<p>${esc(r.memo)}</p>`:''}</article>`).join(''):'<p class="muted">아직 거래가 없습니다.</p>';
 }
@@ -1596,7 +1652,7 @@ function everydayPage(){
   }
   if(page==='입출금계좌 내역'&&checkingDetail){
     const a=checkingDetail.account;
-    return heading('입출금계좌 내역')+nav+panel(esc(a.name),row('시연 계좌번호',esc(a.number))+row('잔액',won(a.balance))+row('상태',esc(a.status))+btn('계좌번호 복사','everyday-copy:'+a.id)+btn('이 계좌 잔액증명서','everyday-statement:'+a.id)+(a.status==='사용 중'&&!a.isLinked?`<form data-form="everyday-rename" data-id="${esc(a.id)}" data-revision="${a.revision}"><label>계좌 이름<input name="name" required maxlength="40" value="${esc(a.name)}"></label><button>계좌 이름 저장</button></form>`:'')+`<p class="form-help">${esc(checkingDetail.notice)}</p>`)+panel('이 계좌의 거래내역',everydayHistory(checkingDetail.ledger.transactions)+(checkingDetail.ledger.nextOffset!==null?'<p>최근 50건입니다. 계좌 메뉴의 거래 필터에서 이전 내역을 볼 수 있습니다.</p>':''));
+    return heading('입출금계좌 내역')+nav+panel(esc(a.name),row('시연 계좌번호',esc(a.number))+row('잔액',won(a.balance))+row('상태',esc(a.status))+btn('계좌번호 복사','everyday-copy:'+a.id)+btn('이 계좌 잔액증명서','everyday-statement:'+a.id)+(a.status==='사용 중'&&!a.isLinked?`<form data-form="everyday-rename" data-id="${esc(a.id)}" data-revision="${a.revision}"><label>계좌 이름<input name="name" required maxlength="40" value="${esc(a.name)}"></label><button>계좌 이름 저장</button></form>`:'')+`<p class="form-help">${esc(checkingDetail.notice)}</p>`)+preview+checkingConnections(a,checkingDetail.connections)+panel('이 계좌의 거래내역',everydayHistory(checkingDetail.ledger.transactions)+(checkingDetail.ledger.nextOffset!==null?'<p>최근 50건입니다. 계좌 메뉴의 거래 필터에서 이전 내역을 볼 수 있습니다.</p>':''));
   }
   if(page==='납부'){
     const d=billsData,bills=d?.bills||[];
@@ -1611,11 +1667,11 @@ function everydayPage(){
   }
   if(page==='목표저축'){
     const d=state.goals;
-    return heading('목표저축')+nav+panel('차곡차곡 모으는 나의 목표',row('보관 중인 가상 금액',won(d.heldTotal))+`<p class="form-help">${esc(d.notice)}</p>`)+preview+`<div class="everyday-grid">`+d.goals.map(g=>`<section data-goal-id="${esc(g.id)}"><div class="section-heading"><h2>${esc(g.name)}</h2><span class="status-tag">${esc(g.status)}${g.overdue?' · 목표일 경과':''}</span></div>${row('모은 금액 / 목표',won(g.balance)+' / '+won(g.target))}<progress max="100" value="${g.progressPercent}" aria-label="${esc(g.name)} 목표 달성률"></progress>${row('달성률',g.progressPercent+'%')}${row('목표일',esc(g.targetDate))}${row('목표까지 남은 금액',won(g.remaining))}${g.status!=='종료'?row('월 권장액 · 자동 납입 아님',won(g.suggestedMonthly))+`<form data-form="everyday-goal-move" data-id="${esc(g.id)}"><label>처리 방향<select name="direction"><option value="deposit" ${!g.remaining?'disabled':''}>목표에 모으기</option><option value="withdraw" ${!g.remaining?'selected':''}>계좌로 꺼내기</option></select></label><label>돈을 주고받을 입출금계좌<select name="accountId">${checkingOptions()}</select></label><label>이동 금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required></label><button>목표 금액 이동 미리보기</button></form>`:''}<div class="buttons">${btn('목표 상세·거래내역','everyday-goal-detail:'+g.id)}${g.status!=='종료'&&g.balance===0?btn('목표 종료 미리보기','everyday-preview:goal-close|'+g.id):''}</div></section>`).join('')+`</div>`+panel('새 목표저축',`<form data-form="everyday-goal-open"><div class="form-grid"><label>목표 이름<input name="name" required maxlength="40" placeholder="예: 여행 자금"></label><label>목표 금액 (원)<input name="target" type="number" min="1" max="100000000" step="1" required></label><label>목표일<input name="targetDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(3650)}" value="${mockDayAfter(180)}" required></label></div><button>목표 만들기 미리보기</button></form>`);
+    return heading('목표저축')+nav+panel('차곡차곡 모으는 나의 목표',row('보관 중인 가상 금액',won(d.heldTotal))+`<p class="form-help">${esc(d.notice)}</p>`)+preview+`<div class="everyday-grid">`+d.goals.map(g=>`<section data-goal-id="${esc(g.id)}"><div class="section-heading"><h2>${esc(g.name)}</h2><span class="status-tag">${esc(g.status)}${g.overdue?' · 목표일 경과':''}</span></div>${row('모은 금액 / 목표',won(g.balance)+' / '+won(g.target))}<progress max="100" value="${g.progressPercent}" aria-label="${esc(g.name)} 목표 달성률"></progress>${row('달성률',g.progressPercent+'%')}${row('목표일',esc(g.targetDate))}${row('목표까지 남은 금액',won(g.remaining))}${row('매달 자동모으기',esc(g.automatic?.status||'미등록')+(g.automatic?.nextDate?' · '+esc(g.automatic.nextDate):''))}${g.status!=='종료'?row('월 권장액 · 자동 납입 아님',won(g.suggestedMonthly))+`<form data-form="everyday-goal-move" data-id="${esc(g.id)}"><label>처리 방향<select name="direction"><option value="deposit" ${!g.remaining?'disabled':''}>목표에 모으기</option><option value="withdraw" ${!g.remaining?'selected':''}>계좌로 꺼내기</option></select></label><label>돈을 주고받을 입출금계좌<select name="accountId">${checkingOptions()}</select></label><label>이동 금액 (원)<input name="amount" type="number" min="1" max="100000000" step="1" required></label><button>목표 금액 이동 미리보기</button></form>`:''}<div class="buttons">${btn('목표 상세·거래내역','everyday-goal-detail:'+g.id)}${g.status!=='종료'&&g.balance===0?btn('목표 종료 미리보기','everyday-preview:goal-close|'+g.id):''}</div></section>`).join('')+`</div>`+panel('새 목표저축',`<form data-form="everyday-goal-open"><div class="form-grid"><label>목표 이름<input name="name" required maxlength="40" placeholder="예: 여행 자금"></label><label>목표 금액 (원)<input name="target" type="number" min="1" max="100000000" step="1" required></label><label>목표일<input name="targetDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(3650)}" value="${mockDayAfter(180)}" required></label></div><button>목표 만들기 미리보기</button></form>`);
   }
   if(page==='목표저축 내역'&&goalDetail){
     const g=goalDetail.goal;
-    return heading('목표저축 내역')+nav+panel(esc(g.name),row('모은 금액 / 목표',won(g.balance)+' / '+won(g.target))+row('목표일',esc(g.targetDate))+row('상태',esc(g.status))+(g.status!=='종료'?`<form data-form="everyday-goal-edit" data-id="${esc(g.id)}" data-revision="${g.revision}"><label>목표 이름<input name="name" maxlength="40" required value="${esc(g.name)}"></label><label>목표 금액 (원)<input name="target" type="number" min="${Math.max(1,g.balance)}" max="100000000" step="1" required value="${g.target}"></label><label>목표일<input name="targetDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(3650)}" required value="${esc(g.targetDate)}"></label><button>목표 조건 저장</button></form>`:''))+panel('모으기·꺼내기 내역',everydayHistory(goalDetail.history))+panel('목표 조건 변경 이력',g.changes.length?g.changes.slice().reverse().map(c=>row(date(c.at),esc(c.after.name)+' · '+won(c.after.target)+' · '+esc(c.after.targetDate))).join(''):'<p class="muted">조건 변경 기록이 없습니다.</p>');
+    return heading('목표저축 내역')+nav+panel(esc(g.name),row('모은 금액 / 목표',won(g.balance)+' / '+won(g.target))+row('목표일',esc(g.targetDate))+row('상태',esc(g.status))+(g.status!=='종료'?`<form data-form="everyday-goal-edit" data-id="${esc(g.id)}" data-revision="${g.revision}"><label>목표 이름<input name="name" maxlength="40" required value="${esc(g.name)}"></label><label>목표 금액 (원)<input name="target" type="number" min="${Math.max(1,g.balance)}" max="100000000" step="1" required value="${g.target}"></label><label>목표일<input name="targetDate" type="date" min="${mockDayAfter(1)}" max="${mockDayAfter(3650)}" required value="${esc(g.targetDate)}"></label><button>목표 조건 저장</button></form>`:''))+preview+panel('매달 모으는 나의 목표',goalAutomatic(g))+goalAutomaticHistory(goalDetail.automaticHistory)+panel('모으기·꺼내기 내역',everydayHistory(goalDetail.history))+panel('목표 조건 변경 이력',g.changes.length?g.changes.slice().reverse().map(c=>row(date(c.at),esc(c.after.name)+' · '+won(c.after.target)+' · '+esc(c.after.targetDate))).join(''):'<p class="muted">조건 변경 기록이 없습니다.</p>');
   }
   if(page==='만기 알림'){
     const d=maturityData;if(!d)return heading('만기 알림')+nav;
@@ -1645,6 +1701,9 @@ async function everydayAction(name,id){
     let result;
     try{result=await api(operation,{id:previewId});}
     catch(error){
+      if(operation==='checking-close-confirm'&&error.status===409){
+        pending=undefined;completionNotice={page,title:'계좌 해지 조건을 다시 확인해 주세요',detail:error.message};return refresh();
+      }
       if(operation!=='bill-correction-confirm'||error.status!==409||!pending.source?.content)throw error;
       const {invoiceId,invoiceRevision,source,reason}=pending;
       let preview;
@@ -1665,7 +1724,7 @@ async function everydayAction(name,id){
       return;
     }
     pending=undefined;
-    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:operation==='bill-correction-confirm'?'정정본을 저장했습니다. 납부하려면 새로 승인해 주세요.':operation==='checking-close-confirm'?`계좌를 해지하고 맞춤 알림 ${result.disabledAlertIds?.length||0}개를 중지했습니다. 기존 발생 기록은 보존했습니다.`:['bill-sync-confirm','bill-csv-confirm'].includes(operation)?`신규 ${result.count}건 · 중복 ${result.duplicateCount}건 · 자동 예약 ${result.autoReserved}건. 지금은 출금하지 않았습니다.`:['schedule-confirm','recurring-confirm'].includes(operation)?'승인한 계좌의 이체 일정을 등록했습니다. 아직 출금하지 않았습니다.':result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
+    completionNotice={page,title:everydayLabel(operation)+' 처리 완료',detail:operation==='goal-auto-confirm'?'매달 자동모으기 조건을 승인했습니다. 아직 출금하지 않았습니다.':operation==='goal-auto-stop-confirm'?'앞으로의 자동모으기를 중지했습니다. 기존 실행 이력은 보존했습니다.':operation==='bill-correction-confirm'?'정정본을 저장했습니다. 납부하려면 새로 승인해 주세요.':operation==='checking-close-confirm'?`계좌를 해지하고 맞춤 알림 ${result.disabledAlertIds?.length||0}개를 중지했습니다. 기존 발생 기록은 보존했습니다.`:['bill-sync-confirm','bill-csv-confirm'].includes(operation)?`신규 ${result.count}건 · 중복 ${result.duplicateCount}건 · 자동 예약 ${result.autoReserved}건. 지금은 출금하지 않았습니다.`:['schedule-confirm','recurring-confirm'].includes(operation)?'승인한 계좌의 이체 일정을 등록했습니다. 아직 출금하지 않았습니다.':result.status==='예약 중'?'예약을 등록했습니다. 아직 출금하지 않았습니다.':'계좌 잔액과 거래내역에서 처리 결과를 확인하세요.'};
     return refresh();
   }
   if(name==='everyday-preview'){
@@ -1678,8 +1737,9 @@ async function everydayAction(name,id){
     completionNotice={page,title:'시연 계좌번호를 복사했습니다',detail:'실제 계좌번호가 아닌 OG-DEMO 시연 번호입니다.'};return render();
   }
   if(name==='everyday-statement'){statement=await api('statement',{kind:'balance',accountId:id});page='계좌 서류';chatOpen=false;return renderProductDestination();}
-  if(name==='everyday-detail'){checkingDetail=await api('checking-detail',{id});page='입출금계좌 내역';}
-  if(name==='everyday-goal-detail'){goalDetail=await api('goal-detail',{id});page='목표저축 내역';}
+  if(name==='everyday-detail'){pending=undefined;checkingDetail=await api('checking-detail',{id});page='입출금계좌 내역';}
+  if(name==='everyday-goal-auto-older'){const h=await api('goal-auto-history',{id:goalDetail.goal.id,beforeSequence:Number(id)});goalDetail.automaticHistory={items:[...goalDetail.automaticHistory.items,...h.items],nextBeforeSequence:h.nextBeforeSequence};render();if(h.items.length)main.querySelector('[data-auto-sequence="'+h.items[0].sequence+'"]')?.focus();return;}
+  if(name==='everyday-goal-detail'){pending=undefined;goalDetail=await api('goal-detail',{id});page='목표저축 내역';}
   if(name==='everyday-receipt'){billReceipt=await api('bill-receipt',{id});page='납부 확인증';}
   if(mobileView.matches)chatOpen=false;
   renderProductDestination();
@@ -1707,6 +1767,8 @@ async function everydayForm(form,data){
     case 'everyday-open':operation='checking-open';payload={name:data.get('name')};break;
     case 'everyday-move':operation='own-move';payload={fromAccountId:data.get('fromAccountId'),toAccountId:data.get('toAccountId'),amount:Number(data.get('amount')),memo:data.get('memo')};break;
     case 'everyday-bill-pay':operation='bill-pay';payload={id,accountId:data.get('accountId'),scheduledDate:data.get('scheduledDate')||null};break;
+    case 'everyday-goal-auto':operation='goal-auto';payload={id,revision,accountId:data.get('accountId'),amount:Number(data.get('amount')),firstDate:data.get('firstDate'),remainingRuns:Number(data.get('remainingRuns')),reason:data.get('reason')};break;
+    case 'everyday-goal-auto-stop':operation='goal-auto-stop';payload={id,revision,reason:data.get('reason')};break;
     case 'everyday-goal-open':operation='goal-open';payload={name:data.get('name'),target:Number(data.get('target')),targetDate:data.get('targetDate')};break;
     case 'everyday-goal-move':operation='goal-move';payload={id,accountId:data.get('accountId'),amount:Number(data.get('amount')),direction:data.get('direction')};break;
     case 'everyday-rename':await api('checking-rename',{id,revision,name:data.get('name')});return refresh();

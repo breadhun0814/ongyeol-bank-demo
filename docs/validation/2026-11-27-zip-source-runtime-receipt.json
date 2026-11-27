@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "at": "2026-11-27T02:12:06.389482+00:00",
+  "scope": "same PC; source ZIP extracted to a new path; no embedded node_modules, venv or dist; original HTML app served by external clean Python; Chrome automation uses external clean Playwright directory; isolated synthetic DBs; not another physical PC",
+  "archiveSHA256": "105ae563d059b756be9216a29ccf5fa79652dcea655b79d7f53ba14ddaba7eca",
+  "archiveStage": "checkpoint before long-running checks complete",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "noEmbeddedDependenciesOrBuild": true,
+  "checks": [
+    {
+      "case": "smoke",
+      "label": "11 original smoke scenarios",
+      "exitCode": 0,
+      "file": "2026-11-27-zip-source-smoke.log",
+      "sha256": "201f592c565d301a5deea6c7f69f9593feb004bb527edfdbd285071f92d1fb69"
+    },
+    {
+      "case": "goal",
+      "label": "monthly automatic goal UI",
+      "exitCode": 0,
+      "file": "2026-11-27-zip-source-goal.log",
+      "sha256": "97dd80c1104912b70fa503b5700086220472c3fd26999bd69e4db560cdb996a1"
+    },
+    {
+      "case": "connections",
+      "label": "account closure dependencies UI",
+      "exitCode": 0,
+      "file": "2026-11-27-zip-source-connections.log",
+      "sha256": "c62aeecf2be395e03ac965330f6029d015838ff1b5b55b6812f6b58a1872604f"
+    },
+    {
+      "case": "calendar",
+      "label": "financial calendar and enlarged font UI",
+      "exitCode": 0,
+      "file": "2026-11-27-zip-source-calendar.log",
+      "sha256": "83b092feb9b2a199c169407a85b3a3384295f84ff536dce2d258ac2cef574af8"
+    }
+  ]
+}

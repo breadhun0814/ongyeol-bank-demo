@@ -1,0 +1,5 @@
+{
+  "completed": false,
+  "reason": "The intermediate full run was deliberately stopped to include unsupported transfer-encoding/disposition cases found during review. It is not a completed full-regression result.",
+  "source": "2026-11-27-mail-intermediate-partial-results.json"
+}

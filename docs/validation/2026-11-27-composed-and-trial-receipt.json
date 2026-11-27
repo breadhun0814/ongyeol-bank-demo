@@ -1,0 +1,47 @@
+{
+  "scope": "composed and one-minute results match the current source input fingerprint; focused Python log predates the final focus and soak runner changes; final full suite recorded separately",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "composedScenarios": 16,
+  "trialMinutes": 1,
+  "trialRequests": 480,
+  "trialRestarts": 3,
+  "failedTrialReason": "test harness used filename/content instead of the API payload field; schema returned 422; harness corrected, no application change for this failure",
+  "files": [
+    {
+      "file": "2026-11-27-composed-scenarios-results.json",
+      "sha256": "d295568e7ebf8b559d7585b4ba6f965443bf3a6b00d46d184f9141fefa4cb184"
+    },
+    {
+      "file": "2026-11-27-composed-scenarios.log",
+      "sha256": "a34ccf818da4243a2cca8026559f8c54d4cab58036476c5ec3eb5b116fc21b1f"
+    },
+    {
+      "file": "2026-11-27-composed-scenarios-runner.py",
+      "sha256": "1fb34101f984a11a8512e6acab50c831e5c8805754e89152e953b7683a3afe60"
+    },
+    {
+      "file": "2026-11-27-goal-calendar-trial1min-results.json",
+      "sha256": "41175f7faf0ed8f6968ad64e24cb499697933ace9c539516b3570930db87802b"
+    },
+    {
+      "file": "2026-11-27-goal-calendar-trial1min.log",
+      "sha256": "5206ada7ab44440caf5686f0303b0e174471a429c10c137fe51d15c5a3cb68f8"
+    },
+    {
+      "file": "2026-11-27-goal-calendar-trial-failed.json",
+      "sha256": "c8703aa6f86da4d0fecf767fef4713a621889559a9414992fe67141ad975d6e7"
+    },
+    {
+      "file": "2026-11-27-goal-calendar-trial-failed.log",
+      "sha256": "8565a10983e85b59b30b9166f4948d214b0f14b6d3fe2a0a2e5d98456209422c"
+    },
+    {
+      "file": "2026-11-27-daily-features-focused.log",
+      "sha256": "858ccefb819c54ccebabeb144f5339ba95dd70c622501ab917c8d868356fc8f7"
+    }
+  ]
+}

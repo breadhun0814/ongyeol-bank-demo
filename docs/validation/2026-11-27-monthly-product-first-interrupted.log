@@ -1,0 +1,5 @@
+{"at":"2026-11-27T03:07:39.429Z","iterations":31,"requests":292,"expectedRejections":4}
+{"at":"2026-11-27T03:08:39.464Z","iterations":61,"requests":476,"expectedRejections":4}
+{"at":"2026-11-27T03:09:39.563Z","iterations":91,"requests":664,"expectedRejections":5}
+{"at":"2026-11-27T03:10:41.432Z","iterations":122,"requests":883,"expectedRejections":8}
+{"at":"2026-11-27T03:11:41.454Z","iterations":152,"requests":1083,"expectedRejections":9}

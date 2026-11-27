@@ -1,0 +1,20 @@
+{
+  "monthlyProductActualLocalAI": true,
+  "monthlyProductReadPreservesBalance": true,
+  "calendarAPIReady": true,
+  "accountConnectionsAPIReady": true,
+  "goalAutomaticAPIReady": true,
+  "previewBackupSHA256": "9292470de497d9b3c5867c35ecac8c9b2b361654f3440b3ef13546490473e117",
+  "passed": true,
+  "at": "2026-11-27T03:19:40.856Z",
+  "scope": "separate synthetic preview database; HTTP/static bytes and ready status plus rejected malformed input; actual monthly product inference observed; synthetic app regression, not independent accuracy; no protected original database queried",
+  "url": "http://127.0.0.1:4181",
+  "htmlBytesMatchBuiltOutput": true,
+  "localAIReady": true,
+  "unsupportedEncodingRejected": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  }
+}

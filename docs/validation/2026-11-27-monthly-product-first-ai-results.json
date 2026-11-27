@@ -1,0 +1,546 @@
+{
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "3d3feb5119a1fcfc3bced5932d25af91510a13612ef3c7b28a31ad5920c5bd7b"
+  },
+  "startedAt": "2026-11-27T03:05:55.109Z",
+  "scope": "actual existing local Qwen; synthetic regression scenarios, not independent accuracy; product read versus explicit goal actions",
+  "cases": [
+    {
+      "text": "여행 목표로 매달 20만 원씩 모으려고 해. 6개월 적금 상품을 추천해줘",
+      "response": {
+        "id": "87b0da8c-4211-4651-89df-ae5d819a6c82",
+        "status": "done",
+        "text": "온결 여행 적금 · 6개월 · 기본 연 3.00% / 조건 충족 시 최고 연 3.30%\n온결 여행 적금 · 총 납입 1,200,000원 · 기본 이자 10,387원 · 우대 충족 시 이자 11,425원 · 모의 만기 2027-05-27\n기간 6개월. 매월 납입액 10,000원~500,000원.\n모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.\n첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.\n입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.\n모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+        "products": [
+          {
+            "id": "DEMO-MONTHLY-6-TRAVEL",
+            "kind": "installment",
+            "version": 1,
+            "name": "온결 여행 적금",
+            "months": 6,
+            "annualBps": 300,
+            "completionBonusBps": 30,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 500000,
+            "goal": "여행",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+            "maximumAnnualBps": 330,
+            "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 6개월. 매월 납입액 10,000원~500,000원.",
+              "기본 연 3.00%, 중도 해지 연 0.50%.",
+              "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+              "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "매월 정액"
+          }
+        ],
+        "productCalculations": [
+          {
+            "product": {
+              "id": "DEMO-MONTHLY-6-TRAVEL",
+              "kind": "installment",
+              "version": 1,
+              "name": "온결 여행 적금",
+              "months": 6,
+              "annualBps": 300,
+              "completionBonusBps": 30,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 500000,
+              "goal": "여행",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+              "maximumAnnualBps": 330,
+              "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 6개월. 매월 납입액 10,000원~500,000원.",
+                "기본 연 3.00%, 중도 해지 연 0.50%.",
+                "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+                "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "매월 정액"
+            },
+            "amount": 200000,
+            "openedDate": "2026-11-27",
+            "maturityDate": "2027-05-27",
+            "days": 181,
+            "totalPrincipal": 1200000,
+            "baseInterest": 10387,
+            "maximumInterest": 11425,
+            "maximumPayout": 1211425,
+            "bonusInterest": 1038,
+            "payments": [
+              {
+                "amount": 200000,
+                "date": "2026-11-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2026-12-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-01-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-02-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-03-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-04-27"
+              }
+            ],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "모든 회차 정시 납입·만기 유지 가정"
+          }
+        ],
+        "productContext": {
+          "productIds": [
+            "DEMO-MONTHLY-6-TRAVEL"
+          ],
+          "amount": 200000
+        },
+        "evidence": {
+          "ids": [
+            "DEMO-MONTHLY-6-TRAVEL-v1"
+          ],
+          "scope": "가상 상품 원본 조건 · 서버 정수 이자 계산 · 조회 시점",
+          "version": 1,
+          "at": "2026-11-27T03:06:00.363Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 2843.86,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-MONTHLY-6-TRAVEL"
+                ],
+                "kind": "all",
+                "amount": 200000,
+                "months": null,
+                "goal": "여행"
+              },
+              "documentIds": [
+                "DEMO-MONTHLY-6-TRAVEL-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "매달 20만 원 모으기 좋은 6개월 적금 상품 뭐가 있어?",
+      "response": {
+        "id": "066c90ae-736f-41ec-8a3f-424194491e35",
+        "status": "done",
+        "text": "온결 여행 적금 · 6개월 · 기본 연 3.00% / 조건 충족 시 최고 연 3.30%\n온결 여행 적금 · 총 납입 1,200,000원 · 기본 이자 10,387원 · 우대 충족 시 이자 11,425원 · 모의 만기 2027-05-27\n기간 6개월. 매월 납입액 10,000원~500,000원.\n모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.\n첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.\n입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.\n모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+        "products": [
+          {
+            "id": "DEMO-MONTHLY-6-TRAVEL",
+            "kind": "installment",
+            "version": 1,
+            "name": "온결 여행 적금",
+            "months": 6,
+            "annualBps": 300,
+            "completionBonusBps": 30,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 500000,
+            "goal": "여행",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+            "maximumAnnualBps": 330,
+            "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 6개월. 매월 납입액 10,000원~500,000원.",
+              "기본 연 3.00%, 중도 해지 연 0.50%.",
+              "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+              "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "매월 정액"
+          }
+        ],
+        "productCalculations": [
+          {
+            "product": {
+              "id": "DEMO-MONTHLY-6-TRAVEL",
+              "kind": "installment",
+              "version": 1,
+              "name": "온결 여행 적금",
+              "months": 6,
+              "annualBps": 300,
+              "completionBonusBps": 30,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 500000,
+              "goal": "여행",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+              "maximumAnnualBps": 330,
+              "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 6개월. 매월 납입액 10,000원~500,000원.",
+                "기본 연 3.00%, 중도 해지 연 0.50%.",
+                "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+                "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "매월 정액"
+            },
+            "amount": 200000,
+            "openedDate": "2026-11-27",
+            "maturityDate": "2027-05-27",
+            "days": 181,
+            "totalPrincipal": 1200000,
+            "baseInterest": 10387,
+            "maximumInterest": 11425,
+            "maximumPayout": 1211425,
+            "bonusInterest": 1038,
+            "payments": [
+              {
+                "amount": 200000,
+                "date": "2026-11-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2026-12-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-01-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-02-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-03-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-04-27"
+              }
+            ],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "모든 회차 정시 납입·만기 유지 가정"
+          }
+        ],
+        "productContext": {
+          "productIds": [
+            "DEMO-MONTHLY-6-TRAVEL"
+          ],
+          "amount": 200000
+        },
+        "evidence": {
+          "ids": [
+            "DEMO-MONTHLY-6-TRAVEL-v1"
+          ],
+          "scope": "가상 상품 원본 조건 · 서버 정수 이자 계산 · 조회 시점",
+          "version": 1,
+          "at": "2026-11-27T03:06:01.406Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 960.45,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-MONTHLY-6"
+                ],
+                "kind": "all",
+                "amount": 200000,
+                "months": null,
+                "goal": null
+              },
+              "documentIds": [
+                "DEMO-MONTHLY-6-TRAVEL-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "목표저축 말고 매달 20만 원씩 모을 6개월 적금 상품 추천해줘",
+      "response": {
+        "id": "91984ff0-e6a0-40c4-8935-e1d7801b1d80",
+        "status": "done",
+        "text": "온결 여행 적금 · 6개월 · 기본 연 3.00% / 조건 충족 시 최고 연 3.30%\n온결 여행 적금 · 총 납입 1,200,000원 · 기본 이자 10,387원 · 우대 충족 시 이자 11,425원 · 모의 만기 2027-05-27\n기간 6개월. 매월 납입액 10,000원~500,000원.\n모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.\n첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.\n입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.\n모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+        "products": [
+          {
+            "id": "DEMO-MONTHLY-6-TRAVEL",
+            "kind": "installment",
+            "version": 1,
+            "name": "온결 여행 적금",
+            "months": 6,
+            "annualBps": 300,
+            "completionBonusBps": 30,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 500000,
+            "goal": "여행",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+            "maximumAnnualBps": 330,
+            "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 6개월. 매월 납입액 10,000원~500,000원.",
+              "기본 연 3.00%, 중도 해지 연 0.50%.",
+              "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+              "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "매월 정액"
+          }
+        ],
+        "productCalculations": [
+          {
+            "product": {
+              "id": "DEMO-MONTHLY-6-TRAVEL",
+              "kind": "installment",
+              "version": 1,
+              "name": "온결 여행 적금",
+              "months": 6,
+              "annualBps": 300,
+              "completionBonusBps": 30,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 500000,
+              "goal": "여행",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+              "maximumAnnualBps": 330,
+              "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 6개월. 매월 납입액 10,000원~500,000원.",
+                "기본 연 3.00%, 중도 해지 연 0.50%.",
+                "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+                "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "매월 정액"
+            },
+            "amount": 200000,
+            "openedDate": "2026-11-27",
+            "maturityDate": "2027-05-27",
+            "days": 181,
+            "totalPrincipal": 1200000,
+            "baseInterest": 10387,
+            "maximumInterest": 11425,
+            "maximumPayout": 1211425,
+            "bonusInterest": 1038,
+            "payments": [
+              {
+                "amount": 200000,
+                "date": "2026-11-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2026-12-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-01-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-02-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-03-27"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-04-27"
+              }
+            ],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "모든 회차 정시 납입·만기 유지 가정"
+          }
+        ],
+        "productContext": {
+          "productIds": [
+            "DEMO-MONTHLY-6-TRAVEL"
+          ],
+          "amount": 200000
+        },
+        "evidence": {
+          "ids": [
+            "DEMO-MONTHLY-6-TRAVEL-v1"
+          ],
+          "scope": "가상 상품 원본 조건 · 서버 정수 이자 계산 · 조회 시점",
+          "version": 1,
+          "at": "2026-11-27T03:06:02.473Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 1011.18,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-MONTHLY-6"
+                ],
+                "kind": "all",
+                "amount": 200000,
+                "months": null,
+                "goal": "목돈"
+              },
+              "documentIds": [
+                "DEMO-MONTHLY-6-TRAVEL-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    }
+  ],
+  "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "explicitGoalApprovalAndNegationPreserved": true,
+  "goalInterestReadPreserved": true,
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "3d3feb5119a1fcfc3bced5932d25af91510a13612ef3c7b28a31ad5920c5bd7b"
+  },
+  "finishedAt": "2026-11-27T03:06:02.788Z"
+}

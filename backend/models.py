@@ -372,6 +372,24 @@ class SavingsGoal(Base):
     body: Mapped[dict] = mapped_column(JSON)
 
 
+class GoalAutoPlan(Base):
+    __tablename__ = "goal_auto_plans"
+    goal_id: Mapped[str] = mapped_column(ForeignKey("savings_goals.id"), primary_key=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
+class GoalAutoEvent(Base):
+    __tablename__ = "goal_auto_events"
+    __table_args__ = (UniqueConstraint("goal_id", "event_key"),)
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    goal_id: Mapped[str] = mapped_column(ForeignKey("savings_goals.id"), index=True)
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.owner"), index=True)
+    event_key: Mapped[str] = mapped_column(String)
+    body: Mapped[dict] = mapped_column(JSON)
+
+
 class MaturityReminder(Base):
     __tablename__ = "maturity_reminders"
     __table_args__ = (UniqueConstraint("deposit_id", "lead_days"),)

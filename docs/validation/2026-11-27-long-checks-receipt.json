@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "at": "2026-11-27T05:30:58.843769+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "runs": [
+    {
+      "scope": "latest source only; no aggregation across fingerprints",
+      "minutes": 135,
+      "requests": 26337,
+      "iterations": 4042,
+      "sourceFingerprint": {
+        "fileCount": 228,
+        "sha256": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+      },
+      "actualElapsedMs": 8100609,
+      "finishedAt": "2026-11-27T05:29:56.850Z",
+      "files": [
+        {
+          "path": "2026-11-27-monthly-product-135min-results.json",
+          "sha256": "5ea5ba89b13192969b62f576fb6ecf9774ce95ef336f84ad39a58ee50fd013c9"
+        },
+        {
+          "path": "2026-11-27-monthly-product-135min.log",
+          "sha256": "bfa6fda26f23e8076ca71a39792ca74f21a5bb4bffd6378ecbb0319f9d25c041"
+        }
+      ]
+    },
+    {
+      "scope": "prior source only; no aggregation across fingerprints",
+      "minutes": 180,
+      "requests": 35054,
+      "iterations": 5388,
+      "sourceFingerprint": {
+        "fileCount": 228,
+        "sha256": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+      },
+      "actualElapsedMs": 10800792,
+      "finishedAt": "2026-11-27T05:30:33.519Z",
+      "files": [
+        {
+          "path": "2026-11-27-goal-calendar-180min-results.json",
+          "sha256": "9aad107295d9b8ebef91f1d73075ea7d0b9546febadc17b16817b8a6936da73e"
+        },
+        {
+          "path": "2026-11-27-goal-calendar-180min.log",
+          "sha256": "45141924a004f08e930ae3e9b237a45e4d75347376d6ae8bc119f9fc8108cd9b"
+        }
+      ]
+    }
+  ],
+  "originalDatabase": {
+    "contentsQueried": false,
+    "preserved": true,
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77"
+  },
+  "githubPush": false,
+  "externalDeployment": false
+}

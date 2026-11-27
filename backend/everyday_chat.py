@@ -24,6 +24,17 @@ def request(operation,data,text,page):
 def chat(bank,text):
     if bank.role!='personal': return None
     text=text.strip().rstrip('.!?')
+    # Saving towards a goal can describe a product search, without requesting a goal-pocket action.
+    product_lookup = re.search(r'상품|적금|예금', text) and re.search(r'추천|비교|어떤|뭐|(?:상품|적금|예금)(?:을|를)?\s*(?:알려|보여|찾아)|(?:금리|이자).*(?:얼마|알려|보여)', text)
+    goal_action = re.search(r'자동\s*(?:모으기|저축)|모아\s*줘|꺼내\s*줘|중지|해지|납부|이체|옮겨|등록', text)
+    if product_lookup and not goal_action:
+        return None
+    from .financial_calendar import chat as calendar_chat
+    if calendar_answer:=calendar_chat(bank,text):return calendar_answer
+    from .account_connections import chat as connections_chat
+    if connection_answer:=connections_chat(bank,text):return connection_answer
+    from .goal_automatic_chat import chat as goal_auto_chat
+    if auto_answer:=goal_auto_chat(bank,text):return auto_answer
     from .bill_connections_chat import chat as bill_connection_chat
     if connected_bill:=bill_connection_chat(bank,text):return connected_bill
     from .account_routing_chat import chat as routing_chat

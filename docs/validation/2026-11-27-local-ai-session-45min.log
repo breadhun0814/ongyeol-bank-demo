@@ -1,0 +1,24 @@
+{"at":"2026-11-27T01:44:35.256Z","cycles":1,"requests":21,"restarts":0}
+{"at":"2026-11-27T01:46:32.477Z","cycles":2,"requests":29,"restarts":0}
+{"at":"2026-11-27T01:48:32.436Z","cycles":3,"requests":37,"restarts":0}
+{"at":"2026-11-27T01:50:32.487Z","cycles":4,"requests":45,"restarts":0}
+{"at":"2026-11-27T01:52:32.442Z","cycles":5,"requests":53,"restarts":0}
+{"at":"2026-11-27T01:54:32.505Z","cycles":6,"requests":61,"restarts":0}
+{"at":"2026-11-27T01:56:32.474Z","cycles":7,"requests":69,"restarts":0}
+{"at":"2026-11-27T01:58:32.636Z","cycles":8,"requests":77,"restarts":0}
+{"at":"2026-11-27T02:00:35.720Z","cycles":9,"requests":91,"restarts":1}
+{"at":"2026-11-27T02:02:32.563Z","cycles":10,"requests":99,"restarts":1}
+{"at":"2026-11-27T02:04:32.495Z","cycles":11,"requests":107,"restarts":1}
+{"at":"2026-11-27T02:06:32.652Z","cycles":12,"requests":115,"restarts":1}
+{"at":"2026-11-27T02:08:32.625Z","cycles":13,"requests":123,"restarts":1}
+{"at":"2026-11-27T02:10:32.907Z","cycles":14,"requests":131,"restarts":1}
+{"at":"2026-11-27T02:12:32.496Z","cycles":15,"requests":139,"restarts":1}
+{"at":"2026-11-27T02:14:36.973Z","cycles":16,"requests":153,"restarts":2}
+{"at":"2026-11-27T02:16:32.644Z","cycles":17,"requests":161,"restarts":2}
+{"at":"2026-11-27T02:18:32.639Z","cycles":18,"requests":169,"restarts":2}
+{"at":"2026-11-27T02:20:32.590Z","cycles":19,"requests":177,"restarts":2}
+{"at":"2026-11-27T02:22:32.699Z","cycles":20,"requests":185,"restarts":2}
+{"at":"2026-11-27T02:24:32.657Z","cycles":21,"requests":193,"restarts":2}
+{"at":"2026-11-27T02:26:32.658Z","cycles":22,"requests":201,"restarts":2}
+{"at":"2026-11-27T02:28:32.747Z","cycles":23,"requests":209,"restarts":2}
+PASS: 45분 실제 로컬 AI 연속 상담 · 23회차 · 209요청 · 은행 서버 2회 재시작/복원 · 독립 정확도 점수 아님

@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T01:13:16.759817+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "scope": "same Windows PC; newly installed isolated Python dependencies; deterministic synthetic development compositions, not independent financial/model evaluation or production load",
+  "seed": 20261127,
+  "scenarios": [
+    {
+      "index": 0,
+      "baseDate": "2027-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 5,
+      "goalFailedRuns": 3,
+      "totalAssets": 3796176
+    },
+    {
+      "index": 1,
+      "baseDate": "2028-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 0,
+      "goalFailedRuns": 9,
+      "totalAssets": 3795018
+    },
+    {
+      "index": 2,
+      "baseDate": "2026-12-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 7,
+      "goalFailedRuns": 0,
+      "totalAssets": 3833174
+    },
+    {
+      "index": 3,
+      "baseDate": "2027-02-27",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 0,
+      "goalFailedRuns": 9,
+      "totalAssets": 3760174
+    },
+    {
+      "index": 4,
+      "baseDate": "2027-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 2,
+      "goalFailedRuns": 5,
+      "totalAssets": 3766176
+    },
+    {
+      "index": 5,
+      "baseDate": "2028-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 8,
+      "goalFailedRuns": 0,
+      "totalAssets": 3714018
+    },
+    {
+      "index": 6,
+      "baseDate": "2026-12-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 7,
+      "goalFailedRuns": 2,
+      "totalAssets": 3806174
+    },
+    {
+      "index": 7,
+      "baseDate": "2027-02-27",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 5,
+      "goalFailedRuns": 0,
+      "totalAssets": 3761174
+    },
+    {
+      "index": 8,
+      "baseDate": "2027-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 6,
+      "goalFailedRuns": 3,
+      "totalAssets": 3693176
+    },
+    {
+      "index": 9,
+      "baseDate": "2028-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 6,
+      "goalFailedRuns": 0,
+      "totalAssets": 3759018
+    },
+    {
+      "index": 10,
+      "baseDate": "2026-12-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 7,
+      "goalFailedRuns": 1,
+      "totalAssets": 3779174
+    },
+    {
+      "index": 11,
+      "baseDate": "2027-02-27",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 0,
+      "goalFailedRuns": 9,
+      "totalAssets": 3690174
+    },
+    {
+      "index": 12,
+      "baseDate": "2027-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 3,
+      "goalFailedRuns": 5,
+      "totalAssets": 3771176
+    },
+    {
+      "index": 13,
+      "baseDate": "2028-01-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 5,
+      "goalFailedRuns": 2,
+      "totalAssets": 3698018
+    },
+    {
+      "index": 14,
+      "baseDate": "2026-12-30",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 3,
+      "goalFailedRuns": 6,
+      "totalAssets": 3714174
+    },
+    {
+      "index": 15,
+      "baseDate": "2027-02-27",
+      "forecastAndMonthlyCalendarMatchActual": true,
+      "assetsConserved": true,
+      "otherCustomerUnchanged": true,
+      "goalSuccessfulRuns": 3,
+      "goalFailedRuns": 0,
+      "totalAssets": 3732174
+    }
+  ],
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "finishedAt": "2026-11-27T01:13:34.935958+00:00"
+}

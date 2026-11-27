@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-27T01:30:22.150Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "scope": "same Windows PC; isolated synthetic runtime; real Chrome automation and aborted response after committed write; deterministic rules tools, no model inference or independent user evaluation",
+  "checks": {
+    "lostResponseAfterCommit": true,
+    "registrationEventCount": 1,
+    "retryKeyUnchanged": true,
+    "yearJumpRefreshesMonth": true,
+    "automaticRuns": 2,
+    "goalHeld": 20000,
+    "assetsConserved": true,
+    "customerSwitchClearsCalendarAndAccountData": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "finishedAt": "2026-11-27T01:30:26.127Z"
+}

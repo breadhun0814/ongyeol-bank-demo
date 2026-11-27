@@ -1,0 +1,13 @@
+{
+  "scope": "Git source/untracked nonignored file inventory and common credential token patterns; values never printed; not a comprehensive secret or production security audit",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "inventoryFiles": 1976,
+  "textFilesScanned": 1888,
+  "runtimePaths": [],
+  "possibleCredentials": [],
+  "passed": true
+}

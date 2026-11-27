@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "at": "2026-11-27T01:28:29.954211+00:00",
+  "scope": "same Windows PC; new isolated Python venv and Node module directory; package caches, existing base interpreter, Chrome and Ollama reused; not another physical PC, new interpreter/Chrome/model installation or independent evaluation",
+  "python": {
+    "executable": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\bank-clean-python-2026-11-27\\.venv\\Scripts\\python.exe",
+    "prefix": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\bank-clean-python-2026-11-27\\.venv",
+    "basePrefix": "C:\\Users\\Student\\AppData\\Local\\Programs\\Python\\Python313",
+    "allPinnedDistributionsInsideNewEnvironment": true
+  },
+  "node": {
+    "node": "v24.22.3",
+    "moduleRootIsLink": false,
+    "playwright": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\은행 최종 소스 확인 2026-11-27\\node_modules\\.pnpm\\@playwright+test@1.56.1\\node_modules\\@playwright\\test\\index.js"
+  },
+  "nodeInstallCommand": "pnpm install --frozen-lockfile --offline",
+  "nodeInstallExitCode": 0,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "packageAndLockAndExistingBuildPolicyBytesUnchanged": true,
+  "initialTrial": {
+    "command": "pnpm install --frozen-lockfile --offline --ignore-workspace",
+    "exitCode": 1,
+    "cause": "test harness disabled the existing local allowBuilds.esbuild policy; corrected by using the documented default command, no application/policy fix was needed"
+  },
+  "sourceHTMLUI": {
+    "byteMatch": true,
+    "layoutFontCombinations": 60,
+    "nativeTabStopsObserved": 60,
+    "screenshots": 10,
+    "passed": true
+  },
+  "newModelDownloads": false
+}

@@ -36,6 +36,30 @@ async function main(){
   assert.equal(await form.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),'INV-PROOF1=500\nINV-PROOF2=700');
   assert.equal(await proof.locator('.advice-proof-item').count(),2);assert.match(await proof.innerText(),/표의 배분액 열 · 3–4행/);
   assert.match(await proof.locator('.advice-proof-item blockquote').first().innerText(),/두 번째 줄/);
+  const preservedReview=await form.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),preservedProof=await proof.innerText();
+  const beforeMail=await post('state');
+  const mailDetails=form.locator('details').filter({has:page.locator('input[name="adviceMail"]')});
+  if(!await mailDetails.evaluate(el=>el.open))await mailDetails.locator('summary').click();
+  const brokenMails=[
+    ['nested-truncated.eml','Subject: synthetic\r\nContent-Type: multipart/mixed; boundary=outer\r\n\r\n--outer\r\nContent-Type: multipart/alternative; boundary=inner\r\n\r\n--inner\r\nContent-Type: text/plain\r\n\r\nINV-PROOF1 99999 KRW\r\n--outer--\r\n'],
+    ['duplicate-type.eml','Subject: synthetic\r\nContent-Type: text/plain\r\nContent-Type: text/html\r\n\r\nINV-PROOF1 99999 KRW'],
+    ['duplicate-encoding.eml','Subject: synthetic\r\nContent-Type: text/plain\r\nContent-Transfer-Encoding: 7bit\r\nContent-Transfer-Encoding: base64\r\n\r\nINV-PROOF1 99999 KRW'],
+    ['unsupported-encoding.eml','Subject: synthetic\r\nContent-Type: text/plain\r\nContent-Transfer-Encoding: x-unknown\r\n\r\nINV-PROOF1 99999 KRW']
+  ];
+  for(const [name,text] of brokenMails){
+    await form.getByLabel('송금 안내 EML 파일',{exact:true}).setInputFiles({name,mimeType:'message/rfc822',buffer:Buffer.from(text)});
+    const responsePromise=page.waitForResponse(r=>r.url().endsWith('/api/advice-mail'));
+    await form.getByRole('button',{name:'메일 본문 가져오기',exact:true}).click();
+    const response=await responsePromise;assert.equal(response.status(),400);assert.match((await response.json()).error,/본문 구조나 형식이 모호/);
+    await page.locator('#notice').getByText(/적용할 원문을 직접 복사/).waitFor();
+    assert.equal(await form.getByLabel('가상 송금 안내 (선택)',{exact:true}).inputValue(),source);
+    assert.equal(await form.getByLabel('검토한 배분 항목',{exact:true}).inputValue(),preservedReview);
+    assert.equal(await proof.innerText(),preservedProof);
+    assert.equal(await form.getByLabel('입금 금액 (원)',{exact:true}).inputValue(),'1500');
+    assert.equal(await form.getByLabel('입금자',{exact:true}).inputValue(),'합성 표 거래처');
+  }
+  const afterMail=await post('state');for(const key of ['invoices','deposits','settlements'])assert.deepEqual(afterMail[key],beforeMail[key]);
+  await mailDetails.locator('summary').click();
   await proof.getByText('원문 표 합계 1,200원 · 6행',{exact:true}).click();
   assert.match(await proof.locator('blockquote').first().innerText(),/합계\s+1200/);
   await proof.getByText('표 머리글 확인',{exact:true}).first().click();await proof.locator('.advice-proof-item').first().locator('details blockquote').waitFor();
@@ -83,7 +107,7 @@ async function main(){
   await page.setViewportSize({width:1440,height:900});await page.setViewportSize({width:390,height:844});
   await page.getByRole('dialog',{name:'온결 AI 상담',exact:true}).waitFor();
   assert.equal(await page.getByLabel('메시지',{exact:true}).inputValue(),'전환 중 유지할 합성 질문');await page.keyboard.press('Escape');
-  console.log('PASS: 표의 배분액·원문 구간·모바일, 원문 변경/직접 수정의 근거 해제, 등록·정산 보고서, HTML 문자 표시');
+  console.log('PASS: 불완전·중복 형식 메일 거절과 원문/검토액/근거 보존, 표의 배분액·원문 구간·모바일, 등록·정산 보고서, HTML 문자 표시');
  }finally{await browser?.close();await server.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

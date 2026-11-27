@@ -3,10 +3,11 @@ from datetime import date
 
 from .checking import cash_entry, owned as account_owned, same_state, touch, view as account_view
 from .domain import require, stamp, uid, won
-from .models import CashEntry, SavingsGoal
+from .models import CashEntry, SavingsGoal, GoalAutoPlan
+from .goal_automatic import view as automatic_view, suspend
 from .recurring import clock_date
 
-NOTICE = "목표저축은 이자 없는 가상 보관함입니다. 모은 금액은 입출금 잔액에서 분리하며, 다시 꺼내면 선택한 계좌로 돌아옵니다. 월 권장액은 안내이며 자동 납입하지 않습니다."
+NOTICE = "목표저축은 이자 없는 가상 보관함입니다. 모은 금액은 입출금 잔액에서 분리하며, 다시 꺼내면 선택한 계좌로 돌아옵니다. 월 권장액은 안내입니다. 매달 자동모으기는 별도로 조건을 확인하고 승인한 경우에만 실행합니다."
 
 
 def owned(bank, identifier, allow_closed=False):
@@ -23,7 +24,7 @@ def view(bank, row):
     return {"id":row.id, "target":row.target, "balance":row.balance, "revision":row.revision, **row.body,
             "remaining":remaining, "progressPercent":min(100,row.balance*100//row.target),
             "daysRemaining":(end-today).days, "overdue":today>end and remaining>0,
-            "suggestedMonthly":(remaining+months-1)//months, "interestBps":0}
+            "suggestedMonthly":(remaining+months-1)//months, "interestBps":0, "automatic":automatic_view(bank.s.get(GoalAutoPlan,row.id))}
 
 
 def listing(bank):
@@ -48,12 +49,15 @@ def route(bank, path, data):
     else:
         row = owned(bank,data['id'], allow_closed=path=='goal-detail')
         if path == 'goal-detail':
-            return {'goal':view(bank,row), 'history':[{'id':r.id,'amount':r.amount,**r.body} for r in sorted(bank.rows(CashEntry),key=lambda r:(r.body['at'],r.id),reverse=True) if r.body.get('goalId')==row.id], 'notice':NOTICE}
+            from .goal_automatic import route as auto_route
+            return {'automaticHistory':auto_route(bank,'goal-auto-history',{'id':row.id,'beforeSequence':None}), 'goal':view(bank,row), 'history':[{'id':r.id,'amount':r.amount,**r.body} for r in sorted(bank.rows(CashEntry),key=lambda r:(r.body['at'],r.id),reverse=True) if r.body.get('goalId')==row.id], 'notice':NOTICE}
         if path == 'goal-update':
             require(row.revision==data['revision'], "목표가 변경됐습니다. 다시 확인해 주세요.", 409)
             validate(bank,data,row.id)
             require(data['target'] >= row.balance, "모은 금액보다 작은 목표액은 설정할 수 없습니다.")
             before = {k:row.body[k] for k in ('name','targetDate')} | {'target':row.target}
+            if before['target'] != data['target'] or before['targetDate'] != data['targetDate']:
+                suspend(bank,row,'목표 금액 또는 목표일 변경 · 다시 승인해 주세요.')
             row.target = data['target']
             row.body = {**row.body, **{k:data[k] for k in ('name','targetDate')}, 'status':'달성' if row.balance>=row.target else '진행 중',
                         'changes':[*row.body.get('changes',[]), {'at':stamp(),'before':before,'after':{k:data[k] for k in ('name','target','targetDate')}}][-30:]}
@@ -62,6 +66,7 @@ def route(bank, path, data):
             return view(bank,row)
         payload = {'goal':view(bank,row), 'goalRevision':row.revision}
         if path == 'goal-close-preview':
+            require(not (plan:=bank.s.get(GoalAutoPlan,row.id)) or plan.body['status']!='진행 중', '매달 자동모으기를 중지한 뒤 목표를 종료해 주세요.',409)
             require(row.balance==0, "모은 돈을 계좌로 꺼낸 뒤 목표를 종료해 주세요.", 409)
         else:
             account = account_owned(bank,data['accountId'])
@@ -88,6 +93,7 @@ def confirm(bank, path, data):
     row = owned(bank,data['goal']['id'])
     require(row.revision==data['goalRevision'], "목표저축 상태가 바뀌었습니다. 다시 확인해 주세요.",409)
     if path=='goal-close-confirm':
+        require(not (plan:=bank.s.get(GoalAutoPlan,row.id)) or plan.body['status']!='진행 중', '매달 자동모으기를 중지한 뒤 목표를 종료해 주세요.',409)
         require(row.balance==0, "목표저축 잔액을 먼저 꺼내 주세요.",409)
         row.body={**row.body,'status':'종료','closedAt':stamp()}
         row.revision+=1
@@ -107,5 +113,6 @@ def confirm(bank, path, data):
     entry=cash_entry(bank,data['accountId'],data['amount'],'debit' if deposit else 'credit','goal',
                      row.body['name']+(' · 모으기' if deposit else ' · 꺼내기'),uid(),goalId=row.id,
                      goalBefore=before,goalAfter=row.balance,accountSnapshot=data['sourceAccount'])
+    if achieved: suspend(bank,row,'목표 금액을 모두 모았습니다.','목표 달성 종료')
     if first: bank.notify(bank.owner,row.body['name']+' 목표저축 달성 · '+won(row.target))
     return {'goal':view(bank,row),'account':account_view(bank,data['accountId']),'entryId':entry.id,'amount':data['amount'],'direction':data['direction']}

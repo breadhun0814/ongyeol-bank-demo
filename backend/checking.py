@@ -76,18 +76,9 @@ def validate_name(bank, name, excluding=None):
 def closable(bank, identifier):
     require(identifier != PRIMARY, "기존 연결 계좌는 해지할 수 없습니다.", 409)
     row = owned(bank, identifier)
-    require(default_id(bank) != identifier, "기본 계좌를 다른 계좌로 바꾼 뒤 해지해 주세요.", 409)
-    require(row.balance == 0, "잔액을 다른 계좌로 옮긴 뒤 해지해 주세요.", 409)
-    require(identifier not in preferences(bank).get('paymentAccounts',{}).values(),'출금 계좌 연결을 다른 계좌로 바꾼 뒤 해지해 주세요.',409)
-    from .bill_connections import registry as bill_registry
-    require(not any(c['status']=='연결 중' and c['accountId']==identifier for c in bill_registry(bank)['items']),'납부 기관의 연결 계좌를 변경하거나 기관 연결을 해지한 뒤 계좌를 해지해 주세요.',409)
-    from .models import TermDeposit,CardPayment
-    require(not any(r.body.get('status')=='운용 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(TermDeposit)), '이 계좌에 연결된 예적금의 해지/만기 지급을 마친 뒤 계좌를 해지해 주세요.',409)
-    require(not any(r.body.get('status')=='승인 완료' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(CardPayment)), '이 계좌로 출금한 카드 결제의 취소 가능 기록이 남아 있어 해지할 수 없습니다.',409)
-    require(not any(b.body.get("status") == "예약 중" and b.body.get("accountId") == identifier for b in bank.rows(BillInvoice)), "이 계좌의 예약 납부를 취소한 뒤 해지해 주세요.", 409)
-    from .models import Schedule, RecurringPlan
-    require(not any(r.body.get('status')=='예약 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(Schedule)), '이 계좌의 예약 이체를 취소한 뒤 해지해 주세요.',409)
-    require(not any(r.body.get('status')=='진행 중' and r.body.get('sourceAccountId',PRIMARY)==identifier for r in bank.rows(RecurringPlan)), '이 계좌의 반복 이체를 변경하거나 해지한 뒤 계좌를 해지해 주세요.',409)
+    from .account_connections import review
+    dependencies = review(bank, identifier)
+    require(not dependencies['groups'], dependencies['groups'][0]['message'] if dependencies['groups'] else '',409)
     return row
 
 
@@ -97,7 +88,8 @@ def route(bank, path, data):
     if path == "checking-detail":
         account = view(bank, data["id"], True)
         from .ledger import search
-        return {"account": account, "ledger": search(bank, {"accountId": data["id"]}), "notice": LINK_NOTICE}
+        from .account_connections import review
+        return {"account": account, "connections":review(bank,data["id"]), "ledger": search(bank, {"accountId": data["id"]}), "notice": LINK_NOTICE}
     if path == "checking-rename":
         require(data["id"] != PRIMARY, "연결 계좌의 이름은 계좌 상세에서 변경해 주세요.")
         row = owned(bank, data["id"])

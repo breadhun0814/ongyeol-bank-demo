@@ -1,5 +1,52 @@
 # 합성 업무 안정성 검사
 
+<!-- current-2026-11-27-start -->
+**2026-11-27 최신 로컬 기준:** 실행 입력 228파일 `196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e`. 월 적금 상품 상담과 목표 자동모으기를 구분하는 후속 수정이다. Python 600개·실제 로컬 AI 포함 56묶음 통과. 최신 소스 135분 검사도 완료했다. 최신 소스 실제 AI 45분도 완료했다. 아래 593개·45분 모델 세션·180분/중간 ZIP은 수정 전 입력 기록이며 최신 소스 결과와 합산하지 않는다. GitHub 미게시·동일 PC 합성 QA다. 범위/영수증은 [HANDOFF.md](../HANDOFF.md) 맨 위를 따른다.
+
+<!-- current-2026-11-27-end -->
+
+## 최신 196a787c 소스의 재현 명령
+
+먼저 README의 Python/Node 의존성을 준비하고 저장소 루트에서 실행한다. 아래 결과 이름이 이미 있다면 새 이름을 쓴다. 각 검사는 별도의 임시 합성 DB를 만들며 기존 미리보기 서버를 사용하지 않는다. 실제 AI 두 명령은 이미 설치한 Ollama 모델이 필요하고 새 모델을 받지 않는다. 장시간 검사는 필요한 검증 범위에 맞춰 실행하며, 이전 PC의 완료 영수증을 새 PC 실행 결과로 대신하지 않는다.
+
+```powershell
+Remove-Item Env:BANK_URL -ErrorAction SilentlyContinue
+$env:BANK_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+New-Item -ItemType Directory -Force -Path .\test-results | Out-Null
+
+# 실제 모델 월 적금 표현 6종·목표 조회/승인/부정 구분
+node docs/validation/2026-11-27-monthly-product-ai-runner.cjs . test-results/recheck-monthly-product-ai.json
+
+# 실제 모델 45분: 월 적금 표현 순환·기존/신규 상품/카드·hybrid 근거·재시작/복원
+node docs/validation/2026-11-27-latest-local-ai-session-45min-runner.cjs . test-results/recheck-local-ai-45min.json 45
+
+# 규칙 모드 135분: 개인/기업/직원·예약·납부·목표·달력·백업 복원
+$env:BANK_TEST_AI_MODE = 'off'
+node scripts/check-soak.cjs --minutes 135 --interval-ms 2000 --mixed-advice --retail --everyday --goal-automatic --output test-results/recheck-mixed-135min.json
+```
+
+`status: passed`·`passed: true`·요청한 실제 경과 시간과 시작/종료 소스 지문을 함께 확인한다. `running` 스냅샷·중단·실패를 완료로 세지 않는다. 실행 입력이 달라지면 이전 성적을 새 소스에 붙이지 않는다. 월 적금 회귀는 6개월/월 20만 원 조건과 조회 무출금, 목표 설정의 별도 승인·취소·부정을 확인한다. 45분은 약 2분 간격의 합성 질문이며 운영 한계 부하나 독립 정답 정확도 평가가 아니다.
+
+## 2026-11-27 정오 이전 소스 · 89264d03
+
+실행 입력은 228파일 `89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c`다. 같은 PC의 기존 환경과 새 Python/Node 폴더에서 각각 593개·실제 로컬 AI 포함 56묶음을 통과했다. 아래 과거 소스의 장시간 결과와 합산하지 않는다.
+
+새 `--goal-automatic`은 `--everyday`와 함께 사용한다. 기존 혼합 업무에 별도 목표의 월 자동모으기 6회·보관액 600원·일자별 달력 전체 집계·연결 업무의 활성 상태·모호한 EML 거절을 추가한다. 같은 날짜 실제 실행/예정 잔액과 목표 보관액이 일치해야 한다. 원래 수동 목표는 1원 모으기/꺼내기 후 보관액 0원, 별도 자동 목표는 600원으로 구분한다. 모델 미사용 규칙 검사다.
+
+```powershell
+Remove-Item Env:BANK_URL -ErrorAction SilentlyContinue
+$env:BANK_TEST_AI_MODE = 'off'
+node scripts/check-soak.cjs --minutes 180 --interval-ms 2000 --mixed-advice --retail --everyday --goal-automatic --output test-results/soak-goal-calendar-new.json
+```
+
+이 지문의 1분 예비 실행은 480요청과 실제 재시작/복원 3회를 통과했다([결과](validation/2026-11-27-goal-calendar-trial1min-results.json)). 이후 이 89264d03 지문의 180분은 35,054요청·재시작/복원 3회로 완료했다([이전 소스 결과](validation/2026-11-27-goal-calendar-180min-results.json)). 최신 196a787c의 별도 135분 성적과 합산하지 않는다. 첫 예비 실행은 검사 도구의 EML 요청 필드를 잘못 지정해 422로 실패했고 `payload`로 바로잡았다. 앱 코드를 이 실패로 수정하지 않았다.
+
+별도 45분 실제 로컬 AI 세션은 약 2분 간격으로 개정 예금의 금리/정수 이자, 기존 보유 카드 v1과 신규 상품 v2 할인, hybrid 약관 원문을 질의한다. 은행 서버 재시작 2회 중 한 번은 CLI 백업/새 경로 복원이며 대기 중인 실제 모델의 승인을 1회만 처리한다. Ollama 서비스/모델 자체를 재시작하거나 새 가중치를 받는 검사가 아니다. 23회차·209요청·45분을 완료했다([실제 모델 세션 결과](validation/2026-11-27-local-ai-session-45min-results.json)). 독립 사람 정답·모델 정확도·운영 한계 부하 점수로 세지 않는다.
+
+이전 버전 합성 원장의 대기 승인을 복원한 뒤 실제 660,009ms를 기다려 만료 거절·무출금·새 승인/중복 1회도 확인했다([결과](validation/2026-11-27-real-expiry-upgrade-results.json)). 이는 모의 날짜를 11분 옮긴 시험이 아니다. 정확한 최신 상태는 [VALIDATION.md](../VALIDATION.md) 맨 위를 따른다.
+
+## 과거 전달 소스
+
 2026-11-27 00:52 KST에 새벽 전달 소스의 실행 사본 `d5ff8a33`에서 **60분·11,645요청·재시작 및 복원 3회**가 통과했다. [새벽 전달 사본 결과](validation/2026-11-27-nightly-final-60min-results.json)
 
 ## 2026-11-26 재개 후 실행

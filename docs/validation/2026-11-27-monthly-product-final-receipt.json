@@ -1,0 +1,282 @@
+{
+  "passed": true,
+  "at": "2026-11-27T03:25:05.945100+00:00",
+  "startedAt": "2026-11-27T03:14:40.848Z",
+  "finishedAt": "2026-11-27T03:24:05.814Z",
+  "pythonTests": 600,
+  "groups": 56,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e"
+  },
+  "sourceMatches": true,
+  "scope": "same Windows PC; separate Unicode source copy and offline Node directory; isolated Python installed earlier today reused; existing system interpreter/Chrome/Ollama/models; synthetic temporary databases; not another physical PC or independent evaluation",
+  "runDirectory": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\은행 상품 상담 최종 확인 2026-11-27",
+  "originalDatabase": {
+    "contentsQueried": false,
+    "preserved": true,
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77"
+  },
+  "githubPush": false,
+  "externalDeployment": false,
+  "archived": [
+    {
+      "file": "2026-11-27-monthly-product-final-all-results.json",
+      "sha256": "81a18af0a881582960002d4ef4b111f7b6a9dfc7d51453af528acfbdda95af49"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-javascript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-build.log",
+      "sha256": "ff0b2b17421501aecd547fadd5b6c16e7dcfd3c3c56a88aed1a4fad63cabdd3b"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-launchers.log",
+      "sha256": "a78b79cf8023db37c204e637060fc084ad0ad6835454268c97811ab0d8a95eda"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-python.log",
+      "sha256": "ebc1747c844324e368cf010721d7a5af2020e747838aa2203335adfbe73075c4"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-migrations.log",
+      "sha256": "a72dea3418d04daee76eb2fba15c599c89db2547bb7899d9c3508812a9851d23"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-restart.log",
+      "sha256": "fcfea0ec0f5f347a0bd979a620bdd9938fd6452cbb4b5e913bd0a0515f417045"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-ai-restart.log",
+      "sha256": "45e1a9aadf64ca890bb0612447769345e543e660c5dcf9647361a8f989c89e0d"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-extended-restart.log",
+      "sha256": "673563613d01b2df0451cba935222151c3f97a10c87c7f09abd9a9d1c420529c"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-work-restart.log",
+      "sha256": "870e27dd791b7d87bc2057896a6c8efd2632a7226cb88e27a041e9502ec2088e"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-runtime-backup.log",
+      "sha256": "87f4d8a3d7fec9405f98054c6ab88e4d848136c2f8450fd9f535e0d52fdc6538"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-goal-automatic-restart.log",
+      "sha256": "6fb4a1050e2e983f63f8baab8c5eab58ea435165a336a216adbc2187506349ef"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-everyday-restart.log",
+      "sha256": "9977e4fd2911a08d1cd06a83e1175de4239452c06247381f794326376006d1a7"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-account-routing-restart.log",
+      "sha256": "5934ff74797f14e7c15d4bf16471cce80809817e6e75e3dffac63ba5cacf0090"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-bill-connections-restart.log",
+      "sha256": "df7a251d7f215644e6fc571a6431e0b1164fa0140892a60b0d157b09291612ec"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-smoke.log",
+      "sha256": "696b0b989f76659ee0a498dcbf0428437ceca9319b82e7b525c860af99ab50ab"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-ownership.log",
+      "sha256": "160c0ea692edbd719bde3f276e4924efd164ccb982ce3345b595776039fe2e0e"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-design.log",
+      "sha256": "a14768626ae742ef1c57aeeb75f43615fc36e789a83cb540bb84109ae189864d"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-recurring.log",
+      "sha256": "6f2d44d3fb7b1838785c68945c8f158a649d534ac7b842997ae570afe5b3ce92"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-chat-drafts.log",
+      "sha256": "ea35eba2e70f37d5a870d76a79a3abcf0f974dfa513bee2efc41cbf25b6763e0"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-products.log",
+      "sha256": "12bda9449601f2f5c4b9398ad52a5eb638295141cb189ef49755f2c8a60a40ce"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-card-products.log",
+      "sha256": "4cfc2befbc2031e14f0ed324b1afb077ca2cd7c2ebfb47ef003c4143dd45c8b0"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-account-services.log",
+      "sha256": "89df34662b4f52a3c8c9199b636fcd4047122a3ebe01b18aa6a4cde001662fe7"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-financial-calendar.log",
+      "sha256": "83327bef747014d03b5cf6e0af5b91060da839fa6b295473330458f997b29ee8"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-account-connections.log",
+      "sha256": "5cc2c5d827636e5a16ba14c7432e63b83f503135f79b54456c77c4d7f12a8e31"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-goal-automatic.log",
+      "sha256": "9daa41b73d9782d09133e520083e2d8e25f91a8b76ef0079b028ef952470cbec"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-everyday.log",
+      "sha256": "6d6c03f975c341ce99d02a888b0dfe1e43ad060cbc82ede0c0dc57d3421817f9"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-product-revisions.log",
+      "sha256": "3c0543694970bed3d38b3671b86764ba6c89fd300d9a1ccfa30387454453b5ec"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-account-routing.log",
+      "sha256": "af7758e32e54faeac3dd2381c884f5dbfe7da937ce67725ac6ebc5813fb4df08"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-funding.log",
+      "sha256": "5ebdce64bed97c963a701303e136501571e205627b57dbf0e9ebb448a895a27c"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-bill-connections.log",
+      "sha256": "fb0c50056724c18b68a85a5f4a73329f27b03d4d970298ab1a3b0247ec9216f7"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-account-alerts.log",
+      "sha256": "cad722a224d9ff49a6908e37b5716233c92492bff60589a64d54d3958b12ee0e"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-print.log",
+      "sha256": "ea395ed5cf20717a9e2e166458ab4103a2c6f8cc4c4a2addb51a9bb11ca38a89"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-work-plans.log",
+      "sha256": "f37e578e1ac9cb253066eb35b627ff6307413111ab2e2ffa6766fb6bf08607a5"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-reconciliation.log",
+      "sha256": "c1ff66f1480d0f0c21faac52668064fc5af8bd7a16d2b56e265d70d9c8e1ea51"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-business.log",
+      "sha256": "3fdc1ebde59921233cd08f17a64207d3df0d30fb7e4ed8b3540449c5eeeeea97"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-savings.log",
+      "sha256": "b14ec38372b479987aeb359e2bbe2e373ab6b0714b2ba7408fc5983a9f77f080"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-cards.log",
+      "sha256": "98d3769297df36b918415d7b4a331befb5fb49b460a1263f78b316573e98457f"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-ledger.log",
+      "sha256": "bc5bf9059a51ae2ba53dfb2acfac83321da4fb64961aa00781a4da70507dda37"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-advice-analysis.log",
+      "sha256": "686f177e74016f5f5a54b043f8acab902c8a04d4bda4578626838c423f88b7ce"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-preferences.log",
+      "sha256": "be08f556543eb7345bbf9456b30e0a1342c40afeba38037d8758c95e36509d30"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-recovery.log",
+      "sha256": "39bb8537c73e12d6f91f8a33376700b595d6a80aa13d54df77b49be4fcbea7b7"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-personal-tools.log",
+      "sha256": "80c4207a34dfff7a3047fb46f49d4efc9d15f1068b1655bd6b303492b80dd0b3"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-attachments.log",
+      "sha256": "378e55f610a0f4b8b94f082dd858c0c9ab943577e5dae9bfb8ee532c7edbd900"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-evidence-request.log",
+      "sha256": "1bd4d4e570dbf2f396b7869b226b75be71af2d3ff8722e73cead26b02e2013e5"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-voice-evidence.log",
+      "sha256": "60f568013560413f5a104c1c548f220c09769b27ab1f1f9cf16db0627f61b131"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-intent-review.log",
+      "sha256": "0a0645a7c1bb3528c7e2aba442d911189c69ecd318f58c00d92f1d82ff2ac98a"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-content.log",
+      "sha256": "b83e2ee506e8202e3d77ecb4d8f8b4a855fb90f99dfdfc5e9d4ff1039123cf4e"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-financial.log",
+      "sha256": "f50c8b571cbde3a5d15edfa82b13b049d00b2875b4a5e8ff42adbe8edf8fb8e2"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-local-ai.log",
+      "sha256": "abef9a25fa8a474c5d6d79dcc91971dcb3629b90393c4759e73142b2dcac97e8"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-local-ai-extensions.log",
+      "sha256": "ae1d055efae51b813e67669c3753b5222cb24d3944fd9c5385c985462ce1bd11"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-local-ai-restart.log",
+      "sha256": "dbb9e8c07ddc2077fdf49bb31ecdf43190b2fc344215101efb2d35e6cf498a42"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-local-ai-runtime-backup.log",
+      "sha256": "6cf40ae8e76382b77a0864c4b001dc162c2d8bb29b237be9c5500be9dc8020e6"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-product-ai.log",
+      "sha256": "ebe5cc127f206c975ec9d28442591538e6cbbb8c74c0224cdc1cd67b747eba15"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-product-revision-ai.log",
+      "sha256": "47a445b0829d8280dbbc3209b290c30af548e0b7bb9d9bfe424566eb015a381d"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-check-funding-ai.log",
+      "sha256": "fef6a023ca4fa731501827dc4feb07b51af32cda42773abd518040fa69349036"
+    },
+    {
+      "file": "2026-11-27-monthly-product-final-runner.log",
+      "sha256": "69b22714d884d9b77ad316cdc0de2d91fc31b7384f4a96d93eb8e1661c07d9f7"
+    },
+    {
+      "file": "2026-11-27-monthly-product-ai-results.json",
+      "sha256": "c16059335e8be73431aff8cea156c233aa078ede4d83a38e8b77a4fc9fac9770"
+    },
+    {
+      "file": "2026-11-27-monthly-product-ai.log",
+      "sha256": "6a399241764eba2248a3e62d96d50bc8b6d3a4c8d452f91c689bcc3fc3c858b0"
+    },
+    {
+      "file": "2026-11-27-monthly-product-focused-final.log",
+      "sha256": "fb6fb1801213680e152a7d01bf4cc256c5bf253debb6394449d3008bda351092"
+    },
+    {
+      "file": "2026-11-27-monthly-product-before.json",
+      "sha256": "31101d9885d32baa87eab83bf755ee602619730a0dddba47e035eea25ae5d8f9"
+    },
+    {
+      "file": "2026-11-27-monthly-product-adjacent-before.json",
+      "sha256": "e06b95726a136afe2550702a6e0dc4feb828028f59fbd24373f4e27a2122fd82"
+    },
+    {
+      "file": "2026-11-27-monthly-product-ai-runner.cjs",
+      "sha256": "ffaa9b18ebbc1846dcb92ab710f74a71523c5c10b809140b79b43dfaaedc3c51"
+    }
+  ]
+}

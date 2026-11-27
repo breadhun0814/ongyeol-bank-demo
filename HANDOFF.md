@@ -1,5 +1,89 @@
 # 온결은행 인수인계 · 0.5
 
+<!-- current-2026-11-27-start -->
+## 2026-11-27 15시 작업의 최신 기준 · 14:31:46 KST
+
+로컬 미게시 브랜치 `codex/continuation-2026-11-27`, 시작 GitHub main `c6784c0`, 앱 0.5.0이다. 현재 실행 입력은 **228파일 `196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e`**다. GitHub 추가 업로드·외부 배포는 하지 않았다. 기존 원본 DB/작업 폴더를 보존했다.
+
+매달 목표 자동모으기·계좌 연결 업무/해지 전 점검·예정 거래 달력과 EML 입력 보완에 더해, **월 저축 목표를 설명한 적금 상품 추천이 자동모으기 안내로 잘못 분류되던 문제를 수정**했다. `everyday_chat.py`와 `test_goal_automatic.py` 두 파일이 정오 이전 입력과 다르다. 추천/알려줘/보여줘/찾아줘 등의 상품 질의는 실제 로컬 Qwen 상품 경로로 보내고, 명시적 자동모으기/출금 요청·부정·목표 보관함 이자 조회는 규칙 경계를 유지한다. 추천/조회는 출금하지 않고 가입/이동은 별도 승인한다.
+
+**최신 수정본 전체 통과:** 12:24:05 KST, Python **600개·실제 로컬 AI 포함 56묶음**. [영수증](docs/validation/2026-11-27-monthly-product-final-receipt.json)·[전체 결과](docs/validation/2026-11-27-monthly-product-final-all-results.json).
+
+**최신 수정본 135분 완료:** 14:29:56 KST, 26,337요청·4,042회차·은행 서버 재시작/복원 3회, 시작/종료 소스 일치. [결과](docs/validation/2026-11-27-monthly-product-135min-results.json).
+
+**최신 수정본 실제 AI 45분 완료:** 13:06:06 KST, 23회차·255요청·은행 서버 재시작/백업 복원 2회. 월 적금 표현 6종을 번갈아 질의하고 목표 보관함 조회와 구분했다. 기존/신규 예금 조건·카드 할인·hybrid 약관·각 대기 승인의 중복 없는 처리도 확인했다. 시작/종료 소스 일치. [결과](docs/validation/2026-11-27-latest-local-ai-session-45min-results.json).
+
+**최종 수정본 모바일 실제 흐름:** 390px Chrome에서 실제 로컬 Qwen 상담 → 상품 카드 → 상세/이자 계산 → 승인 전 무출금 → 별도 가입 확정 시 첫 납입 20만 원 → 계약의 6회 납입 일정을 확인했다. [화면/API 결과](docs/validation/2026-11-27-monthly-product-ui-results.json)·[승인 화면](docs/validation/2026-11-27-monthly-product-ui-results-approval.png). 자동 Chrome 검사이며 사용자 수동 완주와 구분한다.
+
+**이전 소스와 구분:** 아래 오전 기록의 593개/56묶음·60개 화면/글자 조합·기존 원장 업그레이드·실제 11분 만료·45분 실제 모델 세션·중간 ZIP은 `89264d03` 등 각 영수증의 이전 입력 결과다. 45분 실제 모델 세션은 23회차·209요청·은행 서버 재시작/복원 2회이며 최신 상담 수정의 45분 성적으로 옮겨 쓰지 않는다. 수정 전 `89264d03`의 180분도 35,054요청·재시작/복원 3회로 완료했다([이전 소스 결과](docs/validation/2026-11-27-goal-calendar-180min-results.json)). 중간 3d3feb51 소스의 첫 135분 실행은 알려줘/보여줘 문제를 추가 발견해 중단했다. 그 실행의 running 스냅샷과 중단 메모를 보존했으며 완료로 세지 않는다. 최신 수정본은 별도 전체 검사와 135분 기록으로 판단한다. 동일 PC 합성 개발 QA이며 다른 물리 PC·독립 사람 평가·실은행 연동/운영 부하·새 학습·실제 STT 재실행 완료가 아니다.
+
+합성 미리보기는 http://127.0.0.1:4181/ 이다. 최신 상담의 실제 추론·조회 무출금과 새 기능 준비를 [미리보기 확인](docs/validation/2026-11-27-monthly-product-complete-preview-readiness.json)에 남겼다. 서버 갱신 전 합성 백업은 `work/bank-preview-before-product-complete-2026-11-27.ongyeol-runtime.zip`, SHA-256 `9292470de497d9b3c5867c35ecac8c9b2b361654f3440b3ef13546490473e117`다. 보호 원본 DB와 별도다. 오늘 변경의 짧은 시작점은 [로컬 작업 인수인계](docs/LOCAL_HANDOFF_2026-11-27.md)다. 다른 PC에서는 [OTHER_PC_HANDOFF.md](docs/OTHER_PC_HANDOFF.md) → [CONTINUE_PROMPT.md](CONTINUE_PROMPT.md) → [PLAN.md](PLAN.md)를 읽고 새 경로에서 직접 실행한다. 오늘 소스는 아직 main 복제만으로 얻을 수 없다. 소스 ZIP과 런타임 백업을 구분하고 기존 원장을 덮어쓰지 않는다.
+
+<!-- current-2026-11-27-end -->
+
+## 2026-11-27 오전 기록 · 상품 상담 분류 수정 전
+
+**미게시 작업이다.** GitHub에서 출발한 기준은 `main`의 `c6784c0`, 현재 폴더는 `work/ongyeol-bank-2026-11-27`, 브랜치는 `codex/continuation-2026-11-27`, 앱은 0.5.0이다. 기존 브랜치/작업 폴더와 DB를 보존했으며 추가 GitHub 업로드나 외부 배포는 하지 않았다. `main`만 복제하면 오늘의 로컬 후속은 아직 없다.
+
+이 절의 당시 실행 입력은 **228파일 · `89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c`**다. 원본 HTML·JS·CSS, 빌드, 실행기·의존성/잠금·마이그레이션·검사 입력을 포함한 지문이며 Markdown과 생성된 검증 영수증은 별도 전달 파일 해시로 확인한다.
+
+추가한 기능은 [매달 목표 자동모으기](docs/GOAL_AUTOMATIC.md), [계좌 연결 업무·해지 전 확인](docs/ACCOUNT_CONNECTIONS.md), [날짜별 예정 거래 달력](docs/FINANCIAL_CALENDAR.md)이다. 월말 보정·목표 잔여액·선택 계좌 부족·목표 조건 변경 중지/재승인, 해지 제한과 오래된 승인 폐기/최신 안내, 같은 날짜 50건 초과 전체 접근·계좌별 예정 잔액·승인/실행 이력을 연결했다. 앞선 EML 구조/형식 보완도 포함한다. 새 상담 문장들은 서버 규칙이며 별도 확정 전에는 돈을 옮기지 않는다.
+
+현재 코드의 중심은 다음과 같다. `domain.py`에서 `goal-auto-`를 일반 `goal-`보다 먼저 분기하고 `everyday_schemas.py`가 입력/권한/읽기 전용 집합을 연결한다.
+
+| 구현 | 담당 |
+| --- | --- |
+| [goal_automatic.py](backend/goal_automatic.py)·[goals.py](backend/goals.py) | 별도 승인·회차·목표 변경/달성 중지·스냅샷/전체 이력 |
+| [recurring.py](backend/recurring.py)·[financial_summary.py](backend/financial_summary.py) | 같은 날짜 실행 우선순위와 동일한 계좌별 예측 |
+| [account_connections.py](backend/account_connections.py)·[checking.py](backend/checking.py) | 연결 설명과 해지 제한의 공통 자료, 최신 상태 재검증 |
+| [financial_calendar.py](backend/financial_calendar.py) | 전체 회차의 일자별 읽기 전용 집계 |
+| [models.py](backend/models.py)·[20261127_goal_automatic.py](migrations/versions/20261127_goal_automatic.py) | 기존 목표를 유지하는 두 새 테이블·회차 이벤트 고유 키 |
+| [app.js](app.js)·[style.css](style.css) | 승인·갱신/이력·월 달력·확대 표시·키보드 초점 |
+
+| 직접 실행 | 소스/환경과 결과 |
+| --- | --- |
+| 10:18:21 KST | 기존 Python/Node 의존성 재사용 환경에서 593개·실제 로컬 AI 포함 56묶음 통과. [영수증](docs/validation/2026-11-27-daily-final-receipt.json) |
+| 10:33:25 KST | 같은 PC의 한글/공백 새 소스 경로, 새 Python 가상환경·새 Node 설치 폴더에서 593개·실제 로컬 AI 포함 56묶음 통과. [영수증](docs/validation/2026-11-27-clean-final-receipt.json)·[전체 결과](docs/validation/2026-11-27-clean-final-all-results.json) |
+| 원본 HTML 실행 | `dist` 없이 HTML 바이트 일치·60개 화면/글자 조합·60회의 실제 Tab 이동 관찰·조회/미리보기 후 잔액/버전 보존. [결과](docs/validation/2026-11-27-clean-raw-ui-results.json) |
+| 합성 조합 | 16개 다중 계좌/일정 조합에서 월별 달력·90일 예측과 실제 실행, 목표 보관액·자산 보존 일치. [결과](docs/validation/2026-11-27-composed-scenarios-results.json) |
+| 복구·기존 원장 | 실제 확정 후 응답 유실·중복 1회 복구, 365일 진행 후 달력 월/고객 전환 분리. 이전 `c06fa40`의 별도 합성 원장·목표/원장/세션·대기 AI 승인 실제 백업/새 경로 복원·마이그레이션 및 새 자동모으기 연결. [화면 복구](docs/validation/2026-11-27-calendar-recovery-results.json)·[이전 버전 업그레이드](docs/validation/2026-11-27-legacy-goal-upgrade-results.json) |
+
+새 Python 환경은 고정 의존성 64개와 `pip check`를 통과했다. Node는 기존 패키지 저장소를 이용한 오프라인 새 폴더 설치다. 시스템 Python 3.13.15·Node 24.22.3·pnpm 11.25.0·Chrome·기존 Ollama/모델은 같은 PC의 것을 재사용했다. [설치 범위](docs/validation/2026-11-27-clean-install-checks.json)를 따른다. 초기 설치 검사에 잘못 붙인 `--ignore-workspace`가 기존 esbuild 허용 설정을 읽지 않아 종료 코드 1이 났고, 저장소의 기본 명령으로 바로잡았다. 저장소 정책/앱 코드는 이 문제로 바꾸지 않았다. Starlette/AnyIO 사용 중단 경고 1건은 남는다.
+
+**승인 만료 직접 확인:** 이전 버전 합성 원장을 복원한 뒤 실제 660,009ms를 기다려 승인 만료를 거절하고 잔액이 유지됨을 확인했다. 새 미리보기/승인과 중복 1회 처리, 기존 목표의 새 자동모으기도 통과했다. [실제 11분 결과](docs/validation/2026-11-27-real-expiry-upgrade-results.json)
+
+**11:30 시점 기록 · 현재 완료 여부는 최상단:** 45분 실제 로컬 AI 세션은 23회차·209요청·은행 서버 재시작/복원 2회로 통과했다([결과](docs/validation/2026-11-27-local-ai-session-45min-results.json)). 180분 혼합 업무는 11:30 KST에 시작해 별도 합성 원장에서 진행 중이며 아직 완료 성적으로 세지 않는다. 중간 로컬 소스 ZIP 1,812파일과 새 경로 해시 왕복도 확인했다([영수증](docs/validation/2026-11-27-local-checkpoint-receipt.json)·[왕복](docs/validation/2026-11-27-local-checkpoint-roundtrip.json)). 장시간 검사 전 중간본이며 최종 전달본과 구분한다. 이 ZIP을 실제로 푼 경로에서도 원본 HTML의 기본 시연 11개와 자동모으기·연결 확인·달력 Chrome 검사를 통과했다. Python/화면 검사 도구만 외부 새 의존성 환경을 지정했다([ZIP 원본 화면 실행](docs/validation/2026-11-27-zip-source-runtime-receipt.json)). 현재 지문의 1분 예비 실행은 480요청·재시작/복원 3회를 통과했지만 180분 완료가 아니다. 이전 환경의 180분·60분 기록도 오늘 소스에 합산하지 않는다.
+
+합성 미리보기는 http://127.0.0.1:4181/ 이다. [최신 API/정적 파일 준비 확인](docs/validation/2026-11-27-daily-preview-readiness.json)을 통과했고 원장/캐시를 보존한 채 서버만 갱신했다. 재시작 전 합성 백업은 `work/bank-preview-before-daily-features-2026-11-27.ongyeol-runtime.zip`, 지문은 `6ab874d43b658d4668e1bbf151eb1d1f251e4ecbe9783f3fbf4b3542a5f28c85`다. 보호 원본 `work/ongyeol-bank-demo/bank-api.sqlite`는 내용 조회 없이 184,320바이트·`16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`를 유지했다(10:33 영수증 기준). 합성 이전 버전 원장 시험과 이 보호 원본을 혼동하지 않는다.
+
+이는 같은 PC의 자동 합성 개발 QA다. 다른 물리 PC 설치·사용자 수동 완주·독립 사람 정답/모델 정확도·새 학습/실제 STT 재실행·운영 부하/실은행 연동은 완료하지 않았다. 독립 사람 정답 12후보는 미검토다. 현재 전체의 실제 모델/임베딩 7묶음과 명시적 규칙 도구를 구분한다. 다음 재개는 [다른 PC 안내](docs/OTHER_PC_HANDOFF.md) → [새 채팅 문구](CONTINUE_PROMPT.md) → PLAN.md 순서이며 로컬 수정/미추적 파일을 덮어쓰지 않는다.
+
+## 2026-11-27 오전 로컬 후속 · 최종 확인
+
+GitHub main `c6784c0` 이후의 로컬 미게시 변경이다. 작업 폴더는 `work/ongyeol-bank-2026-11-27`, 브랜치는 `codex/continuation-2026-11-27`, 앱은 0.5.0이다. 원 작업 폴더/브랜치와 실행 DB는 그대로 보존했다. 이번에는 추가 GitHub 업로드·외부 배포를 하지 않았다. 아래 ‘진행 중’ 문구는 이 완료 결과로 갱신한다.
+
+**09:19:19 KST, Python 540개·실제 로컬 AI 포함 52묶음**, 종료 코드 0으로 통과했다. 입력 **216파일 `5e84f47d25c182deb531da88c83092898e5d0082ce80ee842b884166ffbd23db`**의 시작/종료 지문이 일치한다. [전체 영수증](docs/validation/2026-11-27-mail-final-receipt.json)·[전체 결과](docs/validation/2026-11-27-mail-final-all-results.json)·[출력](docs/validation/2026-11-27-mail-final-runner.log)을 보존했다. 기존 Starlette/AnyIO 사용 중단 경고 1건은 남는다. 기존 Python 3.13.15·Node 패키지/Chrome·Ollama를 재사용한 현재 PC 검증이며 새 환경 설치/다른 물리 PC 완료가 아니다.
+
+기존 Git 소스 `af43208a`에서도 수정 전에 520개/52묶음을 직접 통과했다. 이후 EML 구조/형식의 문제를 재현해 수정했다. 잘린 중첩 본문·중복/충돌하는 본문 선언·알 수 없거나 지원하지 않는 인코딩/첨부 구분은 직접 복사 안내로 멈춘다. 정상 한국어 base64/quoted-printable/8bit와 본문/첨부 구분은 유지한다. 관련 **89개** 및 실제 Chrome의 잘못된 파일 4종에서 기존 원문·검토액·근거·입금자/금액과 원장 보존을 확인했다. [집중 검사](docs/validation/2026-11-27-mail-focused-final.log)·[Chrome](docs/validation/2026-11-27-mail-ui-final.log)·[최초 재현](docs/validation/2026-11-27-mail-first-reproduction.log)·[수정 전 9개 실패/2개 통과](docs/validation/2026-11-27-mail-before-fix.log)를 따른다. 중간 전체 실행은 추가 형식 검사를 위해 중단했으며 완료로 세지 않는다.
+
+검증은 임시 합성 DB를 사용했다. 보호 원본은 내용 조회 없이 **184,320바이트·SHA-256 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`**를 보존했다. 새 합성 미리보기는 http://127.0.0.1:4181/ 이며 [준비 확인](docs/validation/2026-11-27-preview-readiness.json)도 통과했다. 원장/캐시는 소스에 넣지 않으며 재시작 전 백업 지문은 `f71740da57880bb256002794e0d7a876e93161b41ec5b109a122228eefac39ce`다.
+
+이 EML 확인은 서버의 결정적 규칙이며 모델 추출 정확도 점수가 아니다. 실제 모델/임베딩·AI 재시작/복원 7묶음은 전체 회귀에 별도로 포함된다. 독립 사람 정답 12후보/LoRA 비교·실제 STT 재실행·다른 물리 PC·실운영은 이번에 수행하지 않았다. 이전 환경의 180분/60분 기록을 이 새 소스의 장시간 성적으로 합산하지 않는다. 다음 재개 시 PLAN.md의 미완료 사람 검토와 현재 소스의 필요 검사부터 확인한다.
+
+
+## 2026-11-27 오전 로컬 후속 · 진행 상태
+
+GitHub main의 `c6784c0`을 확인하고 기존 `c06fa40` 작업 폴더는 그대로 보존한 채 `work/ongyeol-bank-2026-11-27`, 브랜치 `codex/continuation-2026-11-27`에서 이어간다. 부모/저장소 AGENTS.md는 없고 시작 Git 상태는 깨끗했다. 기존 Python 3.13.15와 Node 24.22.3·pnpm 11.25.0·Chrome·Ollama를 재사용했다. Node 패키지는 이전 작업 폴더의 동일 패키지 연결이며 새 의존성 설치가 아니다.
+
+현재 PC에서 **Git 입력 `af43208aa09945e774295ec44bee17db76bc0bd305cc8e43f8724996afa9f0ee`의 Python 520개·실제 로컬 AI 포함 52묶음**을 09:04:12 KST에 통과했다. [새 기준 전체 영수증](docs/validation/2026-11-27-baseline-receipt.json)을 따른다. 이전 환경의 `d5ff8a33` 실행/60분 결과와 이번 Git 바이트의 직접 실행은 서로 구분한다.
+
+그 뒤 중첩 본문이 잘린 EML·중복 본문 형식/전송 인코딩/첨부 선언·충돌하는 문자셋과 알 수 없는 전송 인코딩이 정상 본문처럼 읽히는 것을 재현했다. 본문 계층의 구조와 선언을 확인하고 모호하면 직접 복사 안내로 멈춘다. 정상 한국어 base64/quoted-printable/8bit 본문과 HTML 대체는 유지하고 첨부 내부의 송금 문구를 읽지 않는다. 관련 **89개**와 실제 Chrome에서 실패 시 원문·검토액·근거·입금자/금액·원장 보존을 통과했다. [집중 검사](docs/validation/2026-11-27-mail-focused-final.log)·[Chrome](docs/validation/2026-11-27-mail-ui-final.log)·[수정 전 9개 실패](docs/validation/2026-11-27-mail-before-fix.log)를 보존했다. 추가 형식 검사를 넣기 위해 중간 전체 실행은 중단했으며 완료로 세지 않는다.
+
+후속 입력은 **216파일 `5e84f47d25c182deb531da88c83092898e5d0082ce80ee842b884166ffbd23db`**이며 전체 검사는 진행 중이다. 아직 후속 전체 통과/장시간 성적을 주장하지 않는다. 수정은 로컬 미게시이며 이번 요청에 따른 추가 GitHub 업로드/외부 배포는 없다.
+
+현재 새 합성 미리보기는 http://127.0.0.1:4181/ 이다. 원래 DB/기존 미리보기와 별도이며 새 미리보기 재시작 전에도 원장+캐시를 `work/bank-mail-preview-before-encoding-guard-2026-11-27.ongyeol-runtime.zip`으로 백업·검증했다(지문 `f71740da57880bb256002794e0d7a876e93161b41ec5b109a122228eefac39ce`). 보호 원본 DB는 내용 조회 없이 기존 184,320바이트·지문 `16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77`를 유지했다. 독립 사람 정답 12후보와 모델/LoRA 비교는 미완료이며 정답/점수를 임의 작성하지 않는다.
+
+
 ## 2026-11-27 새벽 GitHub 전달본
 
 - 비공개 저장소 `breadhun0814/ongyeol-bank-demo`의 `main`에서 이어간다. 다음 PC의 실행 순서와 새 채팅 문구는 [다른 PC 안내](docs/OTHER_PC_HANDOFF.md)와 [이어가기 프롬프트](CONTINUE_PROMPT.md)를 따른다.

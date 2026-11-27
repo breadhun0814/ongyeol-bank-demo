@@ -1,0 +1,8 @@
+PASS JavaScript 문법 · 39ms
+PASS TypeScript 검사 · 953ms
+PASS Vite 프로덕션 빌드 · 772ms
+PASS Windows 로컬 AI 실행기·명시 다운로드 · 2174ms
+PASS Python 전체 회귀 · 187384ms
+PASS 이전 스키마 업그레이드·왕복 · 3429ms
+PASS 원장 프로세스 재시작 · 6551ms
+PASS AI 승인 프로세스 재시작 · 규칙 대체 · 6394ms

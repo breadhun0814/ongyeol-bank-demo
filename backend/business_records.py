@@ -73,6 +73,24 @@ def advice_candidates(text):
     return [{"invoiceId": row["invoiceId"], "amount": row["amount"]} for row in result["suggestions"]] if result["canApply"] else []
 
 
+def check_mail_structure(message):
+    """Do not choose text from incomplete or ambiguously declared MIME bodies."""
+    error = "메일의 본문 구조나 형식이 모호합니다. 적용할 원문을 직접 복사해 주세요."
+    for name in ("Content-Type", "Content-Transfer-Encoding", "Content-Disposition"):
+        headers = message.get_all(name, [])
+        require(len(headers) <= 1 and all(not getattr(value, "defects", ()) for value in headers), error)
+    require(message.get_content_disposition() in {None, "inline", "attachment"}, error)
+    if message.is_attachment():
+        return
+    require(not message.defects, error)
+    encoding = message.get("Content-Transfer-Encoding")
+    require(encoding is None or str(encoding).strip().lower() in
+            {"7bit", "8bit", "binary", "base64", "quoted-printable"}, error)
+    if message.get_content_maintype() == "multipart":
+        for child in message.iter_parts():
+            check_mail_structure(child)
+
+
 def plain_mail_parts(message):
     if message.is_attachment():
         return
@@ -91,6 +109,7 @@ def advice_mail_body(encoded):
         require(0 < len(payload) <= 24576 and b"\0" not in payload, "24KB 이하의 EML 파일을 선택해 주세요.")
         message = BytesParser(policy=policy.default).parsebytes(payload)
         require(message.keys() and not message.defects, "정상적인 EML 파일을 선택해 주세요.")
+        check_mail_structure(message)
         parts = list(plain_mail_parts(message))
         require(parts, "일반 텍스트 본문이 있는 EML 파일을 선택해 주세요.")
         require(len(parts) == 1, "일반 텍스트 본문이 여러 개입니다. 적용할 원문을 직접 복사해 주세요.")

@@ -1,0 +1,23 @@
+{
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 228,
+    "value": "89264d034add0a2077beb375b9d523c74c4fa1380cf25541b5d89ec415bf482c"
+  },
+  "cases": [
+    {
+      "text": "여행 목표로 매달 20만 원씩 모으려고 해. 6개월 적금 상품을 추천해줘",
+      "mode": "rules",
+      "status": "done",
+      "answer": "자동모으기는 목표 상세에서 계좌·금액·첫 날짜·횟수를 확인하고 승인해 주세요. 상담 예: 연결 계좌에서 여행 자금에 매달 1만 원씩 2026-12-01부터 3회 자동모으기 등록해줘. 중지는 여행 자금 자동모으기 중지해줘. 조건부·부정·생략한 조건으로는 등록하지 않습니다.",
+      "hasProducts": false
+    },
+    {
+      "text": "매달 20만 원 모으기 좋은 6개월 적금 상품 뭐가 있어?",
+      "mode": "rules",
+      "status": "done",
+      "answer": "자동모으기는 목표 상세에서 계좌·금액·첫 날짜·횟수를 확인하고 승인해 주세요. 상담 예: 연결 계좌에서 여행 자금에 매달 1만 원씩 2026-12-01부터 3회 자동모으기 등록해줘. 중지는 여행 자금 자동모으기 중지해줘. 조건부·부정·생략한 조건으로는 등록하지 않습니다.",
+      "hasProducts": false
+    }
+  ]
+}

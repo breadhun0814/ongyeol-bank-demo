@@ -1,5 +1,7 @@
 # GitHub 인수인계 기준 · 2026-11-26
 
+**이 문서는 11월 26일 전달 태그의 역사 기록이다.** 이후 `main`의 `c6784c0`에 청구서 정정·송금 원문·EML 검증과 별도 안정성 검사가 추가됐다. 현재 재개 기준은 [HANDOFF.md](../HANDOFF.md)·[실행 안내](OTHER_PC_HANDOFF.md) 최상단이며, 아래의 495개/중단한 103분을 현재 main의 최종 결과로 혼동하지 않는다.
+
 비공개 저장소 **breadhun0814/ongyeol-bank-demo**, **main**, 앱 **0.5.0**, 전달 태그 **handoff-2026-11-26-accounts-bills**가 기준이다. 태그의 정확한 SHA는 `git rev-parse handoff-2026-11-26-accounts-bills^{commit}`으로 확인한다. main이 그보다 앞서 있으면 후속 변경을 보존한다. 11월 26일 후속 시작점은 `19b2e007ee8dcd3129eee966bb9ae7afa8bc9b0a`이며 11월 25일 태그/예전 ZIP으로 새 작업을 덮어쓰지 않는다.
 
 ## 다른 PC에서 읽는 순서
