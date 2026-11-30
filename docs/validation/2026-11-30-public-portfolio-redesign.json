@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-30T06:16:02.296879+00:00",
+  "url": "https://breadhun0814.github.io/ongyeol-bank-demo/",
+  "commit": "659266d3d4e490afcdc527441338ba9540ced4f5",
+  "scope": "Design update; same-PC CUA browser observations and static checks, not new AI accuracy or original bank full regression",
+  "reference": "https://the-weaver.vercel.app/",
+  "referenceUsage": "Observed composition and pacing only; no code, imagery, logo, or text copied",
+  "changes": [
+    "navy/mint palette",
+    "asset card and original line icons",
+    "spacing and typography",
+    "responsive chat toolbar",
+    "reduced-motion CSS"
+  ],
+  "cssParserWarnings": 0,
+  "htmlBalanced": true,
+  "uniqueIds": 37,
+  "localAnchorsAndAssets": true,
+  "browserObservations": {
+    "desktop": true,
+    "mobile390NoHorizontalOverflow": true,
+    "mobile320NoHorizontalOverflow": true,
+    "mobileMenuOpenClose": true,
+    "movePreviewNoChange": true,
+    "moveConfirmedCash": 2950000,
+    "moveConfirmedLiving": 900000,
+    "totalAfterMove": 3850000,
+    "aiDialogDefaultConsentUnchecked": true,
+    "aiDownloadInitiallyDisabled": true,
+    "architectureSwitch": true,
+    "imageDialog": true,
+    "consoleErrors": [],
+    "smallToolbarNameSingleLine": true
+  },
+  "runtimeModulesUnchanged": [
+    "app.mjs",
+    "demo-core.mjs",
+    "ai-client.mjs",
+    "ai-worker.mjs",
+    "vendor/webllm.js"
+  ],
+  "originalDbSha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "liveFiles": [
+    {
+      "path": "index.html",
+      "status": 200,
+      "sha256": "403f28190880e4e7f39eae93ee623e30c71e607b849653506b65154f30bffdea"
+    },
+    {
+      "path": "site.css",
+      "status": 200,
+      "sha256": "8c036a98d586c271bca548a565f825329af94b7e82a3075e960a2bff5a3a05df"
+    },
+    {
+      "path": "assets/logo.svg",
+      "status": 200,
+      "sha256": "6af89bf044daff6dcd836247c1bb45ebfcd153b87988211d41f21d596858e9c8"
+    },
+    {
+      "path": "app.mjs",
+      "status": 200,
+      "sha256": "59f4886dd5bc59a89e4b22c1f4b8eae59bb3fdabe10844f54606d58a007f2b32"
+    },
+    {
+      "path": "demo-core.mjs",
+      "status": 200,
+      "sha256": "0dae482175c89712284a0a7fe79f9142642cc4adfdaaf5fa427aa3b2954e8705"
+    },
+    {
+      "path": "ai-client.mjs",
+      "status": 200,
+      "sha256": "b0b1e7df97e096c3bce2fb6aa1c8535ab8d847e600618b7dc4504fc84d911063"
+    },
+    {
+      "path": "ai-worker.mjs",
+      "status": 200,
+      "sha256": "2e9a5080cb3370699077bfeff44bfc6a9222271c25e1f757af402b4e22bad563"
+    }
+  ],
+  "passed": true,
+  "liveBrowserObserved": {
+    "heading": "일상의 금융에, 온결을 더하다.",
+    "heroBackground": "rgb(16, 31, 57)",
+    "defaultRules": true,
+    "assets": 3850000,
+    "desktopNoHorizontalOverflow": {
+      "client": 1140,
+      "scroll": 1140
+    },
+    "mobile390NoHorizontalOverflow": {
+      "client": 375,
+      "scroll": 375
+    },
+    "mobileToolbarNameOneLine": true,
+    "rulesProductComparisonReturned": true,
+    "modelDownloadedAgainForDesignChange": false
+  },
+  "pagesBuild": {
+    "status": "built",
+    "commit": "659266d3d4e490afcdc527441338ba9540ced4f5",
+    "source": "gh-pages",
+    "httpsEnforced": true
+  }
+}
