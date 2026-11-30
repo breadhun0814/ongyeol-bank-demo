@@ -192,6 +192,11 @@ dialog::backdrop{background:#08182bba;backdrop-filter:blur(4px)}
 dialog details{border-top:1px solid var(--line);padding-top:1rem;font-size:.9rem}dialog summary{cursor:pointer;font-weight:700}
 #image-dialog{width:min(1100px,calc(100% - 2rem))}.large-screen{max-height:70dvh;overflow:auto;background:var(--tint);border-radius:8px}.large-screen img{margin:auto;max-width:100%}
 [hidden]{display:none!important}
+/* Scroll reveals stay separate from card hover transforms and financial controls. */
+.scroll-reveal{opacity:0;translate:0 18px;transition:opacity .6s cubic-bezier(.2,.65,.3,1),translate .6s cubic-bezier(.2,.65,.3,1),box-shadow .25s,border-color .25s;transition-delay:var(--reveal-delay,0ms),var(--reveal-delay,0ms),0ms,0ms}
+.scroll-reveal:not(.is-revealed){transition:none}
+.scroll-reveal.is-revealed{opacity:1;translate:0 0}
+.scroll-reveal:focus-within,.scroll-reveal.reveal-immediate{opacity:1;translate:0 0;transition:none}
 @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
 @media(min-width:1500px){.hero-grid{padding-block:7rem 5rem}}
@@ -237,4 +242,4 @@ dialog details{border-top:1px solid var(--line);padding-top:1rem;font-size:.9rem
  .chat-form-bottom{flex-wrap:wrap}.chat-form-bottom>span{flex-basis:100%}.chat-form-bottom>.button{margin-left:auto}.message{max-width:98%}
  .ai-facts>div{grid-template-columns:1fr;gap:.1rem}.dialog-top h2{font-size:1.2rem}dialog{padding:1.2rem}.scope-cards article{padding:1.3rem}
 }
-@media(prefers-reduced-motion:reduce){:root,.chat-log{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.feature:hover,.screen-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){:root,.chat-log{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.feature:hover,.screen-card:hover{transform:none}.scroll-reveal{opacity:1;translate:none}}

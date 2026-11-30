@@ -86,3 +86,35 @@ document.querySelectorAll('[data-route]').forEach(button=>button.addEventListene
  $('#route-description').textContent=actual?'사용자가 동의한 경우에만 모델을 내려받습니다. 대화는 방문자 기기에서 처리하며, 실제 AI도 잔액을 직접 바꾸지 않습니다.':'기본 체험은 모델이나 API를 호출하지 않습니다. 정해진 규칙으로 상품과 가상 거래 흐름을 설명합니다.';
 }));
 updateWallet();welcome();updateMode();
+
+// Presentation-only enhancement. Content stays visible if motion is unavailable.
+function setupScrollMotion(){
+ if(typeof window.matchMedia!=='function')return;
+ const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const targets=[...document.querySelectorAll('.section-heading > div:first-child, .section-heading > p, .story-grid > div:first-child, .story-body > p, .journey > div, .feature, .screen-card, .architecture-grid > div, .tech-list > div, .validation-grid > div:first-child, .scope-cards > article, .closing > .eyebrow, .closing > h2, .closing > .actions')];
+ let observer=null;
+ const reveal=element=>{element.classList.add('is-revealed');observer?.unobserve(element);};
+ const showAll=()=>{observer?.disconnect();observer=null;targets.forEach(element=>{element.classList.remove('scroll-reveal');element.classList.add('is-revealed');element.style.removeProperty('--reveal-delay');});};
+ if(preference.matches||!('IntersectionObserver' in window))return;
+ try{
+  observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);},{threshold:0.08,rootMargin:'0px 0px -32px 0px'});
+  const groups=new Map();
+  for(const element of targets){
+   const bounds=element.getBoundingClientRect();
+   if(bounds.top<window.innerHeight-32){reveal(element);continue;}
+   const order=groups.get(element.parentElement)||0;groups.set(element.parentElement,order+1);
+   element.style.setProperty('--reveal-delay',Math.min(order,2)*70+'ms');
+   element.classList.add('scroll-reveal');observer.observe(element);
+  }
+ }catch{showAll();return;}
+ // Keyboard focus must never land on an invisible action.
+ document.addEventListener('focusin',event=>{
+  const element=event.target.closest?.('.scroll-reveal');
+  if(element){element.classList.add('reveal-immediate');reveal(element);}
+ });
+ const onPreferenceChange=event=>{if(event.matches)showAll();};
+ if(preference.addEventListener)preference.addEventListener('change',onPreferenceChange);
+ else preference.addListener?.(onPreferenceChange);
+ window.addEventListener('pageshow',event=>{if(event.persisted)showAll();});
+}
+setupScrollMotion();
