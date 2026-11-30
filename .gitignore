@@ -1,0 +1,21 @@
+# Only reviewed presentation files may be added by default.
+*
+!.gitignore
+!README.md
+!assets/
+assets/*
+!assets/menu-desktop.png
+!assets/savings-mobile.png
+!assets/logo.svg
+!index.html
+!site.css
+!app.mjs
+!demo-core.mjs
+!ai-client.mjs
+!ai-worker.mjs
+!THIRD_PARTY_NOTICES.md
+!vendor/
+vendor/*
+!vendor/webllm.js
+!.nojekyll
+!.gitattributes

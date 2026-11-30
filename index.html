@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="온결은행: 한국어 AI 상담과 가상 은행 업무를 연결한 포트폴리오. 설치 없는 챗봇 시연과 선택형 브라우저 AI를 체험하세요.">
+  <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#073c3c">
+  <title>온결은행 · 대화로 이어지는 금융</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header"><div class="nav-wrap">
+  <a class="brand" href="#main"><img src="assets/logo.svg" alt="" width="34" height="34">온결은행 <span>PROJECT</span></a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">메뉴</button>
+  <nav id="main-nav" aria-label="주요 메뉴"><a href="#story">프로젝트 소개</a><a href="#features">주요 기능</a><a href="#architecture">기술 설계</a><a href="#validation">검증과 범위</a></nav>
+  <a class="button small primary" href="#demo">챗봇 체험</a>
+</div></header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title"><div class="wrap hero-grid">
+  <div class="hero-copy"><p class="eyebrow light">ONGYEOL BANK · PORTFOLIO</p><h1 id="hero-title">은행 업무를<br><em>대화로 이어가다.</em></h1>
+    <p class="hero-lead">상품을 비교하고, 계좌를 확인하고, 다음 거래를 준비하세요. 한국어 상담과 은행 업무를 하나의 흐름으로 연결한 가상 뱅킹 프로젝트입니다.</p>
+    <div class="actions"><a class="button mint" href="#demo">설치 없이 챗봇 체험</a><a class="button outline-light" href="#features">프로젝트 둘러보기</a></div>
+    <p class="hero-note">기본 체험은 규칙 기반 시연입니다. 실제 AI는 원하는 경우에만 방문자의 기기에서 실행합니다.</p>
+  </div>
+  <div class="hero-bank" aria-label="예시 가상 은행 화면">
+    <div class="bank-top"><span class="mini-brand">온결은행</span><span class="tag">가상 데이터</span></div>
+    <p class="bank-greeting">온결님, 오늘의 금융 생활</p><div class="hero-balance"><span>모든 자산</span><strong>3,850,000<small>원</small></strong></div>
+    <div class="bank-shortcuts"><span>계좌</span><span>이체</span><span>상품</span><span>목표</span></div>
+    <div class="hero-bubble user">생활비 통장으로 5만 원 옮겨줘</div>
+    <div class="hero-bubble assistant"><span class="bubble-label">온결 도우미 · 규칙 시연</span>이체 내용을 먼저 확인해 주세요.<div class="mini-confirm"><span>내 계좌 이동</span><strong>50,000원</strong><span>별도 확인 후 가상 잔액에 반영</span></div></div>
+  </div>
+</div></section>
+<div class="trust-strip"><div class="wrap"><span><strong>바로 체험</strong> 설치 없는 기본 모드</span><span><strong>가상 금융</strong> 실제 계좌·결제망 연결 없음</span><span><strong>선택형 AI</strong> 동의한 경우에만 모델 다운로드</span></div></div>
+
+<section id="story" class="section wrap story-grid"><div><p class="eyebrow">프로젝트가 풀고 싶은 문제</p><h2>상담에서 확인까지,<br>한 흐름으로.</h2></div><div class="story-body"><p>은행 앱에서는 질문과 실제 업무가 서로 다른 화면에 흩어져 있습니다. 온결은행은 평소 쓰는 말로 상담을 시작하고, 필요한 조회와 미리보기·확정으로 자연스럽게 이어지도록 설계했습니다.</p><div class="journey"><div><b>물어보기</b><span>조건과 내역을 한국어로 조회</span></div><div><b>확인하기</b><span>상품 근거와 처리 조건을 표시</span></div><div><b>직접 승인</b><span>확정한 업무만 가상 원장에 반영</span></div></div></div></section>
+
+<section id="features" class="section tinted"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">은행 앱을 구성하는 경험</p><h2>금융 생활을<br>세밀하게 연결했습니다.</h2></div><p>아래는 원본 로컬 앱의 구현 기능입니다.<br>공개 체험에서는 핵심 흐름을 간단히 재현합니다.</p></div>
+  <div class="feature-grid"><article class="feature featured"><span class="feature-symbol">◎</span><h3>가상 상품과 AI 상담</h3><p>예·적금의 조건을 비교하고 예상 이자를 확인합니다. 상담에서 가입 미리보기와 사용자 승인으로 이어집니다.</p><a href="#demo" data-example="예금 상품 비교해줘">상품 상담 체험</a></article>
+  <article class="feature"><span class="feature-symbol">▤</span><h3>복수 계좌와 이체</h3><p>계좌별 잔액·내역·확인증, 내 계좌 이동과 내부 이체를 지원합니다. 미리보기와 실행을 구분합니다.</p></article>
+  <article class="feature"><span class="feature-symbol">◷</span><h3>예약과 계약 관리</h3><p>예약 한 건의 날짜·금액·출금 계좌를 수정하고, 예·적금의 앞으로 적용할 납입·지급 계좌를 바꿉니다.</p></article>
+  <article class="feature"><span class="feature-symbol">◇</span><h3>목표저축과 생활 금융</h3><p>목표를 향해 모으고, 가상 청구서를 납부합니다. 카드·만기 알림·예정 거래 달력도 함께 관리합니다.</p></article>
+  <article class="feature"><span class="feature-symbol">⌕</span><h3>찾기 쉬운 은행 메뉴</h3><p>이름·키워드·한글 초성으로 서비스를 찾습니다. 고객별 즐겨찾기와 최근 이용으로 자주 하는 업무를 이어갑니다.</p></article>
+  <article class="feature"><span class="feature-symbol">♧</span><h3>역할과 처리 기록</h3><p>개인·기업·직원의 업무를 구분하고, 계약 당시 조건과 과거 원장·변경 이력을 유지하도록 설계했습니다.</p></article></div>
+</div></section>
+
+<section id="demo" class="section wrap demo-section"><div class="section-heading"><div><p class="eyebrow">직접 해 보는 온결은행</p><h2>질문하고, 확인하고,<br>가상 거래를 체험하세요.</h2></div><p>실제 계좌·비밀번호 등 개인정보를 입력하지 마세요.<br>이 체험의 잔액과 대화는 새로고침하면 초기화됩니다.</p></div>
+  <div class="demo-layout"><aside class="demo-sidebar"><div class="demo-wallet"><span class="eyebrow light">체험용 가상 자산</span><strong id="total-assets">3,850,000원</strong><div id="account-summary"></div><div class="wallet-bottom"><span>예금 보관액 <b id="deposit-value">0원</b></span><span>여행 목표 <b id="goal-value">0원</b></span></div></div>
+    <div class="scenario-box"><h3>이렇게 말해 보세요</h3><button data-question="예금 상품 비교해줘">예금 상품 비교</button><button data-question="생활비 통장으로 5만원 옮겨줘">생활비 5만 원 이동</button><button data-question="여행 목표에 10만원 모아줘">여행 목표 10만 원 저축</button><button data-question="내 잔액 알려줘">내 잔액 확인</button></div>
+    <button id="reset-demo" class="text-button">체험 처음으로</button><p class="side-note">모든 거래는 이 페이지 안의 예시입니다. 실제 돈은 이동하지 않습니다.</p>
+  </aside><div class="chat-card"><div class="chat-toolbar"><div><span class="assistant-mark">온</span><div><h3>온결 도우미</h3><span id="mode-badge" class="mode-badge">규칙 기반 시연</span></div></div><button id="open-ai" class="button small">실제 AI 사용 · 선택</button></div>
+    <div id="chat-log" class="chat-log" role="log" aria-label="체험 대화" aria-live="polite" aria-relevant="additions text"></div>
+    <div id="chat-status" class="chat-status" role="status"></div>
+    <form id="chat-form"><label class="sr-only" for="chat-input">챗봇에게 질문</label><textarea id="chat-input" rows="2" maxlength="500" placeholder="상품 비교나 가상 이체를 요청해 보세요." required></textarea><div class="chat-form-bottom"><span>Enter 전송 · Shift+Enter 줄바꿈</span><button type="button" id="stop-answer" hidden>응답 중지</button><button class="button primary" id="send-message" type="submit">보내기</button></div></form>
+  </div></div>
+  <details class="product-details"><summary>체험용 가상 상품 조건 보기</summary><p>아래 조건은 공개 시연용 예시입니다. 실제 금융 상품이나 금융 조언이 아닙니다. 단리·365일 기준, 세금·수수료 없이 원 미만을 버립니다.</p><div class="table-scroll"><table><caption class="sr-only">공개 시연용 가상 예금 상품</caption><thead><tr><th>가상 상품</th><th>기간</th><th>연 금리</th><th>예시 특징</th></tr></thead><tbody><tr><td>온결 한 달 쉼표</td><td>30일</td><td>2.30%</td><td>짧게 보관하기</td></tr><tr><td>온결 차곡차곡</td><td>90일</td><td>2.80%</td><td>중기 목돈 모으기</td></tr><tr><td>온결 든든한 해</td><td>365일</td><td>3.10%</td><td>기간을 길게 정하기</td></tr></tbody></table></div></details>
+</section>
+
+<section class="section gallery-section"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">실제 앱의 화면</p><h2>은행다운 정보 구조,<br>모바일에서도 편안하게.</h2></div><p>개발 검사용 합성 데이터로 촬영한 화면입니다.<br>확대해 화면 구성을 살펴보세요.</p></div><div class="gallery"><button class="screen-card" data-image="assets/menu-desktop.png" data-caption="원본 로컬 앱 · 전체 메뉴 · 합성 데이터"><div class="screen-window"><img src="assets/menu-desktop.png" alt="전체 메뉴의 검색·즐겨찾기와 서비스 그룹" loading="lazy"></div><span><b>전체 메뉴</b>이름·초성 검색과 자주 찾는 업무 <em>크게 보기</em></span></button><button class="screen-card phone-card" data-image="assets/savings-mobile.png" data-caption="원본 로컬 앱 · 예적금 상세 · 합성 데이터"><div class="screen-window"><img src="assets/savings-mobile.png" alt="현재 연결 계좌와 가입 당시 계좌를 구분하는 모바일 예적금 상세" loading="lazy"></div><span><b>예·적금 상세</b>현재 조건과 과거 기록의 구분 <em>크게 보기</em></span></button></div></div></section>
+
+<section id="architecture" class="section wrap architecture"><div class="section-heading"><div><p class="eyebrow">기술 설계</p><h2>대화와 실행의 역할을<br>나누어 설계했습니다.</h2></div><p>원본 로컬 앱은 은행 서버와 로컬 AI를 사용합니다.<br>이 공개 페이지는 별도 브라우저 시연입니다.</p></div><div class="architecture-grid"><div><div class="route-options" role="group" aria-label="공개 체험 처리 방식"><button class="active" aria-pressed="true" data-route="rules">기본 시연</button><button aria-pressed="false" data-route="ai">선택형 실제 AI</button></div><div class="route-visual" id="route-visual"><div>방문자 브라우저<span>질문과 가상 계좌</span></div><i aria-hidden="true">│</i><div>규칙 기반 해석<span>가상 상품 조회 · 미리보기 생성</span></div><i aria-hidden="true">│</i><div>사용자 별도 확인<span>이 탭의 예시 잔액만 변경</span></div></div><p id="route-description">기본 체험은 모델이나 API를 호출하지 않습니다. 정해진 규칙으로 상품과 가상 거래 흐름을 설명합니다.</p></div><dl class="tech-list"><div><dt>은행 서버</dt><dd>Python · FastAPI · SQLite<small>원본 앱의 조회·권한·승인과 거래 기록</small></dd></div><div><dt>원본의 로컬 AI</dt><dd>Ollama · LangChain/LangGraph · Qdrant<small>준비된 개발 PC에서 실행하는 모델·근거 검색</small></dd></div><div><dt>공개 포트폴리오</dt><dd>HTML · CSS · JavaScript<small>GitHub Pages에서 제공하는 정적 소개와 독립 시연</small></dd></div><div><dt>선택형 브라우저 AI</dt><dd>WebLLM · WebGPU · Qwen2.5<small>방문자가 선택한 경우 모델을 내려받아 기기에서 실행</small></dd></div></dl></div></section>
+
+<section id="validation" class="section tinted"><div class="wrap validation-grid"><div><p class="eyebrow">검증과 한계</p><h2>확인한 범위를<br>분명하게 남깁니다.</h2><p>원본 은행 앱은 같은 Windows PC의 합성 데이터로 기능·승인·재시작·복원을 검사했습니다. 이 공개 체험의 검증 결과는 원본 앱의 결과와 구분합니다.</p><p>실제 은행 운영, 독립 사용자 평가, 모든 기기의 브라우저 AI 호환성을 보장하는 서비스는 아닙니다.</p></div><div class="scope-cards"><article><h3>공개 체험의 범위</h3><p>가상 상품 조회, 내 계좌 이동, 목표저축, 예금 가입의 미리보기와 확정을 보여 줍니다. 원본 앱의 모든 기능을 제공하지는 않습니다.</p></article><article><h3>AI 응답과 업무 실행</h3><p>실제 모델의 설명은 부정확할 수 있습니다. 상품 조건과 가상 거래는 화면의 고정 조건과 별도 확인을 따르며, 모델 답변만으로 잔액을 바꾸지 않습니다.</p></article><article><h3>원본 데이터 보호</h3><p>실제 DB·세션·첨부·키·모델 가중치는 공개 페이지에 포함하지 않습니다. 방문자의 대화와 가상 거래는 이 탭에서만 유지합니다.</p></article></div></div></section>
+<section class="section wrap closing"><p class="eyebrow">작동하는 흐름으로 이해하는 프로젝트</p><h2>온결은행을 직접 둘러보세요.</h2><div class="actions"><a class="button primary" href="#demo">챗봇 체험하기</a><a class="button" href="https://github.com/breadhun0814/ongyeol-bank-demo" target="_blank" rel="noopener">GitHub 프로젝트</a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="#main"><img src="assets/logo.svg" alt="" width="28" height="28">온결은행</a><p>한국어 AI 뱅킹 · 교육용 포트폴리오<br>실제 은행·금융 거래 서비스가 아닙니다.</p><a href="https://github.com/breadhun0814/ongyeol-bank-demo" target="_blank" rel="noopener">GitHub</a></div></footer>
+
+<dialog id="image-dialog" aria-labelledby="image-caption"><div class="dialog-top"><h2 id="image-caption">앱 화면</h2><button data-close-dialog aria-label="화면 닫기">닫기</button></div><div class="large-screen"><img id="large-image" alt=""></div></dialog>
+<dialog id="ai-dialog" aria-labelledby="ai-title"><div class="dialog-top"><h2 id="ai-title">내 기기에서 실제 AI 사용</h2><button data-close-dialog aria-label="AI 설정 닫기">닫기</button></div><p>기본 시연은 지금도 무료로 사용할 수 있습니다. 원할 때만 모델을 받아 실제 AI 설명을 추가하세요.</p><dl class="ai-facts"><div><dt>모델</dt><dd>Qwen2.5 1.5B · 경량 실험용</dd></div><div><dt>다운로드</dt><dd id="download-estimate">가중치 약 869MB · 실행 파일 추가 · 첫 실행에 시간 필요</dd></div><div><dt>기기 조건</dt><dd>WebGPU 지원 Chrome/Edge 등 · 모델용 메모리 약 1.6GB와 추가 여유 필요</dd></div><div><dt>보관</dt><dd>모델은 브라우저 캐시에 저장될 수 있습니다. 대화는 저장하지 않습니다.</dd></div></dl><p id="gpu-status" role="status">호환성을 확인해 주세요.</p><p class="muted">모델 파일은 Hugging Face·MLC의 공개 배포처에서 받습니다. 데이터 사용료와 저장 공간이 필요하며, 기기·브라우저에 따라 사용할 수 없을 수 있습니다. 실제 거래를 실행하는 AI가 아닙니다.</p>
+  <label class="consent"><input type="checkbox" id="ai-consent">모델 다운로드와 브라우저 저장 공간 사용을 확인했습니다.</label><div class="actions"><button id="load-ai" class="button primary" disabled>모델 받기·실제 AI 시작</button><button id="cancel-load" class="button" hidden>받기 중지</button><button id="use-rules" class="button">기본 시연 사용</button></div><progress id="ai-progress" max="1" value="0" hidden aria-label="AI 모델 준비 진행률"></progress><p id="ai-status" role="status">모델은 버튼을 누르기 전에는 내려받지 않습니다.</p><details><summary>다운로드한 모델 관리</summary><p>AI 사용을 중지해도 받은 모델은 캐시에 남을 수 있습니다. 아래 버튼으로 이 체험 모델의 캐시를 지울 수 있습니다.</p><button id="clear-model" class="button">이 모델의 캐시 삭제</button></details>
+</dialog>
+</body></html>

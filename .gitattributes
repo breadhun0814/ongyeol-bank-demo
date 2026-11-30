@@ -1,0 +1,4 @@
+* text=auto eol=lf
+assets/*.png binary
+# Preserve generated third-party JavaScript, including whitespace in template strings.
+vendor/webllm.js -text -whitespace
