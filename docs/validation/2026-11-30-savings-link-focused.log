@@ -1,0 +1,32 @@
+.F.................F...................................                  [100%]
+================================== FAILURES ===================================
+_ test_future_installments_and_maturity_follow_new_account_and_match_projection _
+tests\test_savings_link.py:48: in test_future_installments_and_maturity_follow_new_account_and_match_projection
+    forecast = ok(bank, token, "financial-summary", {"horizon": 100})["projection"]
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"JSON 요청과 입력 형식을 확인해 주세요."}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_________ test_empty_new_account_is_not_a_fallback_to_original_funds __________
+tests\test_savings_link.py:147: in test_empty_new_account_is_not_a_fallback_to_original_funds
+    bind(bank, token, "savings", MAIN)
+tests\test_funding_accounts.py:12: in bind
+    return approve(client,token,'funding-change',{'service':service,'accountId':identifier,'revision':revision,'reason':'출금 계좌 명시 변경'})
+tests\test_checking.py:9: in approve
+    preview = ok(client, token, operation+'-preview', data)
+tests\test_api.py:32: in ok
+    assert response.status_code == 200, response.text
+E   AssertionError: {"error":"이미 연결한 출금 계좌입니다."}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+============================== warnings summary ===============================
+..\bank-clean-python-2026-11-27\.venv\Lib\site-packages\starlette\testclient.py:37
+  C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\bank-clean-python-2026-11-27\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_savings_link.py::test_future_installments_and_maturity_follow_new_account_and_match_projection
+FAILED tests/test_savings_link.py::test_empty_new_account_is_not_a_fallback_to_original_funds
+2 failed, 53 passed, 1 warning in 60.32s (0:01:00)

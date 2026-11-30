@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T02:06:39.020Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "Same-PC owned synthetic customer2 workflow; user1 remains unchanged while admin advances both owners clock/refunds. Not real users, real banking or model inference.",
+  "checks": {
+    "customer2FutureLinkAndMaturity": true,
+    "customer2ScheduleAndStaleCancel": true,
+    "adminRefundToCustomer2OriginalAccountOnce": true,
+    "customer1CashAssetsCardsContractsAndPreferencesUnchanged": true,
+    "foreignDetailsRejected": true,
+    "projectionMatches": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "finishedAt": "2026-11-30T02:06:41.879Z"
+}

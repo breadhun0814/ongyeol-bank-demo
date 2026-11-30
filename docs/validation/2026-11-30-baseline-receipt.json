@@ -1,0 +1,265 @@
+{
+  "passed": true,
+  "at": "2026-11-30T00:22:15.580505+00:00",
+  "startedAt": "2026-11-30T00:05:27.271Z",
+  "finishedAt": "2026-11-30T00:20:39.823Z",
+  "sourceCommit": "e229c3e9cd2c37971237613e886e59cc8c5ce8e8",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 238,
+    "value": "25f1d08fb9095244e14657d822aae62342f59d22ea27efa4743655d4e2f05818"
+  },
+  "pythonTests": 630,
+  "groups": 58,
+  "priorPCFingerprint": "662f0b3ffb141cc39774e9978ce49d414e8de0c4c0c00d408fc8176e7ea0905f",
+  "priorPCResultsReused": false,
+  "scope": "this PC 2026-11-30 Git checkout; existing isolated Python and base interpreter/Chrome/Ollama reused; offline Node install in a new directory; temporary synthetic databases; not independent model accuracy or another physical PC installation",
+  "originalDatabase": {
+    "bytes": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+    "contentsQueried": false,
+    "preserved": true
+  },
+  "archived": [
+    {
+      "path": "2026-11-30-baseline-all-results.json",
+      "sha256": "8addd1b2198cd149f312895f300eebefbc7fe03c495588288aaca9f287ea3aba"
+    },
+    {
+      "path": "2026-11-30-baseline-runner.log",
+      "sha256": "dbfc0995554bbce6b8f0d643e805ff2efffa743fc0d059495cad371725f36b0a"
+    },
+    {
+      "path": "2026-11-30-baseline-check-javascript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "2026-11-30-baseline-check-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "2026-11-30-baseline-check-build.log",
+      "sha256": "246148188fcd63177802174e2f79e51f3b0cec01f5ff785a97fe4dc43eec04ce"
+    },
+    {
+      "path": "2026-11-30-baseline-check-launchers.log",
+      "sha256": "a78b79cf8023db37c204e637060fc084ad0ad6835454268c97811ab0d8a95eda"
+    },
+    {
+      "path": "2026-11-30-baseline-check-python.log",
+      "sha256": "1f127b3ba25c9c9c79100b57b4190218acddc155503dd3d24dcf0f527fb66bf5"
+    },
+    {
+      "path": "2026-11-30-baseline-check-migrations.log",
+      "sha256": "a72dea3418d04daee76eb2fba15c599c89db2547bb7899d9c3508812a9851d23"
+    },
+    {
+      "path": "2026-11-30-baseline-check-restart.log",
+      "sha256": "fcfea0ec0f5f347a0bd979a620bdd9938fd6452cbb4b5e913bd0a0515f417045"
+    },
+    {
+      "path": "2026-11-30-baseline-check-ai-restart.log",
+      "sha256": "45e1a9aadf64ca890bb0612447769345e543e660c5dcf9647361a8f989c89e0d"
+    },
+    {
+      "path": "2026-11-30-baseline-check-extended-restart.log",
+      "sha256": "673563613d01b2df0451cba935222151c3f97a10c87c7f09abd9a9d1c420529c"
+    },
+    {
+      "path": "2026-11-30-baseline-check-work-restart.log",
+      "sha256": "870e27dd791b7d87bc2057896a6c8efd2632a7226cb88e27a041e9502ec2088e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-runtime-backup.log",
+      "sha256": "87f4d8a3d7fec9405f98054c6ab88e4d848136c2f8450fd9f535e0d52fdc6538"
+    },
+    {
+      "path": "2026-11-30-baseline-check-goal-automatic-restart.log",
+      "sha256": "6fb4a1050e2e983f63f8baab8c5eab58ea435165a336a216adbc2187506349ef"
+    },
+    {
+      "path": "2026-11-30-baseline-check-everyday-restart.log",
+      "sha256": "9977e4fd2911a08d1cd06a83e1175de4239452c06247381f794326376006d1a7"
+    },
+    {
+      "path": "2026-11-30-baseline-check-account-routing-restart.log",
+      "sha256": "5934ff74797f14e7c15d4bf16471cce80809817e6e75e3dffac63ba5cacf0090"
+    },
+    {
+      "path": "2026-11-30-baseline-check-bill-connections-restart.log",
+      "sha256": "df7a251d7f215644e6fc571a6431e0b1164fa0140892a60b0d157b09291612ec"
+    },
+    {
+      "path": "2026-11-30-baseline-check-smoke.log",
+      "sha256": "c41100a39500012d8f3296a2cfa20028c30fbd2a8d4f1f4f4a300834c398c6ca"
+    },
+    {
+      "path": "2026-11-30-baseline-check-ownership.log",
+      "sha256": "160c0ea692edbd719bde3f276e4924efd164ccb982ce3345b595776039fe2e0e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-design.log",
+      "sha256": "a14768626ae742ef1c57aeeb75f43615fc36e789a83cb540bb84109ae189864d"
+    },
+    {
+      "path": "2026-11-30-baseline-check-recurring.log",
+      "sha256": "6f2d44d3fb7b1838785c68945c8f158a649d534ac7b842997ae570afe5b3ce92"
+    },
+    {
+      "path": "2026-11-30-baseline-check-chat-drafts.log",
+      "sha256": "ea35eba2e70f37d5a870d76a79a3abcf0f974dfa513bee2efc41cbf25b6763e0"
+    },
+    {
+      "path": "2026-11-30-baseline-check-products.log",
+      "sha256": "12bda9449601f2f5c4b9398ad52a5eb638295141cb189ef49755f2c8a60a40ce"
+    },
+    {
+      "path": "2026-11-30-baseline-check-card-products.log",
+      "sha256": "f078d49b52abce8889c327cdefbddb961c12e0439b55109f59f1affc07947b3e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-retail-services.log",
+      "sha256": "2439116e8ce1d9ad5fb5cd2a2f5552e4e76563fdbb39d664c3a40f403b0bf083"
+    },
+    {
+      "path": "2026-11-30-baseline-check-account-services.log",
+      "sha256": "89df34662b4f52a3c8c9199b636fcd4047122a3ebe01b18aa6a4cde001662fe7"
+    },
+    {
+      "path": "2026-11-30-baseline-check-financial-calendar.log",
+      "sha256": "83327bef747014d03b5cf6e0af5b91060da839fa6b295473330458f997b29ee8"
+    },
+    {
+      "path": "2026-11-30-baseline-check-account-connections.log",
+      "sha256": "5cc2c5d827636e5a16ba14c7432e63b83f503135f79b54456c77c4d7f12a8e31"
+    },
+    {
+      "path": "2026-11-30-baseline-check-goal-automatic.log",
+      "sha256": "9daa41b73d9782d09133e520083e2d8e25f91a8b76ef0079b028ef952470cbec"
+    },
+    {
+      "path": "2026-11-30-baseline-check-everyday.log",
+      "sha256": "6d6c03f975c341ce99d02a888b0dfe1e43ad060cbc82ede0c0dc57d3421817f9"
+    },
+    {
+      "path": "2026-11-30-baseline-check-product-revisions.log",
+      "sha256": "3c0543694970bed3d38b3671b86764ba6c89fd300d9a1ccfa30387454453b5ec"
+    },
+    {
+      "path": "2026-11-30-baseline-check-account-routing.log",
+      "sha256": "af7758e32e54faeac3dd2381c884f5dbfe7da937ce67725ac6ebc5813fb4df08"
+    },
+    {
+      "path": "2026-11-30-baseline-check-funding.log",
+      "sha256": "5ebdce64bed97c963a701303e136501571e205627b57dbf0e9ebb448a895a27c"
+    },
+    {
+      "path": "2026-11-30-baseline-check-bill-connections.log",
+      "sha256": "fb0c50056724c18b68a85a5f4a73329f27b03d4d970298ab1a3b0247ec9216f7"
+    },
+    {
+      "path": "2026-11-30-baseline-check-account-alerts.log",
+      "sha256": "cad722a224d9ff49a6908e37b5716233c92492bff60589a64d54d3958b12ee0e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-print.log",
+      "sha256": "ea395ed5cf20717a9e2e166458ab4103a2c6f8cc4c4a2addb51a9bb11ca38a89"
+    },
+    {
+      "path": "2026-11-30-baseline-check-work-plans.log",
+      "sha256": "f37e578e1ac9cb253066eb35b627ff6307413111ab2e2ffa6766fb6bf08607a5"
+    },
+    {
+      "path": "2026-11-30-baseline-check-reconciliation.log",
+      "sha256": "c1ff66f1480d0f0c21faac52668064fc5af8bd7a16d2b56e265d70d9c8e1ea51"
+    },
+    {
+      "path": "2026-11-30-baseline-check-business.log",
+      "sha256": "3fdc1ebde59921233cd08f17a64207d3df0d30fb7e4ed8b3540449c5eeeeea97"
+    },
+    {
+      "path": "2026-11-30-baseline-check-savings.log",
+      "sha256": "b14ec38372b479987aeb359e2bbe2e373ab6b0714b2ba7408fc5983a9f77f080"
+    },
+    {
+      "path": "2026-11-30-baseline-check-cards.log",
+      "sha256": "98d3769297df36b918415d7b4a331befb5fb49b460a1263f78b316573e98457f"
+    },
+    {
+      "path": "2026-11-30-baseline-check-ledger.log",
+      "sha256": "bc5bf9059a51ae2ba53dfb2acfac83321da4fb64961aa00781a4da70507dda37"
+    },
+    {
+      "path": "2026-11-30-baseline-check-advice-analysis.log",
+      "sha256": "686f177e74016f5f5a54b043f8acab902c8a04d4bda4578626838c423f88b7ce"
+    },
+    {
+      "path": "2026-11-30-baseline-check-preferences.log",
+      "sha256": "be08f556543eb7345bbf9456b30e0a1342c40afeba38037d8758c95e36509d30"
+    },
+    {
+      "path": "2026-11-30-baseline-check-recovery.log",
+      "sha256": "39bb8537c73e12d6f91f8a33376700b595d6a80aa13d54df77b49be4fcbea7b7"
+    },
+    {
+      "path": "2026-11-30-baseline-check-personal-tools.log",
+      "sha256": "80c4207a34dfff7a3047fb46f49d4efc9d15f1068b1655bd6b303492b80dd0b3"
+    },
+    {
+      "path": "2026-11-30-baseline-check-attachments.log",
+      "sha256": "378e55f610a0f4b8b94f082dd858c0c9ab943577e5dae9bfb8ee532c7edbd900"
+    },
+    {
+      "path": "2026-11-30-baseline-check-evidence-request.log",
+      "sha256": "1bd4d4e570dbf2f396b7869b226b75be71af2d3ff8722e73cead26b02e2013e5"
+    },
+    {
+      "path": "2026-11-30-baseline-check-voice-evidence.log",
+      "sha256": "60f568013560413f5a104c1c548f220c09769b27ab1f1f9cf16db0627f61b131"
+    },
+    {
+      "path": "2026-11-30-baseline-check-intent-review.log",
+      "sha256": "0a0645a7c1bb3528c7e2aba442d911189c69ecd318f58c00d92f1d82ff2ac98a"
+    },
+    {
+      "path": "2026-11-30-baseline-check-content.log",
+      "sha256": "b83e2ee506e8202e3d77ecb4d8f8b4a855fb90f99dfdfc5e9d4ff1039123cf4e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-financial.log",
+      "sha256": "f50c8b571cbde3a5d15edfa82b13b049d00b2875b4a5e8ff42adbe8edf8fb8e2"
+    },
+    {
+      "path": "2026-11-30-baseline-check-local-ai.log",
+      "sha256": "94aacf821b73fa1561f5beb37d516d9ae158a7a02a4b18dcdbfc19da32897ce1"
+    },
+    {
+      "path": "2026-11-30-baseline-check-local-ai-extensions.log",
+      "sha256": "ae1d055efae51b813e67669c3753b5222cb24d3944fd9c5385c985462ce1bd11"
+    },
+    {
+      "path": "2026-11-30-baseline-check-next-banking.log",
+      "sha256": "576db9a90980f76f9d7bd6a68141be1dcb9a3871eb03c9d4c90baffdca6c7e8e"
+    },
+    {
+      "path": "2026-11-30-baseline-check-local-ai-restart.log",
+      "sha256": "dbb9e8c07ddc2077fdf49bb31ecdf43190b2fc344215101efb2d35e6cf498a42"
+    },
+    {
+      "path": "2026-11-30-baseline-check-local-ai-runtime-backup.log",
+      "sha256": "6cf40ae8e76382b77a0864c4b001dc162c2d8bb29b237be9c5500be9dc8020e6"
+    },
+    {
+      "path": "2026-11-30-baseline-check-product-ai.log",
+      "sha256": "5f530477c87723dba967b21d46db5b5654c9320056cee2ac8d4c737b151c73f5"
+    },
+    {
+      "path": "2026-11-30-baseline-check-product-revision-ai.log",
+      "sha256": "47a445b0829d8280dbbc3209b290c30af548e0b7bb9d9bfe424566eb015a381d"
+    },
+    {
+      "path": "2026-11-30-baseline-check-funding-ai.log",
+      "sha256": "fef6a023ca4fa731501827dc4feb07b51af32cda42773abd518040fa69349036"
+    }
+  ]
+}

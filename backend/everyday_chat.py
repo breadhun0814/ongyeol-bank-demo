@@ -24,6 +24,12 @@ def request(operation,data,text,page):
 def chat(bank,text):
     if bank.role!='personal': return None
     text=text.strip().rstrip('.!?')
+    from .schedule_management import chat as schedule_management_chat
+    if answer := schedule_management_chat(bank, text):
+        return answer
+    from .savings_link import chat as savings_link_chat
+    if answer := savings_link_chat(bank, text):
+        return answer
     from .next_banking import chat as next_banking_chat
     if answer := next_banking_chat(bank, text):
         return answer

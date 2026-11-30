@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T01:42:32.525Z",
+  "oldSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 238,
+    "value": "25f1d08fb9095244e14657d822aae62342f59d22ea27efa4743655d4e2f05818"
+  },
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "Real e229 code creates a synthetic DB and rules checkpoint; actual offline CLI backup/new-path restore runs in current source on the same Windows PC. No user DB, another physical PC, real banking or independent AI accuracy.",
+  "originalSyntheticSourceSHA256": "239018188ec966d59c18383f952672adb12fa3be93576a8300fb370f789d82d9",
+  "archiveSHA256": "574fda46b60e7cc1233f2962e915cd57b3d13240bd1dea703f64f02f35f48958",
+  "checks": {
+    "oldCheckpointResumesOnce": true,
+    "oldUnchangedCancelStillWorks": true,
+    "oldCancelRejectedAfterEdit": true,
+    "statuslessCardClosesAndOriginalRefundWorks": true,
+    "oldSavingsAndEntriesStayOriginal": true,
+    "newServicingMatchesProjectionAndPayout": true,
+    "oldEmptySourceCanClose": true,
+    "menuDefaultsAndSavedPreferencesSurviveRestart": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "finishedAt": "2026-11-30T01:42:41.384Z"
+}

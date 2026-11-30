@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T00:54:19.923Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 244,
+    "value": "63a4de3b0c7410b08f311b3b16a7de0e4fc686b14216b5d09bc70cd46aa11e4d"
+  },
+  "scope": "Synthetic database, real process restart/offline backup/new-path restore on this PC. Rules approval, not model accuracy or another physical PC.",
+  "originalSyntheticSourceSHA256": "615b485972deecca5bc547810a5fa70c218d98ab92a30e0117f93c4857d508b0",
+  "checks": {
+    "cancelDoesNotChangeLink": true,
+    "pendingApprovalRestored": true,
+    "confirmOnce": true,
+    "oldEmptyAccountCanClose": true,
+    "originalEntryPreserved": true,
+    "projectionMatchesNewServicing": true,
+    "newAccountPaidInstallmentsAndReceivedMaturity": true,
+    "secondRestartRetainsHistoryAndContract": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 244,
+    "value": "63a4de3b0c7410b08f311b3b16a7de0e4fc686b14216b5d09bc70cd46aa11e4d"
+  },
+  "finishedAt": "2026-11-30T00:54:28.388Z"
+}

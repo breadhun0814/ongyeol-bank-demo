@@ -1,0 +1,245 @@
+{
+  "passed": false,
+  "startedAt": "2026-11-30T01:38:15.299Z",
+  "requestedMinutes": 45,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "runnerSHA256": "0c8f94c744cb81d0548ade49bdf7903e4a571a482ff80b3f8ef5a4a9d3f915ab",
+  "scope": "Same Windows PC synthetic development conversations. Existing actual qwen3:4b/embedding/RAG for product/policy/card queries, explicitly labeled rules for new servicing actions. Reused dependencies/models. Not independent accuracy, human labels, real banking, new training or another PC.",
+  "requests": 763,
+  "modelResponses": 68,
+  "rulesResponses": 83,
+  "cycles": [
+    {
+      "cycle": 1,
+      "at": "2026-11-30T01:38:22.643Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 2,
+      "at": "2026-11-30T01:41:19.993Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 3,
+      "at": "2026-11-30T01:44:21.667Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 4,
+      "at": "2026-11-30T01:48:21.899Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 5,
+      "at": "2026-11-30T01:51:16.867Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 6,
+      "at": "2026-11-30T01:54:13.715Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 7,
+      "at": "2026-11-30T01:57:37.954Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 8,
+      "at": "2026-11-30T02:00:12.650Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 9,
+      "at": "2026-11-30T02:02:39.716Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 10,
+      "at": "2026-11-30T02:05:21.759Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 11,
+      "at": "2026-11-30T02:08:31.402Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 12,
+      "at": "2026-11-30T02:13:39.373Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    },
+    {
+      "cycle": 13,
+      "at": "2026-11-30T02:14:20.713Z",
+      "cashBefore": 3850000,
+      "cashAfter": 3850000,
+      "productContractPreserved": true,
+      "linkAndClosureRulesLabeled": true,
+      "numberedReservationEditedOnce": true,
+      "policyCitations": [
+        "TRANSFER-04-v2"
+      ],
+      "hybrid": true,
+      "cardDiscountQuote": 1000,
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    }
+  ],
+  "restarts": 2,
+  "backups": [
+    {
+      "cycle": 5,
+      "sourceSyntheticDBSHA256": "fafd94b0455449a39eb7c4afb0070157f3a1288818538490cf0ef7165dc3ad2b",
+      "archiveSHA256": "4828689e630e4213226870b413aecb6b56ded2e4d6c1e7ef7861f7ea0b96bbc9"
+    },
+    {
+      "cycle": 10,
+      "sourceSyntheticDBSHA256": "4aba2bd85649990d22f6e5a2b6b46df9cfb137d4ceb1e0ec0a6de7abc783a1d6",
+      "archiveSHA256": "c7b83ee4b4a1f00e0af347ba1d5ed5fc92eef9bf612b586ab9778400585646bf"
+    }
+  ],
+  "interrupted": false,
+  "model": {
+    "mode": "local",
+    "ready": true,
+    "embeddingReady": true,
+    "chatModel": "qwen3:4b",
+    "embeddingModel": "qwen3-embedding:0.6b",
+    "chatDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "embeddingDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "localOnly": true,
+    "reason": "로컬 모델 사용 가능",
+    "runtime": "0.40.18",
+    "workflow": "LangGraph · SQLite",
+    "retrieval": "Qdrant local · hybrid",
+    "training": "파인튜닝 미실행"
+  },
+  "phase": "failed",
+  "elapsedMinutes": 41.649683333333336,
+  "error": "AssertionError [ERR_ASSERTION]: 이체 출금 수취 약관 {\"id\":\"1444d533-59d4-4534-a251-b72556f82b66\",\"status\":\"done\",\"text\":\"이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.\",\"citations\":[\"TRANSFER-04-v2\"],\"quotes\":[{\"documentId\":\"TRANSFER-04-v2\",\"sentence\":1,\"quote\":\"이체 확인증은 출금과 은행의 처리 상태를 증명합니다.\"},{\"documentId\":\"TRANSFER-04-v2\",\"sentence\":2,\"quote\":\"받는 분의 수취 확인을 증명하지 않습니다.\"}],\"answerMode\":\"명시적 약관 조회 · 서버 원문\",\"evidence\":{\"ids\":[\"TRANSFER-04-v2\"],\"scope\":\"답변에 사용한 가상 문서 · 거래일/조회일 기준 · 서버 원문 인용\",\"version\":99,\"at\":\"2026-11-30T02:19:54.260Z\",\"model\":\"규칙 기반 · 명시적 약관 조회 · 서버 원문\",\"documents\":[{\"id\":\"TRANSFER-04-v2\",\"title\":\"가상 이체 기본약관\",\"article\":\"제4조\",\"version\":2,\"effective\":\"2026-01-01\",\"terms\":[\"이체\",\"송금\",\"출금\",\"수취\",\"입금\",\"수령\",\"받는 분\"],\"text\":\"이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.\",\"roles\":[\"personal\",\"business\",\"staff\",\"admin\"],\"scope\":\"public\",\"location\":\"제4조\",\"score\":0.03278688524590164}],\"quotes\":[{\"documentId\":\"TRANSFER-04-v2\",\"sentence\":1,\"quote\":\"이체 확인증은 출금과 은행의 처리 상태를 증명합니다.\"},{\"documentId\":\"TRANSFER-04-v2\",\"sentence\":2,\"quote\":\"받는 분의 수취 확인을 증명하지 않습니다.\"}]},\"policyDependency\":{\"ids\":[\"TRANSFER-04-v2\"],\"asOf\":\"2026-11-30\",\"basis\":\"current\"},\"ai\":{\"mode\":\"rules\",\"model\":\"규칙 기반\",\"modelDigest\":null,\"warning\":\"로컬 모델을 사용하지 못해 규칙 기반으로 처리했습니다.\",\"trace\":[{\"node\":\"의도·필드 추출 및 원문 대조\",\"elapsedMs\":45263.56,\"mode\":\"rules\",\"corrected\":false,\"extracted\":{\"intent\":\"policy\",\"recipient\":null,\"amount\":null,\"locked\":null,\"ids\":[]}},{\"node\":\"권한·적용일 검사 후 근거 검색\",\"elapsedMs\":3228.2,\"method\":\"hybrid\",\"threshold\":0.455,\"count\":2,\"asOf\":\"2026-11-30\",\"documentIds\":[\"TRANSFER-04-v2\",\"RESERVE-02-v1\"]},{\"node\":\"결과·근거 검증 및 응답\",\"elapsedMs\":1.37,\"status\":\"done\"}],\"retrieval\":{\"method\":\"hybrid\",\"asOf\":\"2026-11-30\",\"fallback\":null},\"localOnly\":true}}\n\n'rules' !== 'local'\n\n    at ask (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-ai-services-session-2026-11-30.cjs:18:178)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async cycle (C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-ai-services-session-2026-11-30.cjs:51:15)\n    at async C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\check-bank-ai-services-session-2026-11-30.cjs:63:29",
+  "finishedAt": "2026-11-30T02:19:54.280Z"
+}

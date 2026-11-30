@@ -546,7 +546,13 @@ class LocalAssistant:
             output = {"text": "요청을 취소했습니다. 원장은 변경하지 않았습니다."}
         elif "result" in output:
             result = output.pop("result")
-            if state['operation'].startswith('extra-card-'):
+            if state['operation']=='schedule-update-confirm':
+                output.update(text='선택한 예약 1건의 금액·날짜·출금 계좌를 변경했습니다. 지금은 출금하지 않았고 다른 회차와 이전 변경 기록은 보존했습니다.',everydayPage='이체')
+            elif state['operation']=='savings-link-confirm':
+                output.update(text='예·적금의 앞으로 납입·지급할 계좌를 '+result['fundingAccount']+'(으)로 변경했습니다. 기존 계약·출금 이력은 보존했으며 지금은 돈을 옮기지 않았습니다.',everydayPage='계좌')
+            elif state['operation']=='extra-card-close-confirm':
+                output.update(text=result['name']+' 추가 카드를 해지했습니다. 기존 결제·취소·환급 이력과 원 환급 계좌는 보존했습니다.',everydayPage='카드')
+            elif state['operation'].startswith('extra-card-'):
                 output.update(text='선택한 가상 체크카드 업무를 처리했습니다.',everydayPage='카드')
             elif state['operation']=='internal-schedule-confirm':
                 output.update(text='내부 예약 이체 '+str(len(result['ids']))+'회를 등록했습니다. 현재 잔액은 변경하지 않았습니다.',everydayPage='이체')

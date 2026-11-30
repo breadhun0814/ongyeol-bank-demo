@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "same Windows PC; synthetic owned runtime; rules tool routes; no real model inference",
+  "restarts": 3,
+  "offlineUnicodeRestore": true,
+  "originalDatabaseByteHashPreserved": true,
+  "multiAccountBalancesPreserved": true,
+  "goalHeld": 20000,
+  "billReceiptsPreserved": true,
+  "scheduledPaymentExecutedOnce": true,
+  "maturityEvents": 2,
+  "restoredAIApprovalIdempotent": true,
+  "otherCustomerUnchanged": true,
+  "productRevisionPreserved": true,
+  "oldDepositContractPreserved": true,
+  "totalAssets": 3750189
+}

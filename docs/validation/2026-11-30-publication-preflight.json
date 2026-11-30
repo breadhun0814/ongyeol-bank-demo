@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-30T04:41:37.004496+00:00",
+  "scope": "User explicitly requested GitHub publication. Protected original DB hash only; no content queries. Existing13:00 source ZIP preserved.",
+  "repositoryVisibility": "private",
+  "baseCommit": "e229c3e9cd2c37971237613e886e59cc8c5ce8e8",
+  "sourceFingerprint": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0",
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "passed": true
+}

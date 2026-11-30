@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "same Windows PC; isolated synthetic runtime; deterministic chat path, no model inference",
+  "restarts": 3,
+  "offlineUnicodeRestore": true,
+  "originalDatabaseSHA256Preserved": true,
+  "pendingStopAndRegistrationApprovalRestored": true,
+  "approvalReplaysIdempotent": true,
+  "sourceAccountPreserved": true,
+  "otherCustomerUnchanged": true,
+  "goalHeld": 25000,
+  "runAmounts": [
+    10000,
+    10000,
+    5000
+  ],
+  "events": 6,
+  "forecastMatchesActual": true
+}

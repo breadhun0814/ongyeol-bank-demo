@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "pythonTests": 721,
+  "groups": 64,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "startedAt": "2026-11-30T01:23:29.961Z",
+  "finishedAt": "2026-11-30T01:34:53.027Z",
+  "scope": "This PC synthetic development QA with prepared actual local Ollama; reused Python/Chrome/cache. New explicit card/savings-link/schedule intents use rules, not model extraction. Not independent human accuracy, real banking or a new physical PC.",
+  "priorPCResultsReused": false,
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "localUncommitted": true,
+  "report": "2026-11-30-navigation-final-all-results.json"
+}

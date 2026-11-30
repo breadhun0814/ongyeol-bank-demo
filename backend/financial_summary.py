@@ -6,6 +6,7 @@ from .domain import SEOUL, stamp
 from .ledger import entries
 from .models import RecurringPlan, Schedule, TermDeposit, BillInvoice, SavingsGoal, GoalAutoPlan
 from .recurring import base_date, clock_date, occurrence_date
+from .savings_link import account_id as savings_account_id
 
 
 def project(bank, horizon, event_limit=50):
@@ -57,10 +58,10 @@ def project(bank, horizon, event_limit=50):
                 day = (installment_date(body, index) - base_date(bank)).days
                 if bank.day() < day <= end_day:
                     planned.append({"sourceId": row.id, "kind": "savings-installment", "day": day,
-                                    "name": body["contract"]["name"]+" 납입", "amount": body["monthlyAmount"], "occurrence": index+1,'accountId':body.get('sourceAccountId') or PRIMARY})
+                                    "name": body["contract"]["name"]+" 납입", "amount": body["monthlyAmount"], "occurrence": index+1,'accountId':savings_account_id(body)})
         if bank.day() < body["maturityDay"] <= end_day:
             planned.append({"sourceId": row.id, "kind": "savings-maturity", "direction": "credit", "day": body["maturityDay"],
-                            "name": body["contract"]["name"]+" 만기", "amount": row.principal+body["estimatedInterest"], "occurrence": 1,'accountId':body.get('sourceAccountId') or PRIMARY})
+                            "name": body["contract"]["name"]+" 만기", "amount": row.principal+body["estimatedInterest"], "occurrence": 1,'accountId':savings_account_id(body)})
     planned.sort(key=lambda r: (r["day"], {"savings-maturity": -1, "schedule": 0, "recurring": 1, "savings-installment": 2, "bill":3,"goal-auto":4}[r["kind"]], r["sourceId"], r["occurrence"]))
     balance = bank.account().balance
     attempted_total = payable_total = failures = income = 0

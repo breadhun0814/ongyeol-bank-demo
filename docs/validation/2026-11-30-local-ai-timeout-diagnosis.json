@@ -1,0 +1,98 @@
+{
+  "at": "2026-11-30T02:25:15.737657+00:00",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "originalRunPassed": false,
+  "originalRunMinutes": 41.649683333333336,
+  "originalDefaultTimeoutSeconds": 45,
+  "observedClassifierElapsedMs": 45263.56,
+  "responseAfterTimeout": {
+    "mode": "rules",
+    "status": "done",
+    "citations": [
+      "TRANSFER-04-v2"
+    ],
+    "retrieval": "hybrid",
+    "warningShown": true
+  },
+  "modelsLoadedAtInspection": {
+    "models": [
+      {
+        "name": "qwen3:4b",
+        "model": "qwen3:4b",
+        "size": 3186108660,
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "4.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-11-30T11:25:15.7372576+09:00",
+        "size_vram": 0,
+        "context_length": 4096,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "gpuObserved": "RTX 4070 12282MiB; nvidia-smi reported 2245MiB used at inspection",
+  "runtimeLogObserved": [
+    "warning: no usable GPU found, --gpu-layers option will be ignored",
+    "warning: one possible reason is that llama.cpp was compiled without GPU support"
+  ],
+  "diagnosis": "CPU placement and response-time budget are consistent with this timeout, but exact scheduler/driver root cause is not independently proven. No system/GPU/model changes made.",
+  "separateRetry": {
+    "timeoutSeconds": 90,
+    "runner": "check-bank-ai-services-session-timeout90-2026-11-30.cjs",
+    "runnerSHA256": "ac74a6fa0ebb4acb5f412a0e423195abe31c344d7210a9f45ff9cb0d35743c0d",
+    "passed": true,
+    "finishedAt": "2026-11-30T03:10:15.972Z",
+    "elapsedMinutes": 45.00171666666667,
+    "requests": 825,
+    "modelResponses": 75,
+    "rulesResponses": 90,
+    "restarts": 3,
+    "finishedSourceFingerprint": {
+      "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+      "fileCount": 251,
+      "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+    },
+    "completedCycles": 15,
+    "offlineRestores": 3
+  },
+  "references": [
+    "https://docs.ollama.com/api/chat",
+    "https://docs.ollama.com/gpu"
+  ],
+  "followupObservation": {
+    "at": "2026-11-30T02:39:19.548606+00:00",
+    "scope": "Read-only installation inventory, model parameters and selected runtime logs; no inference or global configuration changes.",
+    "installedVariants": [
+      "cuda_v12",
+      "cuda_v13"
+    ],
+    "driverVersion": "610.88",
+    "runtimeLogWindowKST": "11:37-11:38",
+    "gpuObservation": "CUDA v13 backend; qwen3:4b 37/37 layers offloaded, about3GiB VRAM",
+    "cpuObservation": "runner options changed, alternating CPU launch with -ngl 0 -t 2",
+    "projectForcesNumGpuOrThreads": false,
+    "modelDefaultForcesGpu": false,
+    "exclusiveOllamaUseProven": false,
+    "rootCauseProven": false,
+    "interpretation": "GPU was usable in some runs; a size_vram=0 snapshot does not establish globally unavailable GPU. Shared-client/option switching cause is unresolved.",
+    "offlineConstructedRequestOptions": {
+      "networkCallMade": false,
+      "num_gpu": null,
+      "num_thread": null,
+      "num_ctx": 4096,
+      "scope": "Constructed ChatOllama with the same current provider arguments and inspected _chat_params without sending a request."
+    }
+  }
+}

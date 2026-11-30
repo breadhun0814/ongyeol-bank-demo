@@ -51,6 +51,11 @@ class ExtraCardPayment(Input):
     amount: Money
 
 
+class ExtraCardClose(Input):
+    id: Identifier
+    reason: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
+
+
 class InternalScheduleInput(InternalTransferInput):
     firstDate: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
     runs: Annotated[StrictInt, Field(ge=1, le=12)] = 1
@@ -355,6 +360,31 @@ class SavingsNicknameInput(Input):
     nickname: Annotated[str, Field(strict=True, max_length=40)]
 
 
+class SavingsLinkInput(Input):
+    id: Identifier
+    revision: Annotated[StrictInt, Field(ge=1)]
+    accountId: Identifier
+    reason: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
+
+
+class ScheduleUpdateInput(Input):
+    id: Identifier
+    revision: Annotated[StrictInt, Field(ge=1)]
+    sourceAccountId: Identifier
+    amount: Money
+    scheduledDate: Annotated[str, Field(strict=True, pattern=r"^\d{4}-\d{2}-\d{2}$")]
+    reason: Annotated[str, Field(strict=True, min_length=1, max_length=240, pattern=r"\S")]
+
+
+class NavigationFavoritesInput(Input):
+    revision: Annotated[StrictInt, Field(ge=0)]
+    favorites: Annotated[list[Identifier], Field(max_length=6)]
+
+
+class NavigationVisitInput(Input):
+    menuId: Identifier
+
+
 class CardPaymentInput(Input):
     channel: Literal["store", "online", "overseas"] = "store"
     merchant: Name
@@ -534,6 +564,10 @@ INPUTS = {
     "recurring-update-preview": RecurringUpdate, "recurring-update-confirm": IdInput,
     "recurring-stop-preview": PlanInput, "recurring-stop-confirm": IdInput,
     "recurring-history": PlanHistory,
+    "savings-link-preview": SavingsLinkInput, "savings-link-confirm": IdInput,
+    "schedule-detail": IdInput, "schedule-update-preview": ScheduleUpdateInput, "schedule-update-confirm": IdInput,
+    "navigation-settings": Empty, "navigation-favorites": NavigationFavoritesInput,
+    "navigation-visit": NavigationVisitInput, "navigation-recent-clear": Empty,
     "state": Empty, "transfer-preview": TransferInput, "transfer-confirm": IdInput,
     "internal-transfer-preview": InternalTransferInput, "internal-transfer-confirm": IdInput,
     "card-controls-preview": CardControlsInput, "card-controls-confirm": IdInput,
@@ -541,6 +575,7 @@ INPUTS = {
     "extra-card-open-preview": ExtraCardInput, "extra-card-open-confirm": IdInput,
     "extra-card-update-preview": ExtraCardUpdate, "extra-card-update-confirm": IdInput,
     "extra-card-pay-preview": ExtraCardPayment, "extra-card-pay-confirm": IdInput,
+    "extra-card-close-preview": ExtraCardClose, "extra-card-close-confirm": IdInput,
     "internal-schedule-preview": InternalScheduleInput, "internal-schedule-confirm": IdInput,
     "dispute-refund-preview": IdInput, "dispute-refund-confirm": IdInput,
     "internal-recipient-trust-preview": InternalTransferInput, "internal-recipient-trust-confirm": IdInput,

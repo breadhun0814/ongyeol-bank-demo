@@ -5,6 +5,7 @@ from .domain import require, won
 from .models import TermDeposit
 from .recurring import clock_date
 from .savings import view, quote, installment_date
+from .savings_link import account_id as linked_account_id, NOTICE as LINK_NOTICE
 
 
 def owned(bank, identifier):
@@ -26,12 +27,13 @@ def details(bank,row):
                 'status':payment['status'] if payment else '납입 예정' if body['status']=='운용 중' else '종료로 미실행'})
     next_payment=next((p for p in schedule if p['status']=='납입 예정'),None)
     from .checking import view as account_view,PRIMARY
-    source=account_view(bank,body.get('sourceAccountId') or PRIMARY,allow_closed=True)
+    source=account_view(bank,linked_account_id(body),allow_closed=True)
     return {'account':view(row),'schedule':schedule,'nextPayment':next_payment,
             'paidOccurrences':sum(p['status']=='납입 완료' for p in schedule),
             'missedOccurrences':sum(p['status']=='잔액 부족' for p in schedule),
             'asOf':clock_date(bank).isoformat(),'currentPayout':quote(row,clock_date(bank)) if body['status']=='운용 중' else body['payout'],
             'fundingAccount':source['name'],'fundingAccountId':source['id'],'sourceAccount':source,'automaticReinvestment':False,
+            'originalFundingAccount':body.get('sourceAccount'), 'linkChanges':list(reversed(body.get('linkChanges',[]))), 'linkNotice':LINK_NOTICE,
             'scheduleNotice':'예정 납입은 향후 잔액이 충분하다는 보장이 아닙니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.'}
 
 

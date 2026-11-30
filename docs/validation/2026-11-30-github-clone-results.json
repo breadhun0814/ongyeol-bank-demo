@@ -1,0 +1,10 @@
+{
+  "phase": "not-started",
+  "passed": false,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "Planned authenticated GitHub fresh clone on this same Windows PC; not another physical PC."
+}

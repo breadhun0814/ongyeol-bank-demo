@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-30T03:46:00.598233+00:00",
+  "passed": true,
+  "scope": "Read-only final local Git/source/Markdown audit and protected original DB hash. No user DB SQL queries; not a remote GitHub state check or security audit.",
+  "head": "e229c3e9cd2c37971237613e886e59cc8c5ce8e8",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "trackedDiffWhitespaceCheck": true,
+  "gitStatusCountsBeforeWritingThisReport": {
+    " M": 21,
+    "??": 474
+  },
+  "localChangesPreserved": true,
+  "uploadCommitOrDeploymentPerformedInThisTask": false,
+  "preservedBaselineCheckoutClean": true,
+  "protectedOriginalDB": {
+    "size": 184320,
+    "sha256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77"
+  },
+  "currentAuditedMarkdownHashesMatch": true
+}

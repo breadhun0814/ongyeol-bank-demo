@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "scope": "Original outside runners compared byte-for-byte with archived copies; source files unchanged.",
+  "runners": [
+    {
+      "runner": "check-bank-ai-services-session-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "0c8f94c744cb81d0548ade49bdf7903e4a571a482ff80b3f8ef5a4a9d3f915ab"
+    },
+    {
+      "runner": "check-bank-ai-services-session-timeout90-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "ac74a6fa0ebb4acb5f412a0e423195abe31c344d7210a9f45ff9cb0d35743c0d"
+    },
+    {
+      "runner": "check-bank-cross-version-services-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "7218ba6e9b2188af99315368cae76f365d2fe0963d4af1518023afdda70d30c3"
+    },
+    {
+      "runner": "check-bank-menu-journey-recovery-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "a216d42c2dc1eec86a027d36ce29f7d3d574628445511575bce45af2043b342a"
+    },
+    {
+      "runner": "check-bank-real-expiry-services-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "e66ef1a902be03c901b9d59cf08a15d913468341156124ff290dc82e154085b1"
+    },
+    {
+      "runner": "check-bank-second-customer-services-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "94fd993077b91799cbf3a561eaf59d2bd7350a994fc3b51746002d45c1aabe0d"
+    },
+    {
+      "runner": "check-bank-services-soak-2026-11-30.cjs",
+      "archivedMatches": true,
+      "sha256": "e626057186a3da1ff899297652db837dd538356896c562c410e02376de34d461"
+    }
+  ]
+}

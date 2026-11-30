@@ -1,0 +1,91 @@
+PASS AI cycle 1 · actual model 5 · rules 6 · requests 52 · 0.12m
+HEARTBEAT AI 0.12m · cycles 1 · requests 53
+HEARTBEAT AI 0.63m · cycles 1 · requests 54
+HEARTBEAT AI 1.13m · cycles 1 · requests 55
+HEARTBEAT AI 1.63m · cycles 1 · requests 56
+HEARTBEAT AI 2.14m · cycles 1 · requests 57
+HEARTBEAT AI 2.64m · cycles 1 · requests 58
+PASS AI cycle 2 · actual model 10 · rules 12 · requests 108 · 3.08m
+HEARTBEAT AI 3.33m · cycles 2 · requests 109
+HEARTBEAT AI 3.83m · cycles 2 · requests 110
+HEARTBEAT AI 4.34m · cycles 2 · requests 111
+HEARTBEAT AI 4.84m · cycles 2 · requests 112
+HEARTBEAT AI 5.34m · cycles 2 · requests 113
+HEARTBEAT AI 5.85m · cycles 2 · requests 114
+PASS AI cycle 3 · actual model 15 · rules 18 · requests 164 · 6.11m
+HEARTBEAT AI 6.36m · cycles 3 · requests 165
+HEARTBEAT AI 6.86m · cycles 3 · requests 166
+HEARTBEAT AI 7.37m · cycles 3 · requests 167
+HEARTBEAT AI 7.87m · cycles 3 · requests 168
+HEARTBEAT AI 8.37m · cycles 3 · requests 169
+HEARTBEAT AI 8.88m · cycles 3 · requests 170
+PASS AI cycle 4 · actual model 20 · rules 24 · requests 220 · 10.11m
+HEARTBEAT AI 10.11m · cycles 4 · requests 221
+HEARTBEAT AI 10.61m · cycles 4 · requests 222
+HEARTBEAT AI 11.12m · cycles 4 · requests 223
+HEARTBEAT AI 11.62m · cycles 4 · requests 224
+PASS AI cycle 5 · actual model 25 · rules 30 · requests 275 · 13.09m
+HEARTBEAT AI 13.09m · cycles 5 · requests 276
+HEARTBEAT AI 13.59m · cycles 5 · requests 277
+HEARTBEAT AI 14.10m · cycles 5 · requests 278
+HEARTBEAT AI 14.60m · cycles 5 · requests 279
+PASS AI cycle 6 · actual model 30 · rules 36 · requests 329 · 15.97m
+HEARTBEAT AI 15.97m · cycles 6 · requests 330
+HEARTBEAT AI 16.48m · cycles 6 · requests 331
+HEARTBEAT AI 16.98m · cycles 6 · requests 332
+HEARTBEAT AI 17.48m · cycles 6 · requests 333
+HEARTBEAT AI 17.99m · cycles 6 · requests 334
+PASS AI cycle 7 · actual model 35 · rules 42 · requests 384 · 19.38m
+HEARTBEAT AI 19.38m · cycles 7 · requests 385
+HEARTBEAT AI 19.88m · cycles 7 · requests 386
+HEARTBEAT AI 20.38m · cycles 7 · requests 387
+HEARTBEAT AI 20.89m · cycles 7 · requests 388
+PASS AI cycle 8 · actual model 40 · rules 48 · requests 438 · 21.96m
+HEARTBEAT AI 21.96m · cycles 8 · requests 439
+HEARTBEAT AI 22.46m · cycles 8 · requests 440
+HEARTBEAT AI 22.96m · cycles 8 · requests 441
+HEARTBEAT AI 23.47m · cycles 8 · requests 442
+HEARTBEAT AI 23.97m · cycles 8 · requests 443
+PASS AI cycle 9 · actual model 45 · rules 54 · requests 493 · 24.41m
+HEARTBEAT AI 24.66m · cycles 9 · requests 494
+HEARTBEAT AI 25.16m · cycles 9 · requests 495
+HEARTBEAT AI 25.67m · cycles 9 · requests 496
+HEARTBEAT AI 26.17m · cycles 9 · requests 497
+HEARTBEAT AI 26.67m · cycles 9 · requests 498
+PASS AI cycle 10 · actual model 50 · rules 60 · requests 549 · 27.17m
+HEARTBEAT AI 27.42m · cycles 10 · requests 550
+HEARTBEAT AI 27.93m · cycles 10 · requests 551
+HEARTBEAT AI 28.43m · cycles 10 · requests 552
+HEARTBEAT AI 28.93m · cycles 10 · requests 553
+HEARTBEAT AI 29.44m · cycles 10 · requests 554
+HEARTBEAT AI 29.94m · cycles 10 · requests 555
+PASS AI cycle 11 · actual model 55 · rules 66 · requests 605 · 30.27m
+HEARTBEAT AI 30.52m · cycles 11 · requests 606
+HEARTBEAT AI 31.02m · cycles 11 · requests 607
+HEARTBEAT AI 31.53m · cycles 11 · requests 608
+HEARTBEAT AI 32.03m · cycles 11 · requests 609
+HEARTBEAT AI 32.53m · cycles 11 · requests 610
+PASS AI cycle 12 · actual model 60 · rules 72 · requests 660 · 35.40m
+HEARTBEAT AI 35.40m · cycles 12 · requests 661
+HEARTBEAT AI 35.91m · cycles 12 · requests 662
+PASS AI cycle 13 · actual model 65 · rules 78 · requests 712 · 36.09m
+HEARTBEAT AI 36.59m · cycles 13 · requests 713
+HEARTBEAT AI 37.10m · cycles 13 · requests 714
+HEARTBEAT AI 37.60m · cycles 13 · requests 715
+HEARTBEAT AI 38.10m · cycles 13 · requests 716
+HEARTBEAT AI 38.61m · cycles 13 · requests 717
+AssertionError [ERR_ASSERTION]: 이체 출금 수취 약관 {"id":"1444d533-59d4-4534-a251-b72556f82b66","status":"done","text":"이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.","citations":["TRANSFER-04-v2"],"quotes":[{"documentId":"TRANSFER-04-v2","sentence":1,"quote":"이체 확인증은 출금과 은행의 처리 상태를 증명합니다."},{"documentId":"TRANSFER-04-v2","sentence":2,"quote":"받는 분의 수취 확인을 증명하지 않습니다."}],"answerMode":"명시적 약관 조회 · 서버 원문","evidence":{"ids":["TRANSFER-04-v2"],"scope":"답변에 사용한 가상 문서 · 거래일/조회일 기준 · 서버 원문 인용","version":99,"at":"2026-11-30T02:19:54.260Z","model":"규칙 기반 · 명시적 약관 조회 · 서버 원문","documents":[{"id":"TRANSFER-04-v2","title":"가상 이체 기본약관","article":"제4조","version":2,"effective":"2026-01-01","terms":["이체","송금","출금","수취","입금","수령","받는 분"],"text":"이체 확인증은 출금과 은행의 처리 상태를 증명합니다. 받는 분의 수취 확인을 증명하지 않습니다.","roles":["personal","business","staff","admin"],"scope":"public","location":"제4조","score":0.03278688524590164}],"quotes":[{"documentId":"TRANSFER-04-v2","sentence":1,"quote":"이체 확인증은 출금과 은행의 처리 상태를 증명합니다."},{"documentId":"TRANSFER-04-v2","sentence":2,"quote":"받는 분의 수취 확인을 증명하지 않습니다."}]},"policyDependency":{"ids":["TRANSFER-04-v2"],"asOf":"2026-11-30","basis":"current"},"ai":{"mode":"rules","model":"규칙 기반","modelDigest":null,"warning":"로컬 모델을 사용하지 못해 규칙 기반으로 처리했습니다.","trace":[{"node":"의도·필드 추출 및 원문 대조","elapsedMs":45263.56,"mode":"rules","corrected":false,"extracted":{"intent":"policy","recipient":null,"amount":null,"locked":null,"ids":[]}},{"node":"권한·적용일 검사 후 근거 검색","elapsedMs":3228.2,"method":"hybrid","threshold":0.455,"count":2,"asOf":"2026-11-30","documentIds":["TRANSFER-04-v2","RESERVE-02-v1"]},{"node":"결과·근거 검증 및 응답","elapsedMs":1.37,"status":"done"}],"retrieval":{"method":"hybrid","asOf":"2026-11-30","fallback":null},"localOnly":true}}
+
+'rules' !== 'local'
+
+    at ask (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-ai-services-session-2026-11-30.cjs:18:178)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async cycle (C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-ai-services-session-2026-11-30.cjs:51:15)
+    at async C:\Users\Student\Documents\Codex\2026-11-24\https-github-com-breadhun0814-ongyeol-bank\work\check-bank-ai-services-session-2026-11-30.cjs:63:29 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'rules',
+  expected: 'local',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

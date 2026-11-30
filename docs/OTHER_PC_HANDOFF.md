@@ -1,4 +1,32 @@
-# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-27
+# 다른 컴퓨터에서 이어가기 · GitHub 2026-11-30
+
+<!-- github-handoff-2026-11-30-start -->
+## 2026-11-30 GitHub 인수인계 · 게시 준비
+
+다른 PC의 시작점은 비공개 `breadhun0814/ongyeol-bank-demo`의 **main / `handoff-2026-11-30-banking`**, 앱 **0.5.0**이다. 이전 기준 `e229c3e9cd2c37971237613e886e59cc8c5ce8e8`에 추가 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 검색/즐겨찾기/최근 이용을 포함했다. 최신 안내는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-30.md)와 [새 채팅 문구](../CONTINUE_PROMPT.md)다. 아래의 미게시/진행 중/이전 폴더 표기는 **당시 기록**이며 이 전달 안내가 우선한다.
+
+앱 입력은 **251파일 `c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0`**. 이 PC의 전체64묶음(Python721개 포함), 혼합135분·34회차·4,938요청·재시작11회/복원5회를 통과했다. 기본45초 AI 연속 검사는41.65분에 규칙 대체로 실패했고 별도90초 설정의45분 검사는 통과했다. 기본값은45초 그대로이며 두 결과를 합산하지 않는다. 업로드 뒤 새 GitHub 복제본의 실행 결과를 이 문서에 추가한다.
+
+DB·세션/첨부·AI캐시·모델·가상환경·node_modules·dist는 전달하지 않는다. 원본 DB를 보존하고 런타임 이전은 [별도 백업/복원](RUNTIME_BACKUP.md)을 따른다. 다른 물리 PC 설치·실제STT·독립 사람 정답12후보·새학습/실은행 운영 검증은 미완료다. 추가 GitHub 업로드·외부 배포는 다음 사용자 요청에 따른다. 갱신: 2026-11-30 13:40:30 KST.
+
+<!-- github-handoff-2026-11-30-end -->
+
+<!-- active-development-2026-11-30-start -->
+**2026-11-30 현재 개발:** `work/ongyeol-bank-navigation-2026-11-30` / `codex/banking-navigation-2026-11-30`, 로컬 미게시. 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 개선을 포함한다. 입력 251파일 `c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0`. 현재 입력 전체 **Python 721개·실제 AI 포함 64묶음**을 직접 통과했다. [현재 결과](validation/2026-11-30-navigation-final-receipt.json). [로컬 AI 지연 기록](LOCAL_AI_TIMEOUT_2026-11-30.md): 기본45초의 연속 검사는 41.65분에 규칙 대체가 발생해 실패했다. 별도90초 재검사와 구분하고 기본값 통과로 표시하지 않는다. 별도90초 설정의 실제45분은 통과했다. [최신 개발 인수인계](DEVELOPMENT_2026-11-30.md)를 먼저 읽는다. 아래는 이전 입력 기록이다.
+
+<!-- active-development-2026-11-30-end -->
+
+<!-- services-2026-11-30-start -->
+**2026-11-30 오후 후속:** 현재 `work/ongyeol-bank-services-2026-11-30` / `codex/savings-service-2026-11-30`에서 예·적금 연결 계좌 변경을 구현 중이다. 카드 해지 변경을 포함하며 로컬 미게시다. 현재 244파일 `63a4de3b0c7410b08f311b3b16a7de0e4fc686b14216b5d09bc70cd46aa11e4d`. 현재 입력의 전체 회귀는 **진행 중**이다. 앞선 645개/59묶음이나 중간 입력 성적을 현재 입력의 전체 완료 성적으로 옮겨 쓰지 않는다. [이번 후속 인수인계](SERVICES_HANDOFF_2026-11-30.md)를 먼저 읽는다. 아래 이전 결과와 구분한다.
+
+<!-- services-2026-11-30-end -->
+
+<!-- continuation-2026-11-30-start -->
+**2026-11-30 로컬 후속:** main `e229c3e`를 보존해 이어갔고, 이 PC에서 기준 630개/58묶음을 직접 통과했다. 별도 브랜치 `codex/extra-card-closure-2026-11-30`의 추가 카드 해지는 아직 미게시다. 현재 240파일 `7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d`. 최신 645개/실제 AI 포함 59묶음도 통과했다. [이번 재개 인수인계](CONTINUATION_2026-11-30.md)를 먼저 읽고 아래 과거 성적/태그와 구분한다.
+
+11월 27일 전달 태그/로컬 ZIP은 이후 은행 기능과 이번 카드 해지보다 이전 소스다. 최신 main/로컬 수정을 과거 ZIP으로 덮어쓰지 않는다.
+
+<!-- continuation-2026-11-30-end -->
 
 현재 전달 기준은 **비공개 저장소 main · 앱 0.5.0**이다. 최신 은행 업무, 직접 체험 순서와 검증 범위는 [은행 기능·포트폴리오 인수인계](BANKING_PORTFOLIO_HANDOFF.md)를 먼저 읽는다. `handoff-2026-11-27-daily` 태그와 [이전 전달 기록](GITHUB_HANDOFF_2026-11-27.md)은 이전 소스의 재현에 사용한다.
 
@@ -20,7 +48,7 @@ for item in manifest['files']:
     source = (root / item['path']).resolve()
     assert source.is_relative_to(root) and source.is_file(), item['path']
     data = source.read_bytes()
-    assert len(data) == item['bytes'], item['path']
+    assert len(data) == item.get('size', item.get('bytes')), item['path']
     assert hashlib.sha256(data).hexdigest() == item['sha256'], item['path']
 print('PASS', len(manifest['files']), manifest['sourceFingerprint']['value'])
 '@ | python -

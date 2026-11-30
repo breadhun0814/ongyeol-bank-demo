@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-30T00:33:19.964050+00:00",
+  "passed": true,
+  "scope": "Same Windows PC, source copy without Git/node_modules/.venv/dist; reused external Python, Playwright, Chrome and prepared Ollama. Not a new physical PC or clean dependency installation.",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "checks": [
+    "12 browser smoke scenarios including mobile portfolio -> chat -> session revocation",
+    "extra-card closure UI with local mode selected, durable approval reload, 320-1440px, preserved original refund"
+  ],
+  "closureIntentPath": "rules tool even when local mode selected; not a model-extraction accuracy score",
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "sourceCopyManifestSHA256": "1c7402bb0597d3d35fcdeac825af4617b105d989cb334f5ac2ce1a9a6d0a8d2d"
+}

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "pdfFiles": [
+    "print-report-desktop.pdf",
+    "print-report-mobile-modal.pdf"
+  ],
+  "checks": [
+    {
+      "allOpen": true,
+      "proofs": 10,
+      "formHidden": true,
+      "pendingHidden": true,
+      "bodyOverflow": "visible",
+      "background": "rgb(255, 255, 255)",
+      "hasLastInvoice": true
+    },
+    {
+      "allOpen": true,
+      "proofs": 10,
+      "formHidden": true,
+      "pendingHidden": true,
+      "bodyOverflow": "visible",
+      "background": "rgb(255, 255, 255)",
+      "hasLastInvoice": true
+    }
+  ],
+  "scope": "synthetic source; actual Chromium PDF; native print dialog not operated"
+}

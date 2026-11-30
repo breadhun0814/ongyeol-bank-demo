@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T01:40:50.136Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "Same PC, synthetic rules workflows, real elapsed wall-clock wait >660 seconds; no forced expiry/clock mutation. Not local model inference, human accuracy or another PC.",
+  "phase": "complete",
+  "waitStartedAt": "2026-11-30T01:40:52.547Z",
+  "waitedSeconds": 660.084,
+  "checks": {
+    "realElevenMinuteWait": true,
+    "expiredDirectConfirmRejected": true,
+    "failedWorkflowsRequireRefresh": true,
+    "retryCreatesSeparateApproval": true,
+    "noChangeBeforeNewApproval": true,
+    "confirmedOnceAfterRefresh": true,
+    "restartRetainsNewConditions": true,
+    "cashUnchanged": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "finishedAt": "2026-11-30T01:51:55.083Z"
+}

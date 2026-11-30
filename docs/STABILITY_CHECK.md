@@ -1,5 +1,47 @@
 # 합성 업무 안정성 검사
 
+<!-- github-handoff-2026-11-30-start -->
+## 2026-11-30 GitHub 인수인계 · 게시 준비
+
+다른 PC의 시작점은 비공개 `breadhun0814/ongyeol-bank-demo`의 **main / `handoff-2026-11-30-banking`**, 앱 **0.5.0**이다. 이전 기준 `e229c3e9cd2c37971237613e886e59cc8c5ce8e8`에 추가 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 검색/즐겨찾기/최근 이용을 포함했다. 최신 안내는 [GitHub 인수인계](GITHUB_HANDOFF_2026-11-30.md)와 [새 채팅 문구](../CONTINUE_PROMPT.md)다. 아래의 미게시/진행 중/이전 폴더 표기는 **당시 기록**이며 이 전달 안내가 우선한다.
+
+앱 입력은 **251파일 `c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0`**. 이 PC의 전체64묶음(Python721개 포함), 혼합135분·34회차·4,938요청·재시작11회/복원5회를 통과했다. 기본45초 AI 연속 검사는41.65분에 규칙 대체로 실패했고 별도90초 설정의45분 검사는 통과했다. 기본값은45초 그대로이며 두 결과를 합산하지 않는다. 업로드 뒤 새 GitHub 복제본의 실행 결과를 이 문서에 추가한다.
+
+DB·세션/첨부·AI캐시·모델·가상환경·node_modules·dist는 전달하지 않는다. 원본 DB를 보존하고 런타임 이전은 [별도 백업/복원](RUNTIME_BACKUP.md)을 따른다. 다른 물리 PC 설치·실제STT·독립 사람 정답12후보·새학습/실은행 운영 검증은 미완료다. 추가 GitHub 업로드·외부 배포는 다음 사용자 요청에 따른다. 갱신: 2026-11-30 13:40:30 KST.
+
+<!-- github-handoff-2026-11-30-end -->
+
+## 2026-11-30 현재 입력의 새 기능 검사
+
+현재 로컬 미게시 입력은 251파일 `c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0`이다. 최신 완료/진행/실패는 [현재 추가 검사 상태](validation/2026-11-30-extended-checks-status.json)와 [개발 인수인계](DEVELOPMENT_2026-11-30.md)를 따른다. 아래 2026-11-27 성적과 합산하지 않는다. 기본45초 AI 검사는 실패했고 90초는 별도 설정이다([관찰과 범위](LOCAL_AI_TIMEOUT_2026-11-30.md)).
+
+새 연결 계좌·예약 변경·카드 해지·메뉴 설정을 포함한 실행기 원본은 `docs/validation/2026-11-30-runner-*.cjs`에 보관했다. 저장소 루트에서 실행하며 이 고정 입력을 검사한다. 다른 소스 지문이면 중단한다. 검사 중 앱 코드를 바꾸지 않고, 기존 결과 파일을 덮어쓰지 않는 새 이름을 지정한다. 실제 AI 검사는 이미 준비된 Ollama 모델을 사용한다. `.env`를 자동 로드하거나 모델을 내려받지 않는다.
+
+```powershell
+Remove-Item Env:BANK_URL -ErrorAction SilentlyContinue
+$env:BANK_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+New-Item -ItemType Directory -Force -Path .\test-results | Out-Null
+
+# 규칙 도구: 약4분마다 혼합 업무, 그 사이 조회, 은행 서버 재시작/오프라인 복원
+node docs/validation/2026-11-30-runner-check-bank-services-soak-2026-11-30.cjs . 135 test-results/services-135-new.json
+
+# 실제 모델: 기본값과 같은45초 설정, 로컬 모드가 대체되면 엄격한 기준에서 실패
+$env:BANK_AI_TIMEOUT = '45'
+node docs/validation/2026-11-30-runner-check-bank-ai-services-session-2026-11-30.cjs . 45 test-results/ai-default45-new.json
+
+# 비교가 필요할 때 별도90초 설정으로 실행. 위 실패를 지우거나 대신하지 않는다.
+$env:BANK_AI_TIMEOUT = '90'
+node docs/validation/2026-11-30-runner-check-bank-ai-services-session-timeout90-2026-11-30.cjs . 45 test-results/ai-timeout90-new.json
+```
+
+이 명령의 환경 변수는 실행한 PowerShell 프로세스에 적용된다. 비교 후에는 원래 값으로 돌리고 사용자 미리보기 서버를 시작할 때 사용할 값을 직접 확인한다. 현재 설정으로 이미 실행 중인 서버의 제한 시간이 이 명령으로 바뀌지는 않는다. 기본값으로 새 서버를 실행하려면 `Remove-Item Env:BANK_AI_TIMEOUT -ErrorAction SilentlyContinue`를 사용한다.
+
+각 검사는 소유한 새 임시 합성 DB와 캐시를 사용한다. 원본 사용자 DB를 지정하지 않는다. 실제 모델 검사는 상품 추천·비교·가입/원문 조회의 로컬 모드와 명시 연결 변경·예약 수정·카드 해지의 규칙 모드를 구분한다. 규칙 검사와 모델 검사의 요청 수/회차/시간을 합산하지 않는다. 실행기 SHA-256은 별도 전달 매니페스트로도 확인하며, 실행기 파일 이름이 바뀌어도 원래 바이트는 수정하지 않는다.
+
+이 검사는 운영 부하 한계나 독립 사람 정답 정확도 평가가 아니다. 종료 시 `passed`, `finishedAt`, 실제 경과 시간, 시작/종료 지문, 개별 회차와 재시작/복원을 확인한다. 실패/중단/진행 기록도 보존한다. 새 PC의 결과는 이 PC 성적을 복사하지 않고 직접 기록한다.
+
+## 이전 입력의 기록 · 2026-11-27
+
 **2026-11-27 GitHub 전달:** main·`handoff-2026-11-27-daily`, 앱 0.5.0. 실행 입력 228파일 `196a787cd8d3efeab5be2bff4176998811a89a3efd6e4c2ee9e7a3e61a00ea8e`에서 600개/실제 AI 포함 56묶음·실제 AI 45분·혼합 거래 135분 통과. [최신 GitHub 인수인계](GITHUB_HANDOFF_2026-11-27.md)를 기준으로 새 PC에서 직접 실행한다. 아래의 미게시 로컬/ZIP 기록은 전달 전의 과거 상태다. DB·캐시·모델·의존성·dist는 제외한다.
 
 <!-- current-2026-11-27-start -->

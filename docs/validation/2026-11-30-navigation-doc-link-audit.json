@@ -1,0 +1,194 @@
+{
+  "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
+  "documents": 45,
+  "links": 717,
+  "missing": [],
+  "passed": true,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "documentHashes": [
+    {
+      "path": "AI_Banking_Codex_Prompt.md",
+      "sha256": "eea04b12a3822518057dc7a9f17fb96657ed1072cc144a5b5d180a0497ba2b4a"
+    },
+    {
+      "path": "CONTINUE_PROMPT.md",
+      "sha256": "e61f096ecd7288179b144527ad619eaaa86f716fc0839ed1c7e7d4d22aff1473"
+    },
+    {
+      "path": "DEMO_GUIDE.md",
+      "sha256": "65897a5068a0597f5e23250a04a741dbbc816193f9780794c04f7d4b70f037cb"
+    },
+    {
+      "path": "docs/ACCOUNT_ALERTS.md",
+      "sha256": "477bdc9e068e97d59f36aea5165a55b351d848612734f7e5f2907189aca0f0bd"
+    },
+    {
+      "path": "docs/ACCOUNT_CONNECTIONS.md",
+      "sha256": "4747ed5f402cfba8c731ec1d13e631b7a9c2a7f744d3e28393c7aba8973ad525"
+    },
+    {
+      "path": "docs/ACTIVE_WORKSPACE_2026-11-30.md",
+      "sha256": "7f2aba7e9d111b2cd93f4522b1701ce6e077805a2b6ff27028cac521802c95e4"
+    },
+    {
+      "path": "docs/AUTOMATIC_ACCOUNTS.md",
+      "sha256": "6b3c7be22ca585dec3969a7f492ff34a8c63bfc89a9b08b3f55490dfbc5a26ce"
+    },
+    {
+      "path": "docs/BANKING_PORTFOLIO_HANDOFF.md",
+      "sha256": "2f1261f7902d32c9273854f39ea7d09dc7d598cf508d70d8b531e88c4eb455b3"
+    },
+    {
+      "path": "docs/BILL_CONNECTIONS.md",
+      "sha256": "fd034405b91e1c3e75c279497a51e121039e6c66084807649239bbe5035aa118"
+    },
+    {
+      "path": "docs/CARD_ACCOUNT_SERVICES.md",
+      "sha256": "e6cb88bfde1ee5e3c392dc3078b54310c6279780ca7378a7af448d4653850db8"
+    },
+    {
+      "path": "docs/CHAT_INPUT.md",
+      "sha256": "825ff540d4f558e6adc44d9af3325699f834c04a75997041e9b938e151928a20"
+    },
+    {
+      "path": "docs/CONTINUATION_2026-11-30.md",
+      "sha256": "0cc690e924328f39b7aed8a72630d751b48109db96b1eb287da70d3165dabba4"
+    },
+    {
+      "path": "docs/DEVELOPMENT_2026-11-30.md",
+      "sha256": "d1c08dc6a58fb88580c88bffb34a0cec64866e31879d0f6b4df5666b4c097230"
+    },
+    {
+      "path": "docs/EVERYDAY_BANKING.md",
+      "sha256": "0d6866a3a7a14e496effde0d13f2128968816da11d27e2f89989dfc218dccfc9"
+    },
+    {
+      "path": "docs/EXTRA_CARD_CLOSURE.md",
+      "sha256": "792ba78f6b239cfbe72a661fa58021e7a0384e02aab3273c0ca0a302dc806229"
+    },
+    {
+      "path": "docs/FINANCIAL_CALENDAR.md",
+      "sha256": "a4be6ec6ce9bd8621acf5b57a605c4851cf34b446a770bcfd0d3b5a69b25e63a"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-25.md",
+      "sha256": "fa40b0118a6ed7c78c7ed90fddb75b6f06d6f0b79d3fd0046dfdb7912c154ca6"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-26.md",
+      "sha256": "1606a97c6789261d34cf4746de4025144b30767fb6be9aa8108644d3627724b3"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-27.md",
+      "sha256": "bcd8f4f18bc3d5a075f8f4977cc1a7cefcb2e3e408abbf0a75d3c5127034983a"
+    },
+    {
+      "path": "docs/GITHUB_HANDOFF_2026-11-30.md",
+      "sha256": "b653340786d43f810ee6fd12368da0735481a4b01f658cfc9b929b40f1c66ea9"
+    },
+    {
+      "path": "docs/GOAL_AUTOMATIC.md",
+      "sha256": "69e9289097c57cd331229f9c6b229bbc46724eda4a91f93d27f842c322b5996c"
+    },
+    {
+      "path": "docs/INTENT_EVALUATION.md",
+      "sha256": "4caf1d8ce82bd0ce8afcdbe4b79c55228134996c01117a3cf694619bb008eb68"
+    },
+    {
+      "path": "docs/LOCAL_AI_TIMEOUT_2026-11-30.md",
+      "sha256": "628eaf8174b5305cd95a03677c944157018c02b1ffe5128a2541a9430cef3559"
+    },
+    {
+      "path": "docs/LOCAL_HANDOFF_2026-11-27.md",
+      "sha256": "9b652ea362c2946879daaa4ecde61c3eb453cdcdc22749f14e46cd7ea35d8c39"
+    },
+    {
+      "path": "docs/LOCAL_STT_NEXT.md",
+      "sha256": "a0bb4d75ef6e57eb8e89529e4ffd6c627356c01e4f4cb6bb0ec1530c05e6d305"
+    },
+    {
+      "path": "docs/NAVIGATION.md",
+      "sha256": "7e9fd48b184834e0e255b31b53332b383285118305eb39f5841b6a88935e5040"
+    },
+    {
+      "path": "docs/OTHER_PC_HANDOFF.md",
+      "sha256": "deee522cbc7b0ba4eb0bdef6512001bca6671fe2ff776dd1d57cf9a14d57e20f"
+    },
+    {
+      "path": "docs/OTHER_PC_NEW_FEATURE_CHECKLIST.md",
+      "sha256": "d311c52907269b7bed815562a35925b44f2982a1313a6faa9fccfc5aeef6f8ef"
+    },
+    {
+      "path": "docs/PRINTING.md",
+      "sha256": "903374f79e11caeb5721c828eb9220008f3e1d958c8ce621962ff5a072667864"
+    },
+    {
+      "path": "docs/PRODUCT_BANKING.md",
+      "sha256": "e098f8ab6ada938e85fd13ae42d27b904d501c667bc357423315ece4ff7886d6"
+    },
+    {
+      "path": "docs/PRODUCT_REVISIONS.md",
+      "sha256": "50bdb940a3f044c4d4b31783454844e62fe2c6abbf6a28e537a60d13da9ae3a7"
+    },
+    {
+      "path": "docs/REMITTANCE_EVIDENCE.md",
+      "sha256": "311fc6cebf6f9f8e3e15aca7f784dbf3940eec7b9a67566dd3f38ea1a29f10eb"
+    },
+    {
+      "path": "docs/RUNTIME_BACKUP.md",
+      "sha256": "3d81f3057986e04ddcdb6e14c7301d0a40e72063132ac656ea5ffb899fcb7c84"
+    },
+    {
+      "path": "docs/SAVINGS_ACCOUNT_LINK.md",
+      "sha256": "4c931d725760ba4c93a1429ef0bfa0af32177ae51f95762e9662d97f5220cbce"
+    },
+    {
+      "path": "docs/SCHEDULE_MANAGEMENT.md",
+      "sha256": "47ff47eda70bc10b0b12667acb60253e9a94f195bb3a24ee4d8174c9edaab521"
+    },
+    {
+      "path": "docs/SERVICES_HANDOFF_2026-11-30.md",
+      "sha256": "c8353f1f5a5f72030d60b207c247d5beeeaa0d477a5327d436e0efcc26c92319"
+    },
+    {
+      "path": "docs/STABILITY_CHECK.md",
+      "sha256": "ed8080cc708a4740f5cfb8c75a32ea64b6d9d7bedb19897012a09d50a807e7b9"
+    },
+    {
+      "path": "docs/VALIDATION_INDEX_2026-11-30.md",
+      "sha256": "bca9a35819307f7c88772d136a8f9bcf70e8d16614c9f312abdeb14694cf46e6"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "a34af7f43d21bf205873dc11c92a6511d39085260de4bcf35eede6c94bc2430c"
+    },
+    {
+      "path": "LOCAL_AI.md",
+      "sha256": "0a7eb2f5cef8b3277849fe701e5cf5eec22b2d51c6d9e66b5bf493abc1d453cb"
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "ba2fb226980d773070cc84a9489a2e9c0a2d1ae2c1eb22bce49bf52efce6c75c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c26674a0b78e4ec2d1201594d960166cf11e45ed2c432fac5669296242e93f2c"
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "a0632303eae4085f11f6741c21c721c0da075a19d53f21daca346b84335bfe68"
+    },
+    {
+      "path": "WORKLOG_2026-11-24.md",
+      "sha256": "80762ff928e51ffcf883a8a6df93b487b91e360725add5709ec10f05b5bc2154"
+    },
+    {
+      "path": "WORKLOG_2026-11-25.md",
+      "sha256": "025fe7be6698e267bd1cf578f2b6616024b8dd1aab61bd8160b950c521fc7b2c"
+    }
+  ]
+}

@@ -1,0 +1,848 @@
+{
+  "startedAt": "2026-11-30T00:32:05.084Z",
+  "scope": "Actual existing local Ollama; synthetic development scenarios; authoritative bank product facts and integer calculations; not independent model accuracy",
+  "responses": [
+    {
+      "text": "여행 경비를 모으려고 매달 20만 원씩 저축하고 싶어. 6개월짜리 상품 뭐가 있어?",
+      "response": {
+        "id": "5abc158f-35a5-4c00-b67f-b8e7639b8502",
+        "status": "done",
+        "text": "온결 여행 적금 · 6개월 · 기본 연 3.00% / 조건 충족 시 최고 연 3.30%\n온결 여행 적금 · 총 납입 1,200,000원 · 기본 이자 10,419원 · 우대 충족 시 이자 11,461원 · 모의 만기 2027-05-30\n기간 6개월. 매월 납입액 10,000원~500,000원.\n모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.\n첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.\n입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.\n모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+        "products": [
+          {
+            "id": "DEMO-MONTHLY-6-TRAVEL",
+            "kind": "installment",
+            "version": 1,
+            "name": "온결 여행 적금",
+            "months": 6,
+            "annualBps": 300,
+            "completionBonusBps": 30,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 500000,
+            "goal": "여행",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+            "maximumAnnualBps": 330,
+            "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 6개월. 매월 납입액 10,000원~500,000원.",
+              "기본 연 3.00%, 중도 해지 연 0.50%.",
+              "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+              "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "매월 정액"
+          }
+        ],
+        "productCalculations": [
+          {
+            "product": {
+              "id": "DEMO-MONTHLY-6-TRAVEL",
+              "kind": "installment",
+              "version": 1,
+              "name": "온결 여행 적금",
+              "months": 6,
+              "annualBps": 300,
+              "completionBonusBps": 30,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 500000,
+              "goal": "여행",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "반년 뒤 여행 자금을 차곡차곡 모으는 적금",
+              "maximumAnnualBps": 330,
+              "documentId": "DEMO-MONTHLY-6-TRAVEL-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 6개월. 매월 납입액 10,000원~500,000원.",
+                "기본 연 3.00%, 중도 해지 연 0.50%.",
+                "모든 회차에 납입한 경우 만기에만 연 0.30%p 우대. 한 회차라도 미납하거나 중도 해지하면 우대 미적용.",
+                "첫 회는 가입 시 출금하고 이후 가입일 기준 매월 자동 납입합니다. 잔액 부족 회차는 건너뛰며 자동 재납입하지 않습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "매월 정액"
+            },
+            "amount": 200000,
+            "openedDate": "2026-11-30",
+            "maturityDate": "2027-05-30",
+            "days": 181,
+            "totalPrincipal": 1200000,
+            "baseInterest": 10419,
+            "maximumInterest": 11461,
+            "maximumPayout": 1211461,
+            "bonusInterest": 1042,
+            "payments": [
+              {
+                "amount": 200000,
+                "date": "2026-11-30"
+              },
+              {
+                "amount": 200000,
+                "date": "2026-12-30"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-01-30"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-02-28"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-03-30"
+              },
+              {
+                "amount": 200000,
+                "date": "2027-04-30"
+              }
+            ],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "모든 회차 정시 납입·만기 유지 가정"
+          }
+        ],
+        "productContext": {
+          "productIds": [
+            "DEMO-MONTHLY-6-TRAVEL"
+          ],
+          "amount": 200000
+        },
+        "evidence": {
+          "ids": [
+            "DEMO-MONTHLY-6-TRAVEL-v1"
+          ],
+          "scope": "가상 상품 원본 조건 · 서버 정수 이자 계산 · 조회 시점",
+          "version": 1,
+          "at": "2026-11-30T00:32:18.353Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 11278.68,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-MONTHLY-6-TRAVEL"
+                ],
+                "kind": "all",
+                "amount": 200000,
+                "months": null,
+                "goal": "여행"
+              },
+              "documentIds": [
+                "DEMO-MONTHLY-6-TRAVEL-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "온결 차곡 예금과 온결 한해 예금에 100만 원을 넣으면 비교해줘",
+      "response": {
+        "id": "f7d5b595-f9ff-4905-a027-969db68b0481",
+        "status": "done",
+        "text": "온결 차곡 예금 · 6개월 · 기본 연 3.00% / 조건 충족 시 최고 연 3.00%\n온결 한해 예금 · 12개월 · 기본 연 3.40% / 조건 충족 시 최고 연 3.40%\n온결 차곡 예금 · 총 납입 1,000,000원 · 기본 이자 14,876원 · 우대 충족 시 이자 14,876원 · 모의 만기 2027-05-30\n온결 한해 예금 · 총 납입 1,000,000원 · 기본 이자 34,000원 · 우대 충족 시 이자 34,000원 · 모의 만기 2027-11-30\n최고 금리는 우대조건 충족 기준이며 실제 이자는 가입 금액·기간·납입 여부에 따라 다릅니다.\n모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+        "products": [
+          {
+            "id": "DEMO-FIXED-6",
+            "version": 1,
+            "name": "온결 차곡 예금",
+            "months": 6,
+            "annualBps": 300,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 10000000,
+            "kind": "deposit",
+            "goal": "목돈",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "반년 동안 쓸 계획이 없는 목돈을 한 번에 맡기는 예금",
+            "maximumAnnualBps": 300,
+            "documentId": "DEMO-FIXED-6-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 6개월. 일시 가입액 10,000원~10,000,000원.",
+              "기본 연 3.00%, 중도 해지 연 0.50%.",
+              "별도 우대조건이 없는 기본 금리 상품입니다.",
+              "가입 시 원금을 한 번 출금하며 중간에 추가 입금하거나 일부 인출할 수 없습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "일시 예치"
+          },
+          {
+            "id": "DEMO-FIXED-12",
+            "version": 1,
+            "name": "온결 한해 예금",
+            "months": 12,
+            "annualBps": 340,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 10000000,
+            "kind": "deposit",
+            "goal": "목돈",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "summary": "한 해의 자금 계획에 맞춰 목돈을 맡기는 예금",
+            "maximumAnnualBps": 340,
+            "documentId": "DEMO-FIXED-12-v1",
+            "terms": [
+              "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+              "기간 12개월. 일시 가입액 10,000원~10,000,000원.",
+              "기본 연 3.40%, 중도 해지 연 0.50%.",
+              "별도 우대조건이 없는 기본 금리 상품입니다.",
+              "가입 시 원금을 한 번 출금하며 중간에 추가 입금하거나 일부 인출할 수 없습니다.",
+              "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+              "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+              "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+            ],
+            "eligibility": "개인 시연 계정",
+            "paymentMethod": "일시 예치"
+          }
+        ],
+        "productCalculations": [
+          {
+            "product": {
+              "id": "DEMO-FIXED-6",
+              "version": 1,
+              "name": "온결 차곡 예금",
+              "months": 6,
+              "annualBps": 300,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 10000000,
+              "kind": "deposit",
+              "goal": "목돈",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "반년 동안 쓸 계획이 없는 목돈을 한 번에 맡기는 예금",
+              "maximumAnnualBps": 300,
+              "documentId": "DEMO-FIXED-6-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 6개월. 일시 가입액 10,000원~10,000,000원.",
+                "기본 연 3.00%, 중도 해지 연 0.50%.",
+                "별도 우대조건이 없는 기본 금리 상품입니다.",
+                "가입 시 원금을 한 번 출금하며 중간에 추가 입금하거나 일부 인출할 수 없습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "일시 예치"
+            },
+            "amount": 1000000,
+            "openedDate": "2026-11-30",
+            "maturityDate": "2027-05-30",
+            "days": 181,
+            "totalPrincipal": 1000000,
+            "baseInterest": 14876,
+            "maximumInterest": 14876,
+            "maximumPayout": 1014876,
+            "bonusInterest": 0,
+            "payments": [],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "만기까지 원금 유지 가정"
+          },
+          {
+            "product": {
+              "id": "DEMO-FIXED-12",
+              "version": 1,
+              "name": "온결 한해 예금",
+              "months": 12,
+              "annualBps": 340,
+              "earlyBps": 50,
+              "minimum": 10000,
+              "maximum": 10000000,
+              "kind": "deposit",
+              "goal": "목돈",
+              "availableForNew": true,
+              "effectiveDate": null,
+              "summary": "한 해의 자금 계획에 맞춰 목돈을 맡기는 예금",
+              "maximumAnnualBps": 340,
+              "documentId": "DEMO-FIXED-12-v1",
+              "terms": [
+                "가입 대상: 온결은행 개인 시연 계정. 운용 중인 예·적금은 합계 10개까지 가능합니다.",
+                "기간 12개월. 일시 가입액 10,000원~10,000,000원.",
+                "기본 연 3.40%, 중도 해지 연 0.50%.",
+                "별도 우대조건이 없는 기본 금리 상품입니다.",
+                "가입 시 원금을 한 번 출금하며 중간에 추가 입금하거나 일부 인출할 수 없습니다.",
+                "입출금계좌에서 출금합니다. 모의 만기일에 원금과 이자를 같은 계좌로 자동 지급합니다. 자동 재예치는 하지 않습니다.",
+                "실제 경과일/365 단리로 원 미만을 버립니다. 적금은 각 납입 건의 예치 기간별로 계산합니다.",
+                "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다."
+              ],
+              "eligibility": "개인 시연 계정",
+              "paymentMethod": "일시 예치"
+            },
+            "amount": 1000000,
+            "openedDate": "2026-11-30",
+            "maturityDate": "2027-11-30",
+            "days": 365,
+            "totalPrincipal": 1000000,
+            "baseInterest": 34000,
+            "maximumInterest": 34000,
+            "maximumPayout": 1034000,
+            "bonusInterest": 0,
+            "payments": [],
+            "eligibility": {
+              "canOpen": true,
+              "reasons": [],
+              "availableBalance": 3850000,
+              "activeContracts": 0,
+              "sourceAccount": {
+                "id": "DEMO-CHECKING",
+                "name": "온결 입출금",
+                "balance": 3850000,
+                "revision": 1,
+                "status": "사용 중",
+                "number": "OG-DEMO-E83F10DCD2",
+                "isLinked": true,
+                "isDefault": true,
+                "openedAt": null
+              }
+            },
+            "convention": "모든 상품·금리는 온결은행의 가상 시연 설정입니다. 실제 금융상품이 아니며 세금·수수료는 계산하지 않습니다.",
+            "assumption": "만기까지 원금 유지 가정"
+          }
+        ],
+        "productContext": {
+          "productIds": [
+            "DEMO-FIXED-6",
+            "DEMO-FIXED-12"
+          ],
+          "amount": 1000000
+        },
+        "evidence": {
+          "ids": [
+            "DEMO-FIXED-6-v1",
+            "DEMO-FIXED-12-v1"
+          ],
+          "scope": "가상 상품 원본 조건 · 서버 정수 이자 계산 · 조회 시점",
+          "version": 1,
+          "at": "2026-11-30T00:32:31.530Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 13120.8,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-FIXED-6",
+                  "DEMO-FIXED-12"
+                ],
+                "kind": "all",
+                "amount": 1000000,
+                "months": null,
+                "goal": "목돈"
+              },
+              "documentIds": [
+                "DEMO-FIXED-6-v1",
+                "DEMO-FIXED-12-v1"
+              ]
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "두 번째 상품 100만 원 가입해줘",
+      "response": {
+        "id": "9da7ca02-d5d4-4bc2-88d8-9f7ee8a60153",
+        "status": "awaiting",
+        "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+              "elapsedMs": 13570.04,
+              "extracted": {
+                "action": "browse",
+                "productIds": [
+                  "DEMO-FIXED-6"
+                ],
+                "kind": "all",
+                "amount": 1000000,
+                "months": null,
+                "goal": "목돈"
+              },
+              "documentIds": []
+            },
+            {
+              "node": "서버 도구 미리보기 · 승인 대기",
+              "elapsedMs": 15.14,
+              "tool": "savings-open-preview",
+              "confirmation": "명시적 확인 필요"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        },
+        "proposal": {
+          "id": "7995e7b4-0f15-4ed2-81bd-4fe90ab9d819",
+          "amount": 1000000,
+          "contract": {
+            "id": "DEMO-FIXED-12",
+            "version": 1,
+            "name": "온결 한해 예금",
+            "months": 12,
+            "annualBps": 340,
+            "earlyBps": 50,
+            "minimum": 10000,
+            "maximum": 10000000
+          },
+          "openedDate": "2026-11-30",
+          "maturityDate": "2027-11-30",
+          "maturityDay": 365,
+          "estimatedInterest": 34000,
+          "days": 365,
+          "balance": 3850000,
+          "version": 1,
+          "sourceAccountId": "DEMO-CHECKING",
+          "sourceAccount": {
+            "id": "DEMO-CHECKING",
+            "name": "온결 입출금",
+            "balance": 3850000,
+            "revision": 1,
+            "status": "사용 중",
+            "number": "OG-DEMO-E83F10DCD2",
+            "isLinked": true,
+            "isDefault": true,
+            "openedAt": null
+          },
+          "clockDay": 0,
+          "convention": "가상 상품·시연 금리. 단리, 실제 경과일/365, 원 미만 버림. 세금·수수료 없이 계산합니다. 모의 만기일에 입출금계좌로 자동 지급합니다."
+        },
+        "operation": "savings-open-confirm",
+        "productContext": {
+          "productIds": [
+            "DEMO-FIXED-12"
+          ],
+          "amount": 1000000,
+          "approvalPending": true
+        }
+      }
+    },
+    {
+      "text": "교통 카드 추천하고 2만 원 결제 혜택 알려줘",
+      "response": {
+        "id": "937468b3-19a9-454b-87b5-05726eba8c6f",
+        "status": "done",
+        "text": "온결 무브 체크 · 교통 결제 5% 즉시 할인, 월 최대 5천 원 · 연회비 0원\n온결 무브 체크 · 신규 조건 v1\n온결 무브 체크 · 결제 20,000원 · 할인 1,000원 · 실제 출금 19,000원\n현재 이용 상품 온결 기본 체크 · 2026-11월 취소 제외 할인 합계 0원 · 현재 상품 남은 할인 한도 0원\n교통 결제 5% 즉시 할인, 월 최대 5천 원. 건별 최소 1,000원 이상에만 적용합니다.\n원 미만 버림. 모의 달 기준 고객·상품별 할인 한도를 사용하며 같은 상품으로 돌아와도 사용 한도는 초기화하지 않습니다.\n가맹점 분류는 시연 입력값입니다. 과거 거래의 분류를 나중에 고쳐도 당시 할인은 다시 계산하지 않습니다.\n다른 상품으로 변경해도 과거 거래의 상품·할인·실제 출금액을 보존합니다. 취소하면 원래 거래 달의 할인 사용분을 되돌립니다.\n가상 체크카드 상품입니다. 신용·실물 카드 발급이나 외부 결제는 하지 않습니다. 할인은 승인 시 즉시 반영하며 취소 시 실제 출금액만 돌려줍니다.",
+        "cardProducts": [
+          {
+            "id": "CHECK-MOVE",
+            "version": 1,
+            "name": "온결 무브 체크",
+            "annualFee": 0,
+            "rateBps": 500,
+            "monthlyCap": 5000,
+            "minimumPayment": 1000,
+            "categories": [
+              "transport"
+            ],
+            "summary": "교통 결제 5% 즉시 할인, 월 최대 5천 원",
+            "availableForNew": true,
+            "effectiveDate": null,
+            "documentId": "CHECK-MOVE-v1",
+            "terms": [
+              "개인 시연 계정에서 이용할 수 있는 가상 체크카드입니다. 연회비 0원, 전월 실적 조건 없음.",
+              "교통 결제 5% 즉시 할인, 월 최대 5천 원. 건별 최소 1,000원 이상에만 적용합니다.",
+              "원 미만 버림. 모의 달 기준 고객·상품별 할인 한도를 사용하며 같은 상품으로 돌아와도 사용 한도는 초기화하지 않습니다.",
+              "가맹점 분류는 시연 입력값입니다. 과거 거래의 분류를 나중에 고쳐도 당시 할인은 다시 계산하지 않습니다.",
+              "다른 상품으로 변경해도 과거 거래의 상품·할인·실제 출금액을 보존합니다. 취소하면 원래 거래 달의 할인 사용분을 되돌립니다.",
+              "가상 체크카드 상품입니다. 신용·실물 카드 발급이나 외부 결제는 하지 않습니다. 할인은 승인 시 즉시 반영하며 취소 시 실제 출금액만 돌려줍니다."
+            ]
+          }
+        ],
+        "cardBenefitQuotes": [
+          {
+            "grossAmount": 20000,
+            "discountAmount": 1000,
+            "netAmount": 19000,
+            "benefitContract": {
+              "id": "CHECK-MOVE",
+              "version": 1,
+              "name": "온결 무브 체크",
+              "annualFee": 0,
+              "rateBps": 500,
+              "monthlyCap": 5000,
+              "minimumPayment": 1000,
+              "categories": [
+                "transport"
+              ],
+              "summary": "교통 결제 5% 즉시 할인, 월 최대 5천 원"
+            },
+            "benefitMonth": "2026-11",
+            "benefitRemainingAfter": 4000,
+            "benefitReason": "대상 업종·최소 결제금액·월 한도 적용"
+          }
+        ],
+        "cardProductContext": {
+          "productIds": [
+            "CHECK-MOVE"
+          ]
+        },
+        "evidence": {
+          "ids": [
+            "CHECK-MOVE-v1"
+          ],
+          "scope": "가상 카드 상품 원본·고객별 모의 월 할인 사용·서버 정수 계산",
+          "version": 2,
+          "at": "2026-11-30T00:32:57.648Z",
+          "model": "qwen3:4b · 근거 검색"
+        },
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 카드 상품·할인 원본 조건 조회",
+              "elapsedMs": 12386.64,
+              "extracted": {
+                "action": "change",
+                "productIds": [],
+                "amount": null,
+                "category": "shopping"
+              }
+            },
+            {
+              "node": "결과·근거 검증 및 응답",
+              "elapsedMs": 0,
+              "status": "done"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        }
+      }
+    },
+    {
+      "text": "그 카드로 바꿔줘",
+      "response": {
+        "id": "4e99648c-d2e2-4751-92e3-4f77a7872868",
+        "status": "awaiting",
+        "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "가상 카드 상품·할인 원본 조건 조회",
+              "elapsedMs": 13378.57,
+              "extracted": {
+                "action": "change",
+                "productIds": [
+                  "CHECK-MOVE"
+                ],
+                "amount": null,
+                "category": null
+              }
+            },
+            {
+              "node": "서버 도구 미리보기 · 승인 대기",
+              "elapsedMs": 18.43,
+              "tool": "card-product-preview",
+              "confirmation": "명시적 확인 필요"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        },
+        "proposal": {
+          "id": "9ab82de1-0f3f-472a-805d-54bdf826ec60",
+          "owner": "customer-1",
+          "cardRevision": 1,
+          "accountVersion": 2,
+          "previousProduct": {
+            "id": "CHECK-BASIC",
+            "version": 1,
+            "name": "온결 기본 체크",
+            "annualFee": 0,
+            "rateBps": 0,
+            "monthlyCap": 0,
+            "minimumPayment": 1,
+            "categories": [],
+            "summary": "별도 할인 조건 없이 가상 결제와 카드 관리에 집중하는 기본 체크카드"
+          },
+          "productContract": {
+            "id": "CHECK-MOVE",
+            "version": 1,
+            "name": "온결 무브 체크",
+            "annualFee": 0,
+            "rateBps": 500,
+            "monthlyCap": 5000,
+            "minimumPayment": 1000,
+            "categories": [
+              "transport"
+            ],
+            "summary": "교통 결제 5% 즉시 할인, 월 최대 5천 원"
+          },
+          "notice": "가상 체크카드 상품입니다. 신용·실물 카드 발급이나 외부 결제는 하지 않습니다. 할인은 승인 시 즉시 반영하며 취소 시 실제 출금액만 돌려줍니다."
+        },
+        "operation": "card-product-confirm",
+        "cardProductContext": {
+          "productIds": [
+            "CHECK-MOVE"
+          ]
+        }
+      }
+    },
+    {
+      "text": "명시적 즉시 이체 한도 변경",
+      "response": {
+        "id": "8ac2a0f3-4088-486f-a2e1-dc3c9f4c1098",
+        "status": "awaiting",
+        "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+        "ai": {
+          "mode": "rules",
+          "model": "규칙 기반",
+          "modelDigest": null,
+          "warning": null,
+          "trace": [
+            {
+              "node": "계좌 상세·가상 즉시 이체 한도 조회",
+              "elapsedMs": 1.47
+            },
+            {
+              "node": "서버 도구 미리보기 · 승인 대기",
+              "elapsedMs": 13.02,
+              "tool": "transfer-limit-preview",
+              "confirmation": "명시적 확인 필요"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        },
+        "proposal": {
+          "id": "b8c4f7c2-fe83-49ea-bec1-5a22762b0093",
+          "perTransfer": 200000,
+          "daily": 500000,
+          "previous": {
+            "perTransfer": 100000000,
+            "daily": 100000000,
+            "revision": 0
+          },
+          "settingsRevision": 0,
+          "accountVersion": 5,
+          "usedToday": 0,
+          "clockDate": "2026-11-30",
+          "scope": "가상 즉시 이체만 적용"
+        },
+        "operation": "transfer-limit-confirm"
+      }
+    },
+    {
+      "text": "홍길동에게 5만 원 이체 메모 \"회비\"",
+      "response": {
+        "id": "75e74e0c-d2ef-4b14-bf0a-3dc8d3e0aa9d",
+        "status": "awaiting",
+        "text": "가상 업무 내용을 확인해 주세요. 확정 버튼을 누르기 전에는 원장을 변경하지 않습니다.",
+        "ai": {
+          "mode": "local",
+          "model": "qwen3:4b",
+          "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "warning": null,
+          "trace": [
+            {
+              "node": "의도·필드 추출 및 원문 대조",
+              "elapsedMs": 12698.84,
+              "mode": "local",
+              "corrected": false,
+              "extracted": {
+                "intent": "transfer",
+                "recipient": "***",
+                "amount": 50000,
+                "locked": null,
+                "ids": []
+              }
+            },
+            {
+              "node": "서버 도구 미리보기 · 승인 대기",
+              "elapsedMs": 17.69,
+              "tool": "transfer-preview",
+              "confirmation": "명시적 확인 필요"
+            }
+          ],
+          "retrieval": null,
+          "localOnly": true
+        },
+        "proposal": {
+          "id": "cfb89e5b-9cf0-4ca0-867f-4ab328c8f005",
+          "recipient": "홍길동",
+          "amount": 50000,
+          "memo": "회비",
+          "sourceAccountId": "DEMO-CHECKING",
+          "sourceAccount": {
+            "id": "DEMO-CHECKING",
+            "name": "온결 입출금",
+            "balance": 2850000,
+            "revision": 6,
+            "status": "사용 중",
+            "number": "OG-DEMO-E83F10DCD2",
+            "isLinked": true,
+            "isDefault": true,
+            "openedAt": null
+          },
+          "transferLimitSnapshot": {
+            "perTransfer": 200000,
+            "daily": 500000,
+            "revision": 1,
+            "remainingBefore": 500000
+          },
+          "balance": 2850000,
+          "version": 6
+        },
+        "operation": "transfer-confirm"
+      }
+    }
+  ],
+  "passed": true,
+  "model": {
+    "name": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+  },
+  "confirmed": {
+    "id": "9da7ca02-d5d4-4bc2-88d8-9f7ee8a60153",
+    "status": "done",
+    "text": "온결 한해 예금 가상 가입 완료 · 첫 출금 1,000,000원 · 모의 만기 2027-11-30",
+    "depositId": "0c14d0d7-5b22-42c5-99ce-8e6924be0adb",
+    "productContext": {
+      "productIds": [
+        "DEMO-FIXED-12"
+      ]
+    },
+    "ai": {
+      "mode": "local",
+      "model": "qwen3:4b",
+      "modelDigest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "warning": null,
+      "trace": [
+        {
+          "node": "가상 상품 원본 조회·정수 계산·가입 조건 확인",
+          "elapsedMs": 13570.04,
+          "extracted": {
+            "action": "browse",
+            "productIds": [
+              "DEMO-FIXED-6"
+            ],
+            "kind": "all",
+            "amount": 1000000,
+            "months": null,
+            "goal": "목돈"
+          },
+          "documentIds": []
+        },
+        {
+          "node": "서버 도구 미리보기 · 승인 대기",
+          "elapsedMs": 15.14,
+          "tool": "savings-open-preview",
+          "confirmation": "명시적 확인 필요"
+        },
+        {
+          "node": "사용자 승인",
+          "elapsedMs": 0,
+          "confirmed": true
+        },
+        {
+          "node": "권한·최신 상태 재검사 후 도구 확정",
+          "elapsedMs": 12.43,
+          "tool": "savings-open-confirm",
+          "idempotency": "미리보기 ID · 영속 저장"
+        },
+        {
+          "node": "결과·근거 검증 및 응답",
+          "elapsedMs": 0.01,
+          "status": "done"
+        }
+      ],
+      "retrieval": null,
+      "localOnly": true
+    }
+  },
+  "cardDiscountRefundVerified": true,
+  "instantLimitApprovalVerified": true,
+  "transferMemoVerified": true,
+  "finishedAt": "2026-11-30T00:33:24.367Z"
+}

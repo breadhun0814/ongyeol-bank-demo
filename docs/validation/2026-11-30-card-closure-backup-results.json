@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T00:23:16.220Z",
+  "scope": "this Windows PC; temporary synthetic database; actual server stop/offline CLI backup/restore and another server restart; rules LangGraph approvals, not model inference or user data",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "checks": {
+    "pendingWorkflowRestored": true,
+    "closedOnce": true,
+    "closeDoesNotRefund": true,
+    "closedPaymentsRejected": true,
+    "closureConnectionReleased": true,
+    "oldRefundConnectionPreserved": true,
+    "staffRefundRestoresOriginalAccountOnce": true,
+    "secondRestartKeepsClosureAndRefund": true,
+    "originalSyntheticSourceUnchanged": true
+  },
+  "backupSHA256": "537d5bb4f1cbf08f3cccfb9fdccece7050a9b849d90a727356bb89580a7dc585",
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "finishedAt": "2026-11-30T00:23:25.234Z"
+}

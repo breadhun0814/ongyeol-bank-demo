@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "pythonTests": 703,
+  "groups": 63,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 248,
+    "value": "f0965314659f2072b0b0950d7472992bf9055377c2ed3c8cfd54e05877330933"
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 248,
+    "value": "f0965314659f2072b0b0950d7472992bf9055377c2ed3c8cfd54e05877330933"
+  },
+  "startedAt": "2026-11-30T01:04:50.314Z",
+  "finishedAt": "2026-11-30T01:16:49.215Z",
+  "scope": "This PC synthetic development QA; reused Python/Chrome/Ollama/cache; explicit schedule intent uses rules. Not independent human labels, real banking or another physical PC.",
+  "priorPCResultsReused": false,
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "localUncommitted": true,
+  "report": "2026-11-30-schedule-management-all-results.json"
+}

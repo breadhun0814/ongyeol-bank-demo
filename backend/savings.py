@@ -5,6 +5,7 @@ import re
 from .domain import require, stamp, uid, won
 from .models import SavingsEntry, TermDeposit
 from .recurring import base_date, clock_date, occurrence_date
+from .savings_link import account_id as linked_account_id
 
 
 PRODUCTS = [
@@ -115,6 +116,7 @@ def owned(bank, identifier):
 
 
 def certificate(bank, identifier):
+    from .checking import view as account_view
     require(identifier, "증명서를 발급할 가상 예금 계좌를 선택해 주세요.")
     row = bank.s.get(TermDeposit, identifier)
     require(row and row.owner == bank.owner, "이 고객의 가상 예금 계좌를 찾을 수 없습니다.", 404)
@@ -125,6 +127,8 @@ def certificate(bank, identifier):
             "maturityDate": body["maturityDate"], "contract": body["contract"],
             "estimatedInterest": body["estimatedInterest"], "payout": body.get("payout"),
             'sourceAccountId':body.get('sourceAccountId','DEMO-CHECKING'),'sourceAccount':body.get('sourceAccount'),
+            'linkedAccountId':linked_account_id(body),'linkedAccount':account_view(bank,linked_account_id(body),allow_closed=True),
+            'linkChanges':body.get('linkChanges',[]),
             **({"estimatedBaseInterest": body["estimatedBaseInterest"]} if "estimatedBaseInterest" in body else {})}
 
 
@@ -190,7 +194,7 @@ def route(bank, path, data):
             'sourceAccountId':source,'sourceAccount':account_view(bank,source),
             "clockDay": bank.day(), "convention": INSTALLMENT_CONVENTION if installment else CONVENTION})
     row = owned(bank, data["id"])
-    source=row.body.get('sourceAccountId') or PRIMARY
+    source=linked_account_id(row.body)
     account=checking_owned(bank,source)
     return bank.preview(path, {"depositId": row.id, "depositRevision": row.revision, "name": row.body["contract"]["name"],
         **quote(row, today), "version": bank.account().version, "balance": account.balance, 'sourceAccountId':source,'sourceAccount':account_view(bank,source), "clockDay": bank.day(), "convention": row.body["convention"]})
@@ -198,7 +202,7 @@ def route(bank, path, data):
 
 def pay_installment(bank, row, due):
     from .checking import owned as checking_owned, touch, PRIMARY
-    source=row.body.get('sourceAccountId') or PRIMARY
+    source=linked_account_id(row.body)
     account = checking_owned(bank,source,owner=row.owner)
     amount = row.body["monthlyAmount"]
     entry_id = uid()
@@ -223,7 +227,7 @@ def payout(bank, row, at, automatic=False):
     require(row.body["status"] == "운용 중", "이미 지급을 완료한 예금입니다.", 409)
     result = quote(row, at)
     from .checking import owned as checking_owned, touch, PRIMARY,view as account_view
-    source=row.body.get('sourceAccountId') or PRIMARY
+    source=linked_account_id(row.body)
     account = checking_owned(bank,source,owner=row.owner)
     account.balance += result["payout"]
     touch(bank,account,owner=row.owner)
@@ -247,7 +251,7 @@ def confirm(bank, path, data):
             "모의 날짜 또는 입출금 잔액이 바뀌었습니다. 미리보기를 다시 생성해 주세요.", 409)
     if path == "savings-close-confirm":
         row = owned(bank, data["depositId"])
-        require((row.body.get('sourceAccountId') or PRIMARY)==source,'계약의 연결 계좌가 바뀌었습니다. 다시 확인해 주세요.',409)
+        require(linked_account_id(row.body)==source,'계약의 연결 계좌가 바뀌었습니다. 다시 확인해 주세요.',409)
         require(row.revision == data["depositRevision"], "예금 상태가 바뀌었습니다. 다시 확인해 주세요.", 409)
         return payout(bank, row, clock_date(bank))
     current = deposit_product(data["contract"]["id"],bank)

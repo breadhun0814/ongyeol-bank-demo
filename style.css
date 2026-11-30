@@ -235,3 +235,16 @@ form[data-form="alert"] select{width:100%;min-width:0}.bill-source-index h3{over
 @media(max-width:600px){.finance-calendar{border-spacing:2px}.finance-calendar .calendar-day{min-height:72px;padding:5px 0}.calendar-date{font-size:.85rem}.calendar-day small,.calendar-count{font-size:.65rem}.calendar-warning{right:1px;top:1px;width:12px;height:12px;line-height:12px;font-size:.6rem}.calendar-months{gap:5px}.calendar-months button{padding:8px;font-size:.75rem}}
 
 .forecast-entry:focus,.everyday-history[data-auto-sequence]:focus{outline:3px solid #7dcdbf;outline-offset:3px}
+
+.menu-search{display:flex;align-items:flex-end;gap:12px}.menu-search label{flex:1;min-width:0}.menu-search input{width:100%}
+.menu-search button{flex:none;margin-bottom:0}.menu-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.menu-shortcuts button{background:#f1f8f6;border-color:#cce4df;color:#125c53;white-space:normal;text-align:left}
+.service-menu-group{margin-top:24px}.service-menu-group h3{font-size:1rem;color:#315b65;margin:0 0 12px}
+.service-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.service-menu-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;border:1px solid #dce7eb;border-radius:12px;padding:8px;background:#fff;min-width:0}
+.service-menu-card .service-menu-open{display:flex;flex-direction:column;gap:6px;padding:10px 8px;text-align:left;border:0;background:none;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.service-menu-open strong{font-size:.95rem;color:#163f4b}.service-menu-open span{font-size:.75rem;color:#617b86;font-weight:400}
+.service-menu-card .menu-favorite{font-size:1.4rem;line-height:1;padding:10px 8px;min-width:42px;min-height:44px;border:1px solid transparent;color:#708793;background:none}
+.service-menu-card .menu-favorite.is-saved{color:#95680d;background:#fff8e8;border-color:#f0dfb0}
+.menu-empty{padding:30px 12px;text-align:center;background:#f5f8fa;border-radius:12px}.menu-empty p{color:#617b86}
+@media(max-width:650px){.service-menu-grid{grid-template-columns:minmax(0,1fr)}.menu-search{align-items:stretch;flex-wrap:wrap}.menu-search label{flex-basis:100%}.menu-search button{align-self:flex-start}.menu-shortcuts button{max-width:100%}}

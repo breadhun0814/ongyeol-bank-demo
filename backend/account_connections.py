@@ -1,5 +1,6 @@
 """Read-only explanation of the same dependencies enforced before account closure."""
 from .checking import PRIMARY, default_id, owned
+from .savings_link import account_id as savings_account_id
 from .models import BillInvoice, CardPayment, GoalAutoPlan, RecurringPlan, Schedule, TermDeposit
 from .preferences import view as preferences
 
@@ -28,16 +29,16 @@ def review(bank, identifier):
         add("funding", "새 업무의 출금 연결", "출금 계좌 연결을 다른 계좌로 바꾼 뒤 해지해 주세요.", "page:출금 계좌 연결", bindings)
     from .extra_cards import listing as extra_cards
     cards = [{"id": card["id"], "name": card["name"], "status": "잠금" if card["locked"] else "이용 가능"}
-             for card in extra_cards(bank) if card["accountId"] == identifier]
+             for card in extra_cards(bank) if card.get("status", "사용 중") == "사용 중" and card["accountId"] == identifier]
     if cards:
-        add("extra-cards", "연결한 추가 체크카드", "추가 체크카드의 출금 계좌를 먼저 변경해 주세요.", "page:카드", cards)
+        add("extra-cards", "연결한 추가 체크카드", "추가 체크카드를 해지하거나 출금 계좌를 먼저 변경해 주세요.", "page:카드", cards)
     from .bill_connections import registry
     billers = [{"id": c["id"], "name": c["alias"], "status": c["status"]} for c in registry(bank)["items"] if c["status"] == "연결 중" and c["accountId"] == identifier]
     if billers:
         add("billers", "연결한 납부 기관", "납부 기관의 연결 계좌를 변경하거나 기관 연결을 해지한 뒤 계좌를 해지해 주세요.", "page:납부 기관 연결", billers)
-    savings = [item(r, r.body["contract"]["name"], amount=r.principal, date=r.body["maturityDate"]) for r in bank.rows(TermDeposit) if r.body["status"] == "운용 중" and r.body.get("sourceAccountId", PRIMARY) == identifier]
+    savings = [item(r, r.body["contract"]["name"], amount=r.principal, date=r.body["maturityDate"]) for r in bank.rows(TermDeposit) if r.body["status"] == "운용 중" and savings_account_id(r.body) == identifier]
     if savings:
-        add("savings", "납입·만기금이 연결된 예적금", "이 계좌에 연결된 예적금의 해지/만기 지급을 마친 뒤 계좌를 해지해 주세요.", "page:계좌", savings)
+        add("savings", "납입·만기금이 연결된 예적금", "예적금 계약 상세에서 납입·지급 계좌를 변경하거나 해지/만기 지급을 마친 뒤 계좌를 해지해 주세요.", "page:계좌", savings)
     refunds = [item(r, r.body["merchant"], amount=r.body.get("netAmount", r.amount)) for r in bank.rows(CardPayment) if r.body["status"] == "승인 완료" and r.body.get("sourceAccountId", PRIMARY) == identifier]
     if refunds:
         add("card-refunds", "취소 환급 계좌로 보존한 카드 기록", "이 계좌로 출금한 카드 결제의 취소 가능 기록이 남아 있어 해지할 수 없습니다.", "page:카드", refunds)

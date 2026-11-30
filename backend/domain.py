@@ -27,8 +27,10 @@ CONFIRMS.update({"rule-disable-confirm": "rule-disable-preview", "settlement-cor
 CARD_ACTIONS = ("limit", "lost", "replacement", "payment", "cancel", "product")
 CONFIRMS.update({f"card-{action}-confirm": f"card-{action}-preview" for action in (*CARD_ACTIONS, "reissue")})
 CONFIRMS["card-issue-confirm"] = "card-issue-preview"
+CONFIRMS["savings-link-confirm"] = "savings-link-preview"
+CONFIRMS["schedule-update-confirm"] = "schedule-update-preview"
 RETAIL_OPERATIONS = ("internal-transfer", "card-controls", "card-dispute")
-NEXT_OPERATIONS = ("extra-card-open", "extra-card-update", "extra-card-pay", "internal-schedule", "dispute-refund", "internal-recipient-trust", "internal-protection")
+NEXT_OPERATIONS = ("extra-card-open", "extra-card-update", "extra-card-pay", "extra-card-close", "internal-schedule", "dispute-refund", "internal-recipient-trust", "internal-protection")
 CONFIRMS.update({name+"-confirm": name+"-preview" for name in RETAIL_OPERATIONS})
 CONFIRMS.update({name+"-confirm": name+"-preview" for name in NEXT_OPERATIONS})
 CONFIRMS['transfer-limit-confirm']='transfer-limit-preview'
@@ -66,6 +68,9 @@ ALLOWED["personal"].update(name+"-"+step for name in NEXT_OPERATIONS if name != 
 for role in ("staff", "admin"):
     ALLOWED[role].update({"dispute-refund-preview", "dispute-refund-confirm"})
 ALLOWED["personal"].update({"savings-account-detail", "savings-nickname-update"})
+ALLOWED["personal"].update({"savings-link-preview", "savings-link-confirm"})
+ALLOWED["personal"].update({"schedule-detail", "schedule-update-preview", "schedule-update-confirm"})
+ALLOWED["personal"].update({"navigation-settings", "navigation-favorites", "navigation-visit", "navigation-recent-clear"})
 ALLOWED["personal"].update({"product-catalog", "product-detail", "product-compare", "product-calculate", "product-favorite"})
 ALLOWED["personal"].update({"remittance-draft-create", "remittance-draft-get", "remittance-draft-preview", "remittance-draft-confirm"})
 ALLOWED["personal"].add("attachment-replace")
@@ -81,6 +86,8 @@ READ_ONLY.update({"product-catalog", "product-detail", "product-compare", "produ
 READ_ONLY.add("savings-account-detail")
 READ_ONLY.update({"card-products", "card-benefit-quote"})
 READ_ONLY.add('account-overview')
+READ_ONLY.add('schedule-detail')
+READ_ONLY.add('navigation-settings')
 from .schemas import EVERYDAY_INPUTS, EVERYDAY_CONFIRMS, EVERYDAY_READ_ONLY
 CONFIRMS.update(EVERYDAY_CONFIRMS)
 ALLOWED["personal"].update(EVERYDAY_INPUTS)
@@ -237,6 +244,7 @@ class Banking:
             from .foreign_exchange import state as foreign_state
             from .savings import state as savings_state
             from .funding_accounts import defaults as payment_accounts
+            from .navigation import view as navigation_view
             checking_data, goal_data, savings_data = checking_list(self), goal_list(self), savings_state(self)
             notification_items = notifications(self)
             return {"balance": a.balance, "locked": a.locked, "transfers": self.transfers(), 'accountOverview':account_overview(self),
@@ -244,7 +252,7 @@ class Banking:
                     "schedules": [transfer_body(t) for t in self.rows(Schedule)], "day": self.day(),
                     "clockDate": clock_date(self).isoformat(), "recurringPlans": [plan_view(p) for p in sorted(self.rows(RecurringPlan), key=lambda p: (p.body["status"] != "진행 중", p.body["createdAt"]), reverse=False)],
                     "card": card_state(self), "savings": savings_data, "foreignExchange": foreign_state(self),'paymentAccounts':payment_accounts(self),
-                    "checking": checking_data, "goals":goal_data, "internalProtectionEnabled": protection(self)["enabled"],
+                    "checking": checking_data, "goals":goal_data, "internalProtectionEnabled": protection(self)["enabled"], "navigation": navigation_view(self),
                     "portfolio":{"checkingTotal":checking_data['totalBalance'],"goalHeld":goal_data['heldTotal'],"termPrincipal":savings_data['activePrincipal'],
                                  "totalAssets":checking_data['totalBalance']+goal_data['heldTotal']+savings_data['activePrincipal']},
                     "payees": payees(self), "ledger": ledger_search(self, {}), "accountVersion": a.version,
@@ -346,6 +354,12 @@ class Banking:
         return result
 
     def confirm(self, path, data):
+        if path == "schedule-update-confirm":
+            from .schedule_management import confirm
+            return confirm(self, data)
+        if path == "savings-link-confirm":
+            from .savings_link import confirm
+            return confirm(self, data)
         if path.removesuffix("-confirm") in NEXT_OPERATIONS:
             from .next_banking import confirm
             return confirm(self, path, data)
@@ -423,7 +437,8 @@ class Banking:
         if path == "cancel-confirm":
             row = self.s.get(Schedule, data["scheduleId"])
             require(row and row.owner == self.owner and row.body["status"] == "예약 중", "예약이 이미 처리되었습니다.", 409)
-            row.body = {**row.body, "status": "취소 완료"}
+            require(row.body.get("revision", 1) == data.get("scheduleRevision", 1), "예약 조건이 바뀌었습니다. 최신 예약을 확인한 뒤 취소해 주세요.", 409)
+            row.body = {**row.body, "status": "취소 완료", "revision": row.body.get("revision", 1)+1}
             return transfer_body(row)
         if path == "card-confirm":
             from .cards import profile, info, audit
@@ -447,6 +462,15 @@ class Banking:
         raise DomainError("업무를 찾을 수 없습니다.", 404)
 
     def route(self, path, data):
+        if path.startswith("navigation-"):
+            from .navigation import route
+            return route(self, path, data)
+        if path in {"schedule-detail", "schedule-update-preview"}:
+            from .schedule_management import details, owned, preview
+            return details(self, owned(self, data["id"])) if path == "schedule-detail" else preview(self, data)
+        if path == "savings-link-preview":
+            from .savings_link import preview
+            return preview(self, data)
         if path.removesuffix("-preview") in NEXT_OPERATIONS:
             from .next_banking import preview
             return preview(self, path, data)
@@ -571,7 +595,9 @@ class Banking:
         if path == "cancel-preview":
             row = self.s.get(Schedule, data["scheduleId"])
             require(row and row.owner == self.owner and row.body["status"] == "예약 중", "취소할 예약을 찾을 수 없습니다.", 409)
-            return self.preview(path, {"scheduleId": row.id, "recipient": row.body["recipient"], "amount": row.amount})
+            return self.preview(path, {"scheduleId": row.id, "recipient": row.body["recipient"], "amount": row.amount,
+                                      "scheduleRevision": row.body.get("revision", 1), "day": row.body["day"],
+                                      "sourceAccountId": row.body.get("sourceAccountId") or "DEMO-CHECKING"})
         if path == "card-preview":
             from .cards import profile
             require(not profile(self).body["lost"], "분실 신고한 카드는 재발급 후에 해제할 수 있습니다.", 409)

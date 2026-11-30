@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "pythonTests": 645,
+  "groups": 59,
+  "startedAt": "2026-11-30T00:20:33.545Z",
+  "finishedAt": "2026-11-30T00:34:45.144Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 240,
+    "value": "7d339b0461afceaf837562b921cebfd07c57345c549a2b9ae2d8f7e0ebf77a8d"
+  },
+  "scope": "Direct execution on this Windows PC; reused isolated Python/dependency cache/Chrome/prepared local Ollama. Synthetic banking data. Not another physical PC, human intent labels, speech recognition accuracy or real banking validation.",
+  "baseCommit": "e229c3e9cd2c37971237613e886e59cc8c5ce8e8",
+  "localSourceUncommitted": true,
+  "priorPCResultsReused": false,
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "warnings": [
+    "Existing Starlette TestClient anyio BlockingPortal deprecation warning"
+  ],
+  "report": "2026-11-30-card-closure-final-all-results.json",
+  "generatedSyntheticReports": [
+    "2026-11-30-card-closure-final-account-routing-restart-1795998342550.json",
+    "2026-11-30-card-closure-final-bill-connections-restart-1795998353364.json",
+    "2026-11-30-card-closure-final-everyday-restart-1795998331864.json",
+    "2026-11-30-card-closure-final-funding-ai-1795998884999.json",
+    "2026-11-30-card-closure-final-goal-automatic-restart-results.json",
+    "2026-11-30-card-closure-final-intent-review-ui-results.json",
+    "2026-11-30-card-closure-final-print-ui-results.json",
+    "2026-11-30-card-closure-final-product-ai-1795998725084.json",
+    "2026-11-30-card-closure-final-product-revision-ai-1795998857085.json"
+  ]
+}

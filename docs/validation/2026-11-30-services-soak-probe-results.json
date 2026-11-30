@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T01:28:53.402Z",
+  "requestedMinutes": 0.2,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "This Windows PC, synthetic mixed banking API/rules workflow use, owned temporary databases and actual bank restarts/offline CLI restores. Not model inference, independent human accuracy, real banking or another physical PC.",
+  "requests": 131,
+  "expectedRejections": 3,
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-30T01:29:00.102Z",
+      "mockDate": "2027-03-10",
+      "jointBefore": 7700000,
+      "jointAfter": 7654905,
+      "interest": 155,
+      "externalOutflow": 250,
+      "billOutflow": 45000,
+      "projectionMatched": true,
+      "originalSnapshotsPreserved": true
+    }
+  ],
+  "backups": [
+    {
+      "round": 1,
+      "at": "2026-11-30T01:28:59.475Z",
+      "archiveSHA256": "ecfaeeaae0fea75187d047d641dbe78272d95dfe8e9b257f3212b5d4a52b40cf",
+      "originalSyntheticDBSHA256": "773f5c5a900959581c94cba514569123734627f9bed13e3715c0b383d0458d87"
+    }
+  ],
+  "restarts": 1,
+  "interrupted": false,
+  "phase": "complete",
+  "elapsedMinutes": 0.2021,
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "latencyMs": {
+    "p50": 8.001199999999699,
+    "p95": 26.558500000000095,
+    "max": 67.34040000000005
+  },
+  "finishedAt": "2026-11-30T01:29:05.528Z"
+}

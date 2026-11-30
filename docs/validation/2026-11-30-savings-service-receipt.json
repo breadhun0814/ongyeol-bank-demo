@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "pythonTests": 669,
+  "groups": 61,
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 244,
+    "value": "63a4de3b0c7410b08f311b3b16a7de0e4fc686b14216b5d09bc70cd46aa11e4d"
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 244,
+    "value": "63a4de3b0c7410b08f311b3b16a7de0e4fc686b14216b5d09bc70cd46aa11e4d"
+  },
+  "startedAt": "2026-11-30T00:49:50.252Z",
+  "finishedAt": "2026-11-30T00:59:42.094Z",
+  "scope": "This PC synthetic development QA; reused Python/Chrome/Ollama/cache; not independent human labels, real banking or another physical PC. Explicit new linkage intent uses rules even with local mode selected.",
+  "priorPCResultsReused": false,
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "localUncommitted": true,
+  "report": "2026-11-30-savings-service-all-results.json"
+}

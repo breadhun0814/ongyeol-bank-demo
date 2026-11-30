@@ -1,0 +1,200 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T01:44:19.086Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "scope": "Same-PC automated Chrome on an owned synthetic runtime. All menu destinations and dropped confirmation responses; not human usability, production or another physical PC.",
+  "menus": [
+    {
+      "id": "accounts",
+      "action": "page:계좌",
+      "heading": "내 계좌",
+      "passed": true
+    },
+    {
+      "id": "checking",
+      "action": "page:입출금계좌 관리",
+      "heading": "입출금계좌 관리",
+      "passed": true
+    },
+    {
+      "id": "transfer",
+      "action": "transfer-tab:instant",
+      "heading": "가상 이체",
+      "passed": true
+    },
+    {
+      "id": "schedule",
+      "action": "transfer-tab:schedule",
+      "heading": "가상 이체",
+      "passed": true
+    },
+    {
+      "id": "recurring",
+      "action": "transfer-tab:recurring",
+      "heading": "가상 이체",
+      "passed": true
+    },
+    {
+      "id": "payees",
+      "action": "transfer-tab:payees",
+      "heading": "가상 이체",
+      "passed": true
+    },
+    {
+      "id": "funding",
+      "action": "page:출금 계좌 연결",
+      "heading": "출금 계좌 연결",
+      "passed": true
+    },
+    {
+      "id": "products",
+      "action": "page:상품몰",
+      "heading": "금융상품몰",
+      "passed": true
+    },
+    {
+      "id": "deposits",
+      "action": "page:예금 상품",
+      "heading": "가상 예금 상품",
+      "passed": true
+    },
+    {
+      "id": "installments",
+      "action": "page:정기 적금",
+      "heading": "가상 정기 적금",
+      "passed": true
+    },
+    {
+      "id": "goals",
+      "action": "page:목표저축",
+      "heading": "목표저축",
+      "passed": true
+    },
+    {
+      "id": "maturity",
+      "action": "page:만기 알림",
+      "heading": "만기 알림",
+      "passed": true
+    },
+    {
+      "id": "cards",
+      "action": "page:카드",
+      "heading": "카드",
+      "passed": true
+    },
+    {
+      "id": "bills",
+      "action": "page:납부",
+      "heading": "납부",
+      "passed": true
+    },
+    {
+      "id": "bill-connections",
+      "action": "page:납부 기관 연결",
+      "heading": "납부 기관 연결",
+      "passed": true
+    },
+    {
+      "id": "foreign",
+      "action": "page:외화 계좌",
+      "heading": "외화 계좌",
+      "passed": true
+    },
+    {
+      "id": "financial",
+      "action": "page:금융 생활",
+      "heading": "금융 생활",
+      "passed": true
+    },
+    {
+      "id": "calendar",
+      "action": "page:예정 거래 달력",
+      "heading": "예정 거래 달력",
+      "passed": true
+    },
+    {
+      "id": "statement",
+      "action": "balance-statement",
+      "heading": "가상 잔액증명서",
+      "passed": true
+    },
+    {
+      "id": "notifications",
+      "action": "page:알림함",
+      "heading": "알림함",
+      "passed": true
+    },
+    {
+      "id": "alerts",
+      "action": "page:맞춤 알림",
+      "heading": "맞춤 알림",
+      "passed": true
+    },
+    {
+      "id": "support",
+      "action": "page:고객 문의",
+      "heading": "고객 문의",
+      "passed": true
+    },
+    {
+      "id": "voice",
+      "action": "page:음성 전사",
+      "heading": "로컬 음성 전사",
+      "passed": true
+    },
+    {
+      "id": "work",
+      "action": "page:내 업무",
+      "heading": "내 업무",
+      "passed": true
+    },
+    {
+      "id": "settings",
+      "action": "page:설정",
+      "heading": "설정",
+      "passed": true
+    },
+    {
+      "id": "ai",
+      "action": "page:AI 작동 방식",
+      "heading": "AI 작동 방식",
+      "passed": true
+    }
+  ],
+  "recovery": [
+    {
+      "operation": "savings-link-confirm",
+      "httpAttempts": 2,
+      "serverEffects": 1,
+      "passed": true
+    },
+    {
+      "operation": "schedule-update-confirm",
+      "httpAttempts": 2,
+      "serverEffects": 1,
+      "passed": true
+    },
+    {
+      "operation": "extra-card-close-confirm",
+      "httpAttempts": 2,
+      "serverEffects": 1,
+      "passed": true
+    },
+    {
+      "operation": "navigation-favorites",
+      "httpAttempts": 2,
+      "serverEffects": 1,
+      "passed": true
+    }
+  ],
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "finishedAt": "2026-11-30T01:44:28.009Z"
+}

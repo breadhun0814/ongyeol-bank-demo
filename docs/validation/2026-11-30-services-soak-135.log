@@ -1,0 +1,293 @@
+PASS round 1 · requests 128 · restarts 1 · elapsed 0.11m
+HEARTBEAT 0.11m · rounds 1 · requests 131
+HEARTBEAT 0.62m · rounds 1 · requests 134
+HEARTBEAT 1.12m · rounds 1 · requests 137
+HEARTBEAT 1.62m · rounds 1 · requests 140
+HEARTBEAT 2.12m · rounds 1 · requests 143
+HEARTBEAT 2.62m · rounds 1 · requests 146
+HEARTBEAT 3.12m · rounds 1 · requests 149
+HEARTBEAT 3.62m · rounds 1 · requests 152
+PASS round 2 · requests 272 · restarts 1 · elapsed 4.02m
+HEARTBEAT 4.27m · rounds 2 · requests 275
+HEARTBEAT 4.77m · rounds 2 · requests 278
+HEARTBEAT 5.27m · rounds 2 · requests 281
+HEARTBEAT 5.77m · rounds 2 · requests 284
+HEARTBEAT 6.28m · rounds 2 · requests 287
+HEARTBEAT 6.78m · rounds 2 · requests 290
+HEARTBEAT 7.28m · rounds 2 · requests 293
+HEARTBEAT 7.78m · rounds 2 · requests 296
+PASS round 3 · requests 420 · restarts 1 · elapsed 8.03m
+HEARTBEAT 8.28m · rounds 3 · requests 423
+HEARTBEAT 8.78m · rounds 3 · requests 426
+HEARTBEAT 9.28m · rounds 3 · requests 429
+HEARTBEAT 9.79m · rounds 3 · requests 432
+HEARTBEAT 10.29m · rounds 3 · requests 435
+HEARTBEAT 10.79m · rounds 3 · requests 438
+HEARTBEAT 11.29m · rounds 3 · requests 441
+HEARTBEAT 11.79m · rounds 3 · requests 444
+PASS round 4 · requests 564 · restarts 1 · elapsed 12.02m
+HEARTBEAT 12.52m · rounds 4 · requests 567
+HEARTBEAT 13.02m · rounds 4 · requests 570
+HEARTBEAT 13.52m · rounds 4 · requests 573
+HEARTBEAT 14.02m · rounds 4 · requests 576
+HEARTBEAT 14.52m · rounds 4 · requests 579
+HEARTBEAT 15.02m · rounds 4 · requests 582
+HEARTBEAT 15.53m · rounds 4 · requests 585
+PASS round 5 · requests 711 · restarts 2 · elapsed 16.05m
+HEARTBEAT 16.05m · rounds 5 · requests 714
+HEARTBEAT 16.56m · rounds 5 · requests 717
+HEARTBEAT 17.06m · rounds 5 · requests 720
+HEARTBEAT 17.56m · rounds 5 · requests 723
+HEARTBEAT 18.06m · rounds 5 · requests 726
+HEARTBEAT 18.56m · rounds 5 · requests 729
+HEARTBEAT 19.06m · rounds 5 · requests 732
+HEARTBEAT 19.56m · rounds 5 · requests 735
+PASS round 6 · requests 855 · restarts 2 · elapsed 20.02m
+HEARTBEAT 20.27m · rounds 6 · requests 858
+HEARTBEAT 20.77m · rounds 6 · requests 861
+HEARTBEAT 21.27m · rounds 6 · requests 864
+HEARTBEAT 21.77m · rounds 6 · requests 867
+HEARTBEAT 22.28m · rounds 6 · requests 870
+HEARTBEAT 22.78m · rounds 6 · requests 873
+HEARTBEAT 23.28m · rounds 6 · requests 876
+HEARTBEAT 23.78m · rounds 6 · requests 879
+PASS round 7 · requests 1003 · restarts 3 · elapsed 24.08m
+HEARTBEAT 24.33m · rounds 7 · requests 1006
+HEARTBEAT 24.83m · rounds 7 · requests 1009
+HEARTBEAT 25.34m · rounds 7 · requests 1012
+HEARTBEAT 25.84m · rounds 7 · requests 1015
+HEARTBEAT 26.34m · rounds 7 · requests 1018
+HEARTBEAT 26.84m · rounds 7 · requests 1021
+HEARTBEAT 27.34m · rounds 7 · requests 1024
+HEARTBEAT 27.84m · rounds 7 · requests 1027
+PASS round 8 · requests 1147 · restarts 3 · elapsed 28.02m
+HEARTBEAT 28.52m · rounds 8 · requests 1150
+HEARTBEAT 29.02m · rounds 8 · requests 1153
+HEARTBEAT 29.52m · rounds 8 · requests 1156
+HEARTBEAT 30.03m · rounds 8 · requests 1159
+HEARTBEAT 30.53m · rounds 8 · requests 1162
+HEARTBEAT 31.03m · rounds 8 · requests 1165
+HEARTBEAT 31.53m · rounds 8 · requests 1168
+PASS round 9 · requests 1292 · restarts 3 · elapsed 32.02m
+HEARTBEAT 32.27m · rounds 9 · requests 1295
+HEARTBEAT 32.77m · rounds 9 · requests 1298
+HEARTBEAT 33.27m · rounds 9 · requests 1301
+HEARTBEAT 33.78m · rounds 9 · requests 1304
+HEARTBEAT 34.28m · rounds 9 · requests 1307
+HEARTBEAT 34.78m · rounds 9 · requests 1310
+HEARTBEAT 35.28m · rounds 9 · requests 1313
+HEARTBEAT 35.78m · rounds 9 · requests 1316
+PASS round 10 · requests 1438 · restarts 4 · elapsed 36.06m
+HEARTBEAT 36.31m · rounds 10 · requests 1441
+HEARTBEAT 36.81m · rounds 10 · requests 1444
+HEARTBEAT 37.31m · rounds 10 · requests 1447
+HEARTBEAT 37.81m · rounds 10 · requests 1450
+HEARTBEAT 38.31m · rounds 10 · requests 1453
+HEARTBEAT 38.81m · rounds 10 · requests 1456
+HEARTBEAT 39.32m · rounds 10 · requests 1459
+HEARTBEAT 39.82m · rounds 10 · requests 1462
+PASS round 11 · requests 1586 · restarts 4 · elapsed 40.02m
+HEARTBEAT 40.52m · rounds 11 · requests 1589
+HEARTBEAT 41.03m · rounds 11 · requests 1592
+HEARTBEAT 41.53m · rounds 11 · requests 1595
+HEARTBEAT 42.03m · rounds 11 · requests 1598
+HEARTBEAT 42.53m · rounds 11 · requests 1601
+HEARTBEAT 43.03m · rounds 11 · requests 1604
+HEARTBEAT 43.53m · rounds 11 · requests 1607
+PASS round 12 · requests 1727 · restarts 4 · elapsed 44.02m
+HEARTBEAT 44.27m · rounds 12 · requests 1730
+HEARTBEAT 44.77m · rounds 12 · requests 1733
+HEARTBEAT 45.28m · rounds 12 · requests 1736
+HEARTBEAT 45.78m · rounds 12 · requests 1739
+HEARTBEAT 46.28m · rounds 12 · requests 1742
+HEARTBEAT 46.78m · rounds 12 · requests 1745
+HEARTBEAT 47.28m · rounds 12 · requests 1748
+HEARTBEAT 47.78m · rounds 12 · requests 1751
+PASS round 13 · requests 1875 · restarts 4 · elapsed 48.03m
+HEARTBEAT 48.53m · rounds 13 · requests 1878
+HEARTBEAT 49.03m · rounds 13 · requests 1881
+HEARTBEAT 49.54m · rounds 13 · requests 1884
+HEARTBEAT 50.04m · rounds 13 · requests 1887
+HEARTBEAT 50.54m · rounds 13 · requests 1890
+HEARTBEAT 51.04m · rounds 13 · requests 1893
+HEARTBEAT 51.54m · rounds 13 · requests 1896
+PASS round 14 · requests 2016 · restarts 5 · elapsed 52.09m
+HEARTBEAT 52.09m · rounds 14 · requests 2019
+HEARTBEAT 52.59m · rounds 14 · requests 2022
+HEARTBEAT 53.09m · rounds 14 · requests 2025
+HEARTBEAT 53.59m · rounds 14 · requests 2028
+HEARTBEAT 54.09m · rounds 14 · requests 2031
+HEARTBEAT 54.60m · rounds 14 · requests 2034
+HEARTBEAT 55.10m · rounds 14 · requests 2037
+HEARTBEAT 55.60m · rounds 14 · requests 2040
+PASS round 15 · requests 2166 · restarts 6 · elapsed 56.06m
+HEARTBEAT 56.31m · rounds 15 · requests 2169
+HEARTBEAT 56.81m · rounds 15 · requests 2172
+HEARTBEAT 57.31m · rounds 15 · requests 2175
+HEARTBEAT 57.82m · rounds 15 · requests 2178
+HEARTBEAT 58.32m · rounds 15 · requests 2181
+HEARTBEAT 58.82m · rounds 15 · requests 2184
+HEARTBEAT 59.32m · rounds 15 · requests 2187
+HEARTBEAT 59.82m · rounds 15 · requests 2190
+PASS round 16 · requests 2310 · restarts 6 · elapsed 60.03m
+HEARTBEAT 60.53m · rounds 16 · requests 2313
+HEARTBEAT 61.03m · rounds 16 · requests 2316
+HEARTBEAT 61.53m · rounds 16 · requests 2319
+HEARTBEAT 62.03m · rounds 16 · requests 2322
+HEARTBEAT 62.53m · rounds 16 · requests 2325
+HEARTBEAT 63.04m · rounds 16 · requests 2328
+HEARTBEAT 63.54m · rounds 16 · requests 2331
+PASS round 17 · requests 2455 · restarts 6 · elapsed 64.03m
+HEARTBEAT 64.28m · rounds 17 · requests 2458
+HEARTBEAT 64.79m · rounds 17 · requests 2461
+HEARTBEAT 65.29m · rounds 17 · requests 2464
+HEARTBEAT 65.79m · rounds 17 · requests 2467
+HEARTBEAT 66.29m · rounds 17 · requests 2470
+HEARTBEAT 66.79m · rounds 17 · requests 2473
+HEARTBEAT 67.29m · rounds 17 · requests 2476
+HEARTBEAT 67.80m · rounds 17 · requests 2479
+PASS round 18 · requests 2599 · restarts 6 · elapsed 68.03m
+HEARTBEAT 68.54m · rounds 18 · requests 2602
+HEARTBEAT 69.04m · rounds 18 · requests 2605
+HEARTBEAT 69.54m · rounds 18 · requests 2608
+HEARTBEAT 70.04m · rounds 18 · requests 2611
+HEARTBEAT 70.55m · rounds 18 · requests 2614
+HEARTBEAT 71.05m · rounds 18 · requests 2617
+HEARTBEAT 71.55m · rounds 18 · requests 2620
+PASS round 19 · requests 2744 · restarts 6 · elapsed 72.04m
+HEARTBEAT 72.29m · rounds 19 · requests 2747
+HEARTBEAT 72.79m · rounds 19 · requests 2750
+HEARTBEAT 73.30m · rounds 19 · requests 2753
+HEARTBEAT 73.80m · rounds 19 · requests 2756
+HEARTBEAT 74.30m · rounds 19 · requests 2759
+HEARTBEAT 74.80m · rounds 19 · requests 2762
+HEARTBEAT 75.31m · rounds 19 · requests 2765
+HEARTBEAT 75.81m · rounds 19 · requests 2768
+PASS round 20 · requests 2890 · restarts 7 · elapsed 76.07m
+HEARTBEAT 76.33m · rounds 20 · requests 2893
+HEARTBEAT 76.83m · rounds 20 · requests 2896
+HEARTBEAT 77.33m · rounds 20 · requests 2899
+HEARTBEAT 77.83m · rounds 20 · requests 2902
+HEARTBEAT 78.34m · rounds 20 · requests 2905
+HEARTBEAT 78.84m · rounds 20 · requests 2908
+HEARTBEAT 79.34m · rounds 20 · requests 2911
+HEARTBEAT 79.85m · rounds 20 · requests 2914
+PASS round 21 · requests 3038 · restarts 8 · elapsed 80.09m
+HEARTBEAT 80.60m · rounds 21 · requests 3041
+HEARTBEAT 81.10m · rounds 21 · requests 3044
+HEARTBEAT 81.60m · rounds 21 · requests 3047
+HEARTBEAT 82.10m · rounds 21 · requests 3050
+HEARTBEAT 82.61m · rounds 21 · requests 3053
+HEARTBEAT 83.11m · rounds 21 · requests 3056
+HEARTBEAT 83.61m · rounds 21 · requests 3059
+PASS round 22 · requests 3179 · restarts 8 · elapsed 84.04m
+HEARTBEAT 84.29m · rounds 22 · requests 3182
+HEARTBEAT 84.79m · rounds 22 · requests 3185
+HEARTBEAT 85.30m · rounds 22 · requests 3188
+HEARTBEAT 85.80m · rounds 22 · requests 3191
+HEARTBEAT 86.30m · rounds 22 · requests 3194
+HEARTBEAT 86.80m · rounds 22 · requests 3197
+HEARTBEAT 87.31m · rounds 22 · requests 3200
+HEARTBEAT 87.81m · rounds 22 · requests 3203
+PASS round 23 · requests 3327 · restarts 8 · elapsed 88.04m
+HEARTBEAT 88.54m · rounds 23 · requests 3330
+HEARTBEAT 89.04m · rounds 23 · requests 3333
+HEARTBEAT 89.55m · rounds 23 · requests 3336
+HEARTBEAT 90.05m · rounds 23 · requests 3339
+HEARTBEAT 90.55m · rounds 23 · requests 3342
+HEARTBEAT 91.06m · rounds 23 · requests 3345
+HEARTBEAT 91.56m · rounds 23 · requests 3348
+PASS round 24 · requests 3468 · restarts 8 · elapsed 92.04m
+HEARTBEAT 92.29m · rounds 24 · requests 3471
+HEARTBEAT 92.79m · rounds 24 · requests 3474
+HEARTBEAT 93.30m · rounds 24 · requests 3477
+HEARTBEAT 93.80m · rounds 24 · requests 3480
+HEARTBEAT 94.30m · rounds 24 · requests 3483
+HEARTBEAT 94.80m · rounds 24 · requests 3486
+HEARTBEAT 95.31m · rounds 24 · requests 3489
+HEARTBEAT 95.81m · rounds 24 · requests 3492
+PASS round 25 · requests 3618 · restarts 9 · elapsed 96.07m
+HEARTBEAT 96.33m · rounds 25 · requests 3621
+HEARTBEAT 96.83m · rounds 25 · requests 3624
+HEARTBEAT 97.33m · rounds 25 · requests 3627
+HEARTBEAT 97.83m · rounds 25 · requests 3630
+HEARTBEAT 98.34m · rounds 25 · requests 3633
+HEARTBEAT 98.84m · rounds 25 · requests 3636
+HEARTBEAT 99.34m · rounds 25 · requests 3639
+HEARTBEAT 99.85m · rounds 25 · requests 3642
+PASS round 26 · requests 3762 · restarts 9 · elapsed 100.04m
+HEARTBEAT 100.54m · rounds 26 · requests 3765
+HEARTBEAT 101.04m · rounds 26 · requests 3768
+HEARTBEAT 101.55m · rounds 26 · requests 3771
+HEARTBEAT 102.05m · rounds 26 · requests 3774
+HEARTBEAT 102.55m · rounds 26 · requests 3777
+HEARTBEAT 103.05m · rounds 26 · requests 3780
+HEARTBEAT 103.56m · rounds 26 · requests 3783
+PASS round 27 · requests 3907 · restarts 9 · elapsed 104.04m
+HEARTBEAT 104.29m · rounds 27 · requests 3910
+HEARTBEAT 104.80m · rounds 27 · requests 3913
+HEARTBEAT 105.30m · rounds 27 · requests 3916
+HEARTBEAT 105.80m · rounds 27 · requests 3919
+HEARTBEAT 106.30m · rounds 27 · requests 3922
+HEARTBEAT 106.81m · rounds 27 · requests 3925
+HEARTBEAT 107.31m · rounds 27 · requests 3928
+HEARTBEAT 107.81m · rounds 27 · requests 3931
+PASS round 28 · requests 4051 · restarts 10 · elapsed 108.09m
+HEARTBEAT 108.34m · rounds 28 · requests 4054
+HEARTBEAT 108.85m · rounds 28 · requests 4057
+HEARTBEAT 109.35m · rounds 28 · requests 4060
+HEARTBEAT 109.85m · rounds 28 · requests 4063
+HEARTBEAT 110.36m · rounds 28 · requests 4066
+HEARTBEAT 110.86m · rounds 28 · requests 4069
+HEARTBEAT 111.36m · rounds 28 · requests 4072
+HEARTBEAT 111.86m · rounds 28 · requests 4075
+PASS round 29 · requests 4199 · restarts 10 · elapsed 112.04m
+HEARTBEAT 112.54m · rounds 29 · requests 4202
+HEARTBEAT 113.05m · rounds 29 · requests 4205
+HEARTBEAT 113.55m · rounds 29 · requests 4208
+HEARTBEAT 114.05m · rounds 29 · requests 4211
+HEARTBEAT 114.55m · rounds 29 · requests 4214
+HEARTBEAT 115.06m · rounds 29 · requests 4217
+HEARTBEAT 115.56m · rounds 29 · requests 4220
+PASS round 30 · requests 4342 · restarts 11 · elapsed 116.07m
+HEARTBEAT 116.07m · rounds 30 · requests 4345
+HEARTBEAT 116.57m · rounds 30 · requests 4348
+HEARTBEAT 117.07m · rounds 30 · requests 4351
+HEARTBEAT 117.58m · rounds 30 · requests 4354
+HEARTBEAT 118.08m · rounds 30 · requests 4357
+HEARTBEAT 118.58m · rounds 30 · requests 4360
+HEARTBEAT 119.08m · rounds 30 · requests 4363
+HEARTBEAT 119.58m · rounds 30 · requests 4366
+PASS round 31 · requests 4490 · restarts 11 · elapsed 120.03m
+HEARTBEAT 120.28m · rounds 31 · requests 4493
+HEARTBEAT 120.78m · rounds 31 · requests 4496
+HEARTBEAT 121.29m · rounds 31 · requests 4499
+HEARTBEAT 121.79m · rounds 31 · requests 4502
+HEARTBEAT 122.29m · rounds 31 · requests 4505
+HEARTBEAT 122.79m · rounds 31 · requests 4508
+HEARTBEAT 123.29m · rounds 31 · requests 4511
+HEARTBEAT 123.80m · rounds 31 · requests 4514
+PASS round 32 · requests 4634 · restarts 11 · elapsed 124.03m
+HEARTBEAT 124.53m · rounds 32 · requests 4637
+HEARTBEAT 125.03m · rounds 32 · requests 4640
+HEARTBEAT 125.54m · rounds 32 · requests 4643
+HEARTBEAT 126.04m · rounds 32 · requests 4646
+HEARTBEAT 126.54m · rounds 32 · requests 4649
+HEARTBEAT 127.04m · rounds 32 · requests 4652
+HEARTBEAT 127.55m · rounds 32 · requests 4655
+PASS round 33 · requests 4779 · restarts 11 · elapsed 128.03m
+HEARTBEAT 128.28m · rounds 33 · requests 4782
+HEARTBEAT 128.78m · rounds 33 · requests 4785
+HEARTBEAT 129.29m · rounds 33 · requests 4788
+HEARTBEAT 129.79m · rounds 33 · requests 4791
+HEARTBEAT 130.29m · rounds 33 · requests 4794
+HEARTBEAT 130.79m · rounds 33 · requests 4797
+HEARTBEAT 131.30m · rounds 33 · requests 4800
+HEARTBEAT 131.80m · rounds 33 · requests 4803
+PASS round 34 · requests 4923 · restarts 11 · elapsed 132.03m
+HEARTBEAT 132.53m · rounds 34 · requests 4926
+HEARTBEAT 133.04m · rounds 34 · requests 4929
+HEARTBEAT 133.54m · rounds 34 · requests 4932
+HEARTBEAT 134.04m · rounds 34 · requests 4935
+HEARTBEAT 134.54m · rounds 34 · requests 4938
+PASS mixed services 135.00m · 34 rounds · 4938 requests · 11 restarts · 5 offline restores

@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-30T02:34:31.395087+00:00",
+  "scope": "Agent visual review of three saved automated Chrome screenshots on this PC. Not independent human usability or screen-reader evaluation. No app source change.",
+  "reviewed": [
+    {
+      "file": "2026-11-30-navigation-mobile.png",
+      "sha256": "33a8295e1f496c159caca1b3670661dc8f4ac7bed54b2c517c3374bda1e11bdf"
+    },
+    {
+      "file": "2026-11-30-savings-link-mobile.png",
+      "sha256": "0142f6d182668471899ae2c77527d735be155f914a20d8bb3f4681ddefc29206"
+    },
+    {
+      "file": "2026-11-30-schedule-management-desktop.png",
+      "sha256": "da12a725c0994a3f3998732a60845cfc8cc0ef505113f7807c7908a3f4ff3624"
+    }
+  ],
+  "observations": [
+    "Mobile whole menu presents labeled search, saved shortcuts and grouped bank services. The full-page capture includes the fixed bottom navigation at the viewport boundary; it does not show every scrolled viewport.",
+    "Mobile savings detail distinguishes original funding from current servicing account, no-money-movement notice, history and separate confirmation flow.",
+    "Desktop reservation detail shows current values, original registration and before/after history; changing a pending occurrence does not move money."
+  ],
+  "limitations": [
+    "No real person or assistive-technology evaluation. Automated viewport/keyboard checks are recorded separately.",
+    "These three captures do not establish every state, browser, screen size or full application design quality."
+  ]
+}

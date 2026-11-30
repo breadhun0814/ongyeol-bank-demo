@@ -1,11 +1,17 @@
-# 다른 PC의 새 채팅에 붙여 넣기
+# 다른 PC의 새 채팅에 붙여 넣기 · GitHub 2026-11-30
 
 ```text
-비공개 GitHub 저장소 breadhun0814/ongyeol-bank-demo의 main에서 온결은행 0.5.0을 이어서 개발해줘. 먼저 작업 폴더, Git 상태, 적용되는 AGENTS.md를 확인하고 기존 변경과 런타임 데이터를 보존해줘. 저장소가 없으면 권한 있는 GitHub 계정으로 새 폴더에 복제해줘.
+비공개 GitHub breadhun0814/ongyeol-bank-demo의 온결은행0.5.0을 이어서 개발해줘. 전달 기준은 main과 태그 handoff-2026-11-30-banking야. 이전 기준 e229c3e 이후의 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 검색/즐겨찾기/최근 이용을 포함해. 과거 미게시/진행 중 기록은 당시 상태이므로 최신 docs/GITHUB_HANDOFF_2026-11-30.md를 우선해줘.
 
-docs/BANKING_PORTFOLIO_HANDOFF.md → docs/OTHER_PC_HANDOFF.md → HANDOFF.md → VALIDATION.md → PLAN.md → LOCAL_AI.md 순서로 읽고 실제 구현과 대조해줘. handoff-2026-11-27-daily는 이전 전달 태그니까 최신 main이나 로컬 변경을 되돌리지 마.
+먼저 작업 폴더·Git 상태·AGENTS.md·기존 변경/DB/모델/캐시를 확인하고 보존해줘. 저장소가 없으면 연결된 권한으로 복제하고, 이미 수정한 폴더에는 강제 pull/reset/ZIP 덮어쓰기를 하지 마. docs/GITHUB_HANDOFF_2026-11-30.md → docs/OTHER_PC_HANDOFF.md → HANDOFF.md → PLAN.md → VALIDATION.md를 먼저 읽어줘. 새 PC에 이전 PC의 work 폴더/절대 경로/.venv/포트가 있다고 가정하지 마.
 
-먼저 규칙 모드로 로컬 서버를 실행해 /portfolio와 /?chat=1을 확인해줘. Python 3.13 권장, 개발 도구 Node 24·pnpm 11.25.0·Chrome을 사용해. Ollama qwen3:4b와 qwen3-embedding:0.6b가 있으면 실제 로컬 AI도 검증해줘. 유료 API로 전환하지 마. 이번 PC에서 직접 실행한 결과와 이전 PC의 검사 결과를 구분해줘.
+앱 입력은251파일 c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0야. 전체64묶음(Python721개 포함)·혼합135분34회차는 이전 PC의 직접 합성 검사 결과이고, 이번 PC에서 실행한 결과와 구분해줘. Python3.13(최소3.12), Node24/pnpm11.25.0/Chrome으로 규칙 데모부터 실제 실행하고, 이미 준비된 Ollama qwen3:4b·qwen3-embedding:0.6b가 있으면 실제 로컬 AI도 확인해줘. .env는 자동 로드하지 않고 pnpm --ignore-workspace는 쓰지 마. python -m backend로 loopback 로컬 시연을 시작해줘.
 
-실행 DB·세션·첨부·모델·AI 캐시는 Git에 없어. 옮겨야 하면 원본을 보존하고 docs/RUNTIME_BACKUP.md 절차로 서버를 종료한 상태에서 원장과 해당 캐시를 함께 복원해줘. 운영 보안이나 모델 정확도를 검증한 것처럼 표현하지 마. 새 작업은 별도 브랜치에서 구현·검증하고 인수인계서를 갱신해줘.
+실행 DB·AI캐시/세션·첨부·모델/의존성은 GitHub에 없어. 기존 DB를 초기화하거나 덮어쓰지 말고 필요한 이전은 docs/RUNTIME_BACKUP.md의 서버 종료·별도 백업/검증·존재하지 않는 새 경로 복원으로 해줘. 새 검사는 독립된 합성 DB로 실행해줘.
+
+예적금의 원 계약/가입 당시 계좌/과거 원장을 유지하고 연결 변경 승인 이후의 납입·해지·만기 지급만 새 계좌를 사용해야 해. 예약 수정은 선택1건의 날짜·금액·출금 계좌만 별도 승인하며 받는 분/다른 회차/원 등록/이력을 보존하고 수정 전 취소 승인을 거절해야 해. 번호 상담은 같은 고객·날짜·버전의 최신 목록만 사용해. 카드 해지 후 새 결제는 막고 원 결제 계좌 환급은 유지해. 메뉴 즐겨찾기6개/최근8개는 고객별로 저장하며 금융 버전/대기 승인을 바꾸지 마. 기존 상품 상담·납부·목표·알림·기업/직원 권한도 보존해.
+
+기본45초 AI 연속 검사는41.65분에 rules 대체로 실패했고, 별도90초 설정의45분은 통과했어. docs/LOCAL_AI_TIMEOUT_2026-11-30.md를 읽고 두 결과를 구분해줘. 새 명시 업무의 rules 경로를 실제 모델 추출 성적으로 표시하지 마. GPU/CPU 전환 원인과 단독 Ollama 사용은 미확정이고 독립 사람 정답12후보·실제STT·새학습·새물리PC/실은행 운영 검증도 미완료야.
+
+실행 상태와 다음 우선순위를 간단히 알린 뒤 PLAN.md 순서대로 구현·검증·인수인계를 갱신해줘. 지난2026-11-30 오후1시 요청을 자동 연장하지 마. GitHub 추가 업로드나 외부 배포는 내가 다시 요청할 때 진행해줘.
 ```

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "startedAt": "2026-11-30T01:09:44.069Z",
+  "sourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 248,
+    "value": "f0965314659f2072b0b0950d7472992bf9055377c2ed3c8cfd54e05877330933"
+  },
+  "scope": "Owned synthetic database, actual bank processes/offline CLI/new-path restore on the same PC; rules workflow, not model accuracy or a new physical PC.",
+  "originalSyntheticSourceSHA256": "5b98e5399cad05476677de8e8fdb9c9934eac287a84f48735628c42ef9374d15",
+  "checks": {
+    "numberedOwnedListRestored": true,
+    "pendingEditRestored": true,
+    "confirmOnce": true,
+    "staleCancelRejected": true,
+    "oldAccountAndOriginalSnapshotPreserved": true,
+    "onlyEditedInternalOccurrenceChanged": true,
+    "newDateAndAccountExecuted": true,
+    "projectionMatchesRestartedExecution": true
+  },
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 248,
+    "value": "f0965314659f2072b0b0950d7472992bf9055377c2ed3c8cfd54e05877330933"
+  },
+  "finishedAt": "2026-11-30T01:09:52.822Z"
+}
