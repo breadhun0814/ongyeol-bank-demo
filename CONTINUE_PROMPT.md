@@ -1,9 +1,11 @@
 # 다른 PC의 새 채팅에 붙여 넣기 · GitHub 2026-11-30
 
 ```text
-비공개 GitHub breadhun0814/ongyeol-bank-demo의 온결은행0.5.0을 이어서 개발해줘. 전달 기준은 main과 태그 handoff-2026-11-30-banking야. 이전 기준 e229c3e 이후의 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 검색/즐겨찾기/최근 이용을 포함해. 과거 미게시/진행 중 기록은 당시 상태이므로 최신 docs/GITHUB_HANDOFF_2026-11-30.md를 우선해줘.
+공개 GitHub breadhun0814/ongyeol-bank-demo의 온결은행0.5.0을 이어서 개발해줘. 전달 기준은 main과 태그 handoff-2026-11-30-banking야. 이전 기준 e229c3e 이후의 카드 해지·예적금 연결 변경·예약 상세/수정·전체 메뉴 검색/즐겨찾기/최근 이용을 포함해. 과거 미게시/진행 중 기록은 당시 상태이므로 최신 docs/GITHUB_HANDOFF_2026-11-30.md를 우선해줘.
 
-먼저 작업 폴더·Git 상태·AGENTS.md·기존 변경/DB/모델/캐시를 확인하고 보존해줘. 저장소가 없으면 연결된 권한으로 복제하고, 이미 수정한 폴더에는 강제 pull/reset/ZIP 덮어쓰기를 하지 마. docs/GITHUB_HANDOFF_2026-11-30.md → docs/OTHER_PC_HANDOFF.md → HANDOFF.md → PLAN.md → VALIDATION.md를 먼저 읽어줘. 새 PC에 이전 PC의 work 폴더/절대 경로/.venv/포트가 있다고 가정하지 마.
+먼저 공개 포트폴리오는 https://breadhun0814.github.io/ongyeol-bank-demo/ 이고 gh-pages 브랜치야. 원본 은행 앱은 main, 기본 체험은 별도 규칙 시연, 선택형 실제 AI는 방문자 브라우저의WebLLM/Qwen2.5 1.5B야. docs/PUBLIC_PORTFOLIO_2026-11-30.md도 먼저 읽고 원본 DB/세션/키/첨부/모델을 공개 파일에 넣지 마. 이전 비공개 문구는 공개 전 기록이야.
+
+작업 폴더·Git 상태·AGENTS.md·기존 변경/DB/모델/캐시를 확인하고 보존해줘. 저장소가 없으면 연결된 권한으로 복제하고, 이미 수정한 폴더에는 강제 pull/reset/ZIP 덮어쓰기를 하지 마. docs/GITHUB_HANDOFF_2026-11-30.md → docs/OTHER_PC_HANDOFF.md → HANDOFF.md → PLAN.md → VALIDATION.md를 먼저 읽어줘. 새 PC에 이전 PC의 work 폴더/절대 경로/.venv/포트가 있다고 가정하지 마.
 
 앱 입력은251파일 c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0야. 전체64묶음(Python721개 포함)·혼합135분34회차는 이전 PC의 직접 합성 검사 결과이고, 이번 PC에서 실행한 결과와 구분해줘. Python3.13(최소3.12), Node24/pnpm11.25.0/Chrome으로 규칙 데모부터 실제 실행하고, 이미 준비된 Ollama qwen3:4b·qwen3-embedding:0.6b가 있으면 실제 로컬 AI도 확인해줘. .env는 자동 로드하지 않고 pnpm --ignore-workspace는 쓰지 마. python -m backend로 loopback 로컬 시연을 시작해줘.
 

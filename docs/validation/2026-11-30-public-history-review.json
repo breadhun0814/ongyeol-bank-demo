@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-30T05:08:18.111449+00:00",
+  "scope": "Reachable origin remote branches and local tags; blob filename/runtime extension and common credential patterns only. Not a guarantee of absence of every kind of private material. No user DB queried. Development handoffs, synthetic validation records, code and Git author metadata remain in history and will be public.",
+  "blobVersionsScanned": 1400,
+  "bytesScanned": 28601549,
+  "flags": [],
+  "passed": true
+}

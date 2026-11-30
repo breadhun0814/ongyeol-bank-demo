@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-30T05:46:37.048252+00:00",
+  "url": "https://breadhun0814.github.io/ongyeol-bank-demo/",
+  "scope": "Agent CUA observations in this PC browser on live HTTPS site; actual WebGPU/model inference, synthetic demo only. Not independent accuracy or all-device compatibility.",
+  "defaultRulesObserved": true,
+  "liveMoveBeforeConfirmUnchanged": true,
+  "liveMoveAfterConfirm": {
+    "cash": 2950000,
+    "living": 900000,
+    "total": 3850000
+  },
+  "explicitModelOptIn": true,
+  "actualModel": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+  "actualAnswer": "이 프로젝트는 가상 은행의 포트폴리오를 보여주는 교육용 가상 은행입니다. 실제 거래는 없습니다.",
+  "modeLabel": "실제 브라우저 AI · 실험용",
+  "passed": true
+}

@@ -1,0 +1,97 @@
+{
+  "at": "2026-11-30T05:43:29.110594+00:00",
+  "passed": true,
+  "url": "https://breadhun0814.github.io/ongyeol-bank-demo/",
+  "commit": "5b9508e2a3de500c26ac3aea246c8466ff67227d",
+  "scope": "Live public HTTP bodies compared with committed Git blob bytes. Windows working files may have CRLF while canonical Git files use LF. This is delivery verification, not independent model accuracy.",
+  "checks": [
+    {
+      "file": "index.html",
+      "status": 200,
+      "bytes": 16794,
+      "contentType": "text/html; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "21f618ffaeb761bdc81428dbd6d5755bbb167a36a8a3fdfc14b59e9bea55016b"
+    },
+    {
+      "file": "site.css",
+      "status": 200,
+      "bytes": 18023,
+      "contentType": "text/css; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "eedf9d1e2bfe6cd22edd90ad8ba94a620a4b240a5707a838da8b83500d0119e7"
+    },
+    {
+      "file": "app.mjs",
+      "status": 200,
+      "bytes": 12320,
+      "contentType": "text/javascript; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "59f4886dd5bc59a89e4b22c1f4b8eae59bb3fdabe10844f54606d58a007f2b32"
+    },
+    {
+      "file": "demo-core.mjs",
+      "status": 200,
+      "bytes": 6643,
+      "contentType": "text/javascript; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "0dae482175c89712284a0a7fe79f9142642cc4adfdaaf5fa427aa3b2954e8705"
+    },
+    {
+      "file": "ai-client.mjs",
+      "status": 200,
+      "bytes": 3547,
+      "contentType": "text/javascript; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "b0b1e7df97e096c3bce2fb6aa1c8535ab8d847e600618b7dc4504fc84d911063"
+    },
+    {
+      "file": "ai-worker.mjs",
+      "status": 200,
+      "bytes": 157,
+      "contentType": "text/javascript; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "2e9a5080cb3370699077bfeff44bfc6a9222271c25e1f757af402b4e22bad563"
+    },
+    {
+      "file": "vendor/webllm.js",
+      "status": 200,
+      "bytes": 6154856,
+      "contentType": "application/javascript; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "d29c61d331c3b1dc7cbe6450f6f1a236ebf8fb91c9d04140fe1a78fc2b50e895"
+    },
+    {
+      "file": "assets/logo.svg",
+      "status": 200,
+      "bytes": 319,
+      "contentType": "image/svg+xml",
+      "matchesGitBlob": true,
+      "sha256": "0f34f29df644f36b36bfd9d3269890ba7e4ffa9352976d66a962af31c746814c"
+    },
+    {
+      "file": "assets/menu-desktop.png",
+      "status": 200,
+      "bytes": 125483,
+      "contentType": "image/png",
+      "matchesGitBlob": true,
+      "sha256": "fcef833a567f8a32a54872d1879dd8c1bb48641c2cadf13fd5466514a4ac0f45"
+    },
+    {
+      "file": "assets/savings-mobile.png",
+      "status": 200,
+      "bytes": 110515,
+      "contentType": "image/png",
+      "matchesGitBlob": true,
+      "sha256": "0142f6d182668471899ae2c77527d735be155f914a20d8bb3f4681ddefc29206"
+    },
+    {
+      "file": "THIRD_PARTY_NOTICES.md",
+      "status": 200,
+      "bytes": 19223,
+      "contentType": "text/markdown; charset=utf-8",
+      "matchesGitBlob": true,
+      "sha256": "313fb8816b983eb7622ac315d605a03f3104f6e33442e5771cda8d815f1bc92a"
+    }
+  ]
+}

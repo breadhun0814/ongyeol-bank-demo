@@ -1,0 +1,22 @@
+✔ initial synthetic assets are distinct balances (0.5372ms)
+✔ plain and grouped Korean amounts (0.231ms)
+✔ negative zero fractional malformed multiple and excessive amounts rejected (0.1366ms)
+✔ preview never moves cash and confirm moves once (8.9814ms)
+✔ new query invalidates prior approval (0.3506ms)
+✔ new preview cannot be confirmed by an older id (0.1484ms)
+✔ revision guard refuses stale state (0.14ms)
+✔ cancel never moves cash (0.1137ms)
+✔ goals are not double counted in total (0.1729ms)
+✔ deposit reserves synthetic principal after confirmation only (0.335ms)
+✔ insufficient and ambiguous transfers have no preview (0.2094ms)
+✔ synthetic interest uses whole won and different product durations (0.0628ms)
+✔ comparisons and model eligible questions are read only (0.332ms)
+✔ real credential request and unsupported lending never become transactions (0.0703ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.1794

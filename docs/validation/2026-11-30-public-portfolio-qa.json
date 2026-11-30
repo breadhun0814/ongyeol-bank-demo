@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-30T05:39:23.187113+00:00",
+  "readyToPublish": true,
+  "scope": "Same-PC Node core tests and CUA actual WebGPU browser observations; synthetic data only. Not independent accuracy or all-device compatibility.",
+  "coreTests": 14,
+  "manualBrowserChecks": [
+    "synthetic move preview/confirm and goal savings preserve total",
+    "reset defaults to rules even with model cache",
+    "390 and320 viewport have no horizontal overflow",
+    "image dialog and architecture paths",
+    "explicit opt-in actual model load",
+    "Qwen2.5-1.5B actual generated project explanation",
+    "Qwen2.5-1.5B actual generated period/product guidance with authoritative fixed facts",
+    "mode return and specific0.5B test-model cache deletion"
+  ],
+  "preliminaryIssues": [
+    "0.5B model generated inaccurate product names; removed in favor of1.5B plus fixed facts.",
+    "An overly strict numeric rewrite guard rejected a preliminary response; replaced with checking numbers against supplied facts.",
+    "Smooth-scroll browser automation clicked an adjacent image once; rechecked by fresh accessibility state, no transaction occurred."
+  ],
+  "model": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+  "weightBytes": 868547584,
+  "sdkVersion": "0.2.89",
+  "dataNotPublished": [
+    "original DB",
+    "keys",
+    ".env",
+    "sessions",
+    "uploaded attachments",
+    "Ollama/MLC model weights",
+    "installed dependencies"
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 161,
+      "sha256": "bbccf1db2dabf8f8e4afc595bf1727b183322836565beb10fbc3d5e9fa57870d"
+    },
+    {
+      "path": ".gitignore",
+      "size": 335,
+      "sha256": "60afd5ea0211857463107be2bce65f9d9ece0c98556a6b05f7bf40f9393adfa5"
+    },
+    {
+      "path": ".nojekyll",
+      "size": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "README.md",
+      "size": 2627,
+      "sha256": "bf0fb75126f0a413ce63d86920a69b84d164f09b0d4d1f246e3d1e3eca410550"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 19629,
+      "sha256": "c60664adc372b6df82d02d553b3d383c75f0a6c492d70d992deb2fad68671287"
+    },
+    {
+      "path": "ai-client.mjs",
+      "size": 3547,
+      "sha256": "b0b1e7df97e096c3bce2fb6aa1c8535ab8d847e600618b7dc4504fc84d911063"
+    },
+    {
+      "path": "ai-worker.mjs",
+      "size": 157,
+      "sha256": "2e9a5080cb3370699077bfeff44bfc6a9222271c25e1f757af402b4e22bad563"
+    },
+    {
+      "path": "app.mjs",
+      "size": 12320,
+      "sha256": "59f4886dd5bc59a89e4b22c1f4b8eae59bb3fdabe10844f54606d58a007f2b32"
+    },
+    {
+      "path": "assets/logo.svg",
+      "size": 319,
+      "sha256": "0f34f29df644f36b36bfd9d3269890ba7e4ffa9352976d66a962af31c746814c"
+    },
+    {
+      "path": "assets/menu-desktop.png",
+      "size": 125483,
+      "sha256": "fcef833a567f8a32a54872d1879dd8c1bb48641c2cadf13fd5466514a4ac0f45"
+    },
+    {
+      "path": "assets/savings-mobile.png",
+      "size": 110515,
+      "sha256": "0142f6d182668471899ae2c77527d735be155f914a20d8bb3f4681ddefc29206"
+    },
+    {
+      "path": "demo-core.mjs",
+      "size": 6643,
+      "sha256": "0dae482175c89712284a0a7fe79f9142642cc4adfdaaf5fa427aa3b2954e8705"
+    },
+    {
+      "path": "index.html",
+      "size": 16866,
+      "sha256": "ec46bf5589535045436b8a08d4cd4157ca9a64dd11497e8ba5016c81049a9cee"
+    },
+    {
+      "path": "site.css",
+      "size": 18023,
+      "sha256": "eedf9d1e2bfe6cd22edd90ad8ba94a620a4b240a5707a838da8b83500d0119e7"
+    },
+    {
+      "path": "vendor/webllm.js",
+      "size": 6154856,
+      "sha256": "d29c61d331c3b1dc7cbe6450f6f1a236ebf8fb91c9d04140fe1a78fc2b50e895"
+    }
+  ]
+}
