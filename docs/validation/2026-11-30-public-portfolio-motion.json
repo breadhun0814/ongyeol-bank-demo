@@ -1,0 +1,86 @@
+{
+  "at": "2026-11-30T06:26:17.956731+00:00",
+  "commit": "e4669873d55b636a04c09b6dfc9b950985a1ab00",
+  "url": "https://breadhun0814.github.io/ongyeol-bank-demo/",
+  "scope": "Presentation scroll motion; same-PC CUA checks plus simulated preference/observer tests. Not an actual OS preference toggle or new AI accuracy/bank regression.",
+  "motion": {
+    "distancePx": 18,
+    "durationMs": 600,
+    "maxStaggerMs": 140,
+    "oneTime": true
+  },
+  "checks": {
+    "jsSyntax": true,
+    "cssParserWarnings": 0,
+    "automatedFallbackTests": 4,
+    "desktopInitialPending": 33,
+    "desktopCardsAfterEntry": 6,
+    "desktopClientAndScroll": [
+      1265,
+      1265
+    ],
+    "mobileFreshScrollCardsAfterTwoPages": 1,
+    "mobileCardsAfterNextPage": 4,
+    "mobileRemainingPending": 2,
+    "mobileClientAndScroll": [
+      375,
+      375
+    ],
+    "keyboardScreenButtonsImmediate": true,
+    "chatWalletNotAnimated": true,
+    "balanceResponse": 3850000,
+    "consoleErrors": []
+  },
+  "simulatedCases": [
+    "initial reduced motion",
+    "unsupported/failed observer",
+    "once-only entry and keyboard visibility",
+    "live preference change and BFCache"
+  ],
+  "existingAppPrefixUnchanged": true,
+  "coreAndAiFilesUnchanged": [
+    "demo-core.mjs",
+    "ai-client.mjs",
+    "ai-worker.mjs",
+    "vendor/webllm.js"
+  ],
+  "liveFiles": [
+    {
+      "path": "app.mjs",
+      "status": 200,
+      "sha256": "147f4f343862d17dfe02e40b6a8100bddcbd89d3e14fe7c365966f4348035808"
+    },
+    {
+      "path": "site.css",
+      "status": 200,
+      "sha256": "1cd3f3bd7dbd88bba4614f1c040779027c5e46f5cf1bfa990d36d30eb3f94b1e"
+    },
+    {
+      "path": "index.html",
+      "status": 200,
+      "sha256": "b550e64189927ca8b0652cfa38280029c037204088bcfec5bc8a6453d0a85aa9"
+    }
+  ],
+  "passed": true,
+  "liveBrowser": {
+    "canonicalUrlReloaded": true,
+    "pendingBeforeScroll": 33,
+    "firstCardOpacityBefore": "0",
+    "shownCardsAfterScroll": 6,
+    "cardOpacityAfter": "1",
+    "transitionDuration": "0.6s, 0.6s, 0.25s, 0.25s",
+    "stylesheet": "site.css?v=20261130-scroll1",
+    "script": "app.mjs?v=20261130-scroll1",
+    "chatNotAnimated": true,
+    "clientAndScroll": [
+      1265,
+      1265
+    ],
+    "consoleErrors": []
+  },
+  "pagesBuild": {
+    "status": "built",
+    "commit": "e4669873d55b636a04c09b6dfc9b950985a1ab00",
+    "httpsEnforced": true
+  }
+}
