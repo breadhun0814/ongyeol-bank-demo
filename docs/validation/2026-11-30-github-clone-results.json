@@ -1,10 +1,117 @@
 {
-  "phase": "not-started",
-  "passed": false,
+  "startedAt": "2026-11-30T04:42:54.961642+00:00",
+  "passed": true,
+  "phase": "complete",
+  "commit": "298e7af5a3656bb9b4f514685acc10c2fbd4cb96",
+  "scope": "Authenticated fresh clone from private GitHub main on the same Windows PC. Existing isolated Python/Chrome/Ollama reused; pnpm offline cache installed into new node_modules. Synthetic owned test DBs, not original user DB or another physical PC.",
+  "reusedPython": "C:\\Users\\Student\\Documents\\Codex\\2026-11-24\\https-github-com-breadhun0814-ongyeol-bank\\work\\bank-clean-python-2026-11-27\\.venv\\Scripts\\python.exe",
+  "aiTimeoutSeconds": 45,
+  "checks": [
+    {
+      "id": "clone",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 12.774,
+      "log": "2026-11-30-github-clone-clone.log"
+    },
+    {
+      "id": "pnpm-install",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 0.692,
+      "log": "2026-11-30-github-clone-pnpm-install.log"
+    },
+    {
+      "id": "python-focused",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 46.307,
+      "log": "2026-11-30-github-clone-python-focused.log"
+    },
+    {
+      "id": "smoke",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 10.202,
+      "log": "2026-11-30-github-clone-smoke.log"
+    },
+    {
+      "id": "navigation",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 4.68,
+      "log": "2026-11-30-github-clone-navigation.log"
+    },
+    {
+      "id": "savings-link",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 4.564,
+      "log": "2026-11-30-github-clone-savings-link.log"
+    },
+    {
+      "id": "schedule-management",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 4.707,
+      "log": "2026-11-30-github-clone-schedule-management.log"
+    },
+    {
+      "id": "extra-card-closure",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 4.5,
+      "log": "2026-11-30-github-clone-extra-card-closure.log"
+    },
+    {
+      "id": "savings-restart",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 8.531,
+      "log": "2026-11-30-github-clone-savings-restart.log"
+    },
+    {
+      "id": "schedule-restart",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 8.639,
+      "log": "2026-11-30-github-clone-schedule-restart.log"
+    },
+    {
+      "id": "local-ai",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 11.736,
+      "log": "2026-11-30-github-clone-local-ai.log"
+    },
+    {
+      "id": "product-ai",
+      "exitCode": 0,
+      "passed": true,
+      "seconds": 7.664,
+      "log": "2026-11-30-github-clone-product-ai.log"
+    }
+  ],
+  "initialRuntimeAbsent": {
+    ".venv": true,
+    "node_modules": true,
+    "dist": true,
+    "ai-cache": true,
+    "bank-api.sqlite": true,
+    "bank.sqlite": true
+  },
   "sourceFingerprint": {
     "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
     "fileCount": 251,
     "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
   },
-  "scope": "Planned authenticated GitHub fresh clone on this same Windows PC; not another physical PC."
+  "pythonFocusedTests": 91,
+  "finishedSourceFingerprint": {
+    "algorithm": "sha256 filename+NUL+bytes, sorted source/config/data; generated validation receipts excluded",
+    "fileCount": 251,
+    "value": "c97c98e7519bf59e2a689609826a190ca5b2416923a0c130f41d78bcd02b1dd0"
+  },
+  "gitCleanAfterChecks": true,
+  "protectedOriginalDBSHA256": "16bae3d5e0a816fa43c537545e7a98105691d8382a5803d6c299cb6d5a412d77",
+  "finishedAt": "2026-11-30T04:45:00.616635+00:00"
 }

@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "scope": "Byte-for-byte archive of same-PC authenticated GitHub clone QA artifacts and as-run runner.",
+  "files": [
+    {
+      "file": "2026-11-30-github-clone-results.json",
+      "sha256": "071e475a458d524291852f12c4bf42386cf2572652ea60c7fdecbb2b8edfc08a"
+    },
+    {
+      "file": "2026-11-30-github-clone-clone.log",
+      "sha256": "f1cfbc50109338a5b234d8114f49c53e8ca8166ee8bb52a3564ad6e9af16414f"
+    },
+    {
+      "file": "2026-11-30-github-clone-extra-card-closure.log",
+      "sha256": "6bc8d0ab17ecdf9d8fdab81b512004906a0615586d7d5fe7d3511f35d370da44"
+    },
+    {
+      "file": "2026-11-30-github-clone-local-ai.log",
+      "sha256": "94aacf821b73fa1561f5beb37d516d9ae158a7a02a4b18dcdbfc19da32897ce1"
+    },
+    {
+      "file": "2026-11-30-github-clone-navigation.log",
+      "sha256": "a36330fae828e1ef128c09c3de7df1c557f63cc1e0025a6d606c3762f0733692"
+    },
+    {
+      "file": "2026-11-30-github-clone-pnpm-install.log",
+      "sha256": "159f7470308187aaf88caf9b95b3835c8debe527848c2d9550e051a38871b0c3"
+    },
+    {
+      "file": "2026-11-30-github-clone-product-ai.log",
+      "sha256": "2f0683264230448b911880dc19bd8f38a9c11c633ef52ae6e45041118f8f8861"
+    },
+    {
+      "file": "2026-11-30-github-clone-python-focused.log",
+      "sha256": "d9ba2b8ca6584a18f7ff0d0da4d20fb25c4e690bf93caeed3c486ca17f7b6d4f"
+    },
+    {
+      "file": "2026-11-30-github-clone-savings-link.log",
+      "sha256": "1983444b43bade793663653f61b131f2defc7cc8a0c50ca9402dcfe3ca33c885"
+    },
+    {
+      "file": "2026-11-30-github-clone-savings-restart.log",
+      "sha256": "0f4ca757f24c8cd231801611c3455b13888589c2c5db96f745ecbe850c6bcda7"
+    },
+    {
+      "file": "2026-11-30-github-clone-schedule-management.log",
+      "sha256": "5bf5828641e741b2eb773d2bc5d628ca9efe06577a6843163133a6d927601802"
+    },
+    {
+      "file": "2026-11-30-github-clone-schedule-restart.log",
+      "sha256": "06b1fd64ab97a968e13eea21f97273ba6c09194fae37a50463f6e58c332dd489"
+    },
+    {
+      "file": "2026-11-30-github-clone-smoke.log",
+      "sha256": "c41100a39500012d8f3296a2cfa20028c30fbd2a8d4f1f4f4a300834c398c6ca"
+    },
+    {
+      "file": "2026-11-30-github-clone-ai-approval-mobile.png",
+      "sha256": "22ed10cb40a3d79ceacbd7fa7ac0bbf04b966beebf41199c0a71b0f31d94250e"
+    },
+    {
+      "file": "2026-11-30-github-clone-ai-evaluation-desktop.png",
+      "sha256": "6ba08aadca52d71569c6962768eb707e8165c41657ddbff972b6208ec548ec04"
+    },
+    {
+      "file": "2026-11-30-github-clone-ai-rag-desktop.png",
+      "sha256": "8d2357b6b42220a03a5e4e82e2cbc197a84eb6b6470ccced27a0a40ff8cf80be"
+    },
+    {
+      "file": "2026-11-30-github-clone-extra-card-closure-desktop.png",
+      "sha256": "07b620ad4aa3cd745dc219b064140df6a73c334b79ed47932e3021d042899c63"
+    },
+    {
+      "file": "2026-11-30-github-clone-extra-card-closure-mobile.png",
+      "sha256": "e330f6f843fe7e5ae8aeb1d9310b1aa47316be1ed29163f3f2359cef03e326a1"
+    },
+    {
+      "file": "2026-11-30-github-clone-navigation-desktop.png",
+      "sha256": "65ddfac9d3a96fc9e99f9e31d81759a27f49d83df9b36c156e1fd4aed6f26984"
+    },
+    {
+      "file": "2026-11-30-github-clone-navigation-mobile.png",
+      "sha256": "33a8295e1f496c159caca1b3670661dc8f4ac7bed54b2c517c3374bda1e11bdf"
+    },
+    {
+      "file": "2026-11-30-github-clone-product-ai-1796013892661.json",
+      "sha256": "1e184562c280a61bff211cec2469efe8983033d661df69c6896fddf26b0af683"
+    },
+    {
+      "file": "2026-11-30-github-clone-savings-link-desktop.png",
+      "sha256": "f855383c1d3bcdefc8f344c3a3f1a3d40949771d437436b83a4cb4b87ce5507e"
+    },
+    {
+      "file": "2026-11-30-github-clone-savings-link-mobile.png",
+      "sha256": "d39ce63ea8237df53a17cebb713bd8113b021017d73b19aaafd5c8ce75d5076a"
+    },
+    {
+      "file": "2026-11-30-github-clone-savings-link-restart-results.json",
+      "sha256": "64966b030ca11a66c070a28235605528328991d244ee88d0decb9cbc642045f0"
+    },
+    {
+      "file": "2026-11-30-github-clone-schedule-management-desktop.png",
+      "sha256": "20ceba02ea26f5bfc93b53e488423435619e51afcb2d85d555ed0585bd4f4e8b"
+    },
+    {
+      "file": "2026-11-30-github-clone-schedule-management-mobile.png",
+      "sha256": "48ab3c6c26de513591408466c365a4a256e557e91498861a1f7ba7a1543dd00e"
+    },
+    {
+      "file": "2026-11-30-github-clone-schedule-management-restart-results.json",
+      "sha256": "207e33d030d0f1100e4ef8a1cdcee22d6f186882798070f21076f760c4898371"
+    },
+    {
+      "file": "2026-11-30-github-clone-runner.py",
+      "sha256": "d2c9fcd0d9fc6295467631ac5db2d4f219a7b9523e2c51dd42a64cfc3ec0ec4d"
+    }
+  ]
+}

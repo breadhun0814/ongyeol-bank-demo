@@ -1,0 +1,22 @@
+✓ Lockfile passes supply-chain policies (verified 6d ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +24
+++++++++++++++++++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: C:\Users\Student\AppData\Local\pnpm\store\v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 24, reused 24, downloaded 0, added 24, done
+
+dependencies:
++ react 19.1.0
++ react-dom 19.1.0
+
+devDependencies:
++ @playwright/test 1.56.1
++ @types/react 19.1.2
++ @types/react-dom 19.1.2
++ typescript 5.8.3
++ vite 6.3.5
+
+Done in 615ms using pnpm v11.25.0

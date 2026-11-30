@@ -1,7 +1,7 @@
 {
   "scope": "current local Markdown file links outside fenced code; excludes frozen docs/validation copies whose original relative links are preserved; does not verify remote sites, anchors, or paths in prose",
   "documents": 45,
-  "links": 717,
+  "links": 730,
   "missing": [],
   "passed": true,
   "sourceFingerprint": {
@@ -32,7 +32,7 @@
     },
     {
       "path": "docs/ACTIVE_WORKSPACE_2026-11-30.md",
-      "sha256": "7f2aba7e9d111b2cd93f4522b1701ce6e077805a2b6ff27028cac521802c95e4"
+      "sha256": "0f3ab829e9bd02e928257a2f94c7d24690780ca81dc4f3b220d28d6d7f99ccc1"
     },
     {
       "path": "docs/AUTOMATIC_ACCOUNTS.md",
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/BANKING_PORTFOLIO_HANDOFF.md",
-      "sha256": "2f1261f7902d32c9273854f39ea7d09dc7d598cf508d70d8b531e88c4eb455b3"
+      "sha256": "64bcdf1413d0e6872af9a20195822eecccf18e46aaf88c084f429b28daae2aa7"
     },
     {
       "path": "docs/BILL_CONNECTIONS.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/DEVELOPMENT_2026-11-30.md",
-      "sha256": "d1c08dc6a58fb88580c88bffb34a0cec64866e31879d0f6b4df5666b4c097230"
+      "sha256": "5e86d3d9d1ce3a6a381459aab072beced35d5c176368fa0d2b91a5d04327f7d7"
     },
     {
       "path": "docs/EVERYDAY_BANKING.md",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/GITHUB_HANDOFF_2026-11-30.md",
-      "sha256": "b653340786d43f810ee6fd12368da0735481a4b01f658cfc9b929b40f1c66ea9"
+      "sha256": "eb289744e1b3138b19aeb567de33467e8ab3a1c4637d9f650583076812f8ca45"
     },
     {
       "path": "docs/GOAL_AUTOMATIC.md",
@@ -116,11 +116,11 @@
     },
     {
       "path": "docs/OTHER_PC_HANDOFF.md",
-      "sha256": "deee522cbc7b0ba4eb0bdef6512001bca6671fe2ff776dd1d57cf9a14d57e20f"
+      "sha256": "c9d6d2400afa3effa49e8cfd166af8c6f1e7dc2ce2791b9d2593b671cf45f8d8"
     },
     {
       "path": "docs/OTHER_PC_NEW_FEATURE_CHECKLIST.md",
-      "sha256": "d311c52907269b7bed815562a35925b44f2982a1313a6faa9fccfc5aeef6f8ef"
+      "sha256": "f6abd6edffb55392f70aaed21ea4ed95cd293fd7ab718fcf73b2676f073f0fce"
     },
     {
       "path": "docs/PRINTING.md",
@@ -156,31 +156,31 @@
     },
     {
       "path": "docs/STABILITY_CHECK.md",
-      "sha256": "ed8080cc708a4740f5cfb8c75a32ea64b6d9d7bedb19897012a09d50a807e7b9"
+      "sha256": "ad3eb87155022af2190a2f9d599b295eced37d297f63ede65f2ae743b6e6084f"
     },
     {
       "path": "docs/VALIDATION_INDEX_2026-11-30.md",
-      "sha256": "bca9a35819307f7c88772d136a8f9bcf70e8d16614c9f312abdeb14694cf46e6"
+      "sha256": "8c3cb6b75f56652176ae3cd380883688df95f5459da60a1de68bc6de2eb2727e"
     },
     {
       "path": "HANDOFF.md",
-      "sha256": "a34af7f43d21bf205873dc11c92a6511d39085260de4bcf35eede6c94bc2430c"
+      "sha256": "4087a64f4c102c2df82294244388c68d198baca24e9f064659fcd7c2a8279518"
     },
     {
       "path": "LOCAL_AI.md",
-      "sha256": "0a7eb2f5cef8b3277849fe701e5cf5eec22b2d51c6d9e66b5bf493abc1d453cb"
+      "sha256": "c388ef23f924555cf139b283d10640dd5d544b27e94b5ce43ce8b544db0ca734"
     },
     {
       "path": "PLAN.md",
-      "sha256": "ba2fb226980d773070cc84a9489a2e9c0a2d1ae2c1eb22bce49bf52efce6c75c"
+      "sha256": "959a96b68af5096efeaf97701e7ce4abc3f1a69da516743817cdb6d281f61ef9"
     },
     {
       "path": "README.md",
-      "sha256": "c26674a0b78e4ec2d1201594d960166cf11e45ed2c432fac5669296242e93f2c"
+      "sha256": "cab6c8ce33ffbc24e08f3446115b65ee2ab1eb0bbc7c10c4b7e006760e595ae6"
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "a0632303eae4085f11f6741c21c721c0da075a19d53f21daca346b84335bfe68"
+      "sha256": "1e9e4a995ac1e6a1ef02c52e98d4ee9ffd78ea1abd0400b8aa7ec38a0af37351"
     },
     {
       "path": "WORKLOG_2026-11-24.md",
